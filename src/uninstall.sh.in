@@ -1,0 +1,23 @@
+#!/bin/bash
+set -e
+
+APP_NAME="KekDraw"
+INSTALL_DIR="$HOME/.local"
+
+echo "Uninstalling $APP_NAME..."
+
+# 1. Remove executable and .desktop file
+rm -f "$INSTALL_DIR/bin/$APP_NAME"
+rm -f "$INSTALL_DIR/share/applications/$APP_NAME.desktop"
+
+# 2. Remove auxiliary files (and the installed copy of uninstall.sh)
+rm -rf "$INSTALL_DIR/share/$APP_NAME"
+
+# 3. Remove icons across all installed hicolor resolutions
+find "$INSTALL_DIR/share/icons/hicolor" -type f -name "$APP_NAME.*" -delete 2>/dev/null || true
+
+# 4. Refresh desktop and icon caches
+update-desktop-database "$INSTALL_DIR/share/applications" 2>/dev/null || true
+gtk-update-icon-cache -f -t "$INSTALL_DIR/share/icons/hicolor" 2>/dev/null || true
+
+echo "$APP_NAME has been completely removed."

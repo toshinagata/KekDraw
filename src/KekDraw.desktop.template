@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=KekDraw
+Comment=A Drawing Application for Chemical Structures
+Exec=@INSTALL_DIR@/bin/KekDraw
+Icon=KekDraw
+Terminal=false
+Categories=Utility;
+StartupWMClass=KekDraw

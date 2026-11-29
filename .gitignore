@@ -1,0 +1,7 @@
+.*
+!.gitignore
+_*
+build/
+_*/
+.DS_Store
+Thumbs.db

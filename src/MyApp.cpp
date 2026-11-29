@@ -1,0 +1,205 @@
+#include "MyApp.h"
+#include "Document.h"
+#include "DocumentManager.h"
+//#include "MyStyledTextEdit.h"
+//#include "MyGraphicsContext.h"
+#include <wx/stdpaths.h>
+#include <wx/filename.h>
+//#include <wx/clipbrd.h>
+#include <wx/aboutdlg.h>
+#include <wx/generic/aboutdlgg.h> // Required for wxGenericAboutBox
+#include <wx/wfstream.h>
+#include <wx/txtstrm.h>
+#include <wx/button.h>
+#include <wx/dialog.h>
+#include <wx/sizer.h>
+#include <wx/textctrl.h>
+#include <wx/stattext.h>
+#include <wx/hyperlink.h>
+#include "version.h"
+
+wxIMPLEMENT_APP(MyApp);
+
+// Helper function to load LICENSE file from the app's directory
+wxString LoadLicenseText(const wxString& filename)
+{
+    wxString resourceDir = MyApp::GetResourceDir();
+    wxString filePath = resourceDir + "/licenses/" + filename;
+//    wxFileName exePath(wxStandardPaths::Get().GetExecutablePath());
+//    wxString filePath = exePath.GetPathWithSep() + filename;
+
+    if (!wxFileExists(filePath)) {
+        return "License file not found at:\n" + filePath + 
+               "\n\nPlease visit https://gnu.org";
+    }
+
+    wxFileInputStream input(filePath);
+    if (!input.IsOk()) {
+        return "Unable to read the license file.";
+    }
+
+    wxTextInputStream text(input, "\x09", wxConvUTF8);
+    wxString content;
+    while (!input.Eof()) {
+        content += text.ReadLine() + "\n";
+    }
+    return content;
+}
+
+namespace
+{
+class KekDrawAboutDialog : public wxDialog
+{
+public:
+    KekDrawAboutDialog(const wxAboutDialogInfo& info, wxWindow* parent,
+                       const wxString& license)
+        : wxDialog(parent, wxID_ANY, "About " + info.GetName(),
+                   wxDefaultPosition, wxDefaultSize,
+                   wxDEFAULT_DIALOG_STYLE),
+          m_license(license)
+    {
+        wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+
+        wxString titleText = info.GetName();
+        if (info.HasVersion())
+            titleText += " " + info.GetVersion();
+        wxStaticText* title = new wxStaticText(this, wxID_ANY, titleText);
+        wxFont titleFont = title->GetFont();
+        titleFont.MakeBold();
+        titleFont.SetPointSize(titleFont.GetPointSize() + 2);
+        title->SetFont(titleFont);
+        sizer->Add(title, 0, wxALIGN_CENTRE | wxTOP | wxLEFT | wxRIGHT, 12);
+
+        if (info.HasDescription()) {
+            wxStaticText* description = new wxStaticText(
+                this, wxID_ANY, info.GetDescription(), wxDefaultPosition,
+                wxDefaultSize, wxALIGN_CENTRE);
+            description->Wrap(420);
+            sizer->Add(description, 0, wxEXPAND | wxALL, 12);
+        }
+
+        if (info.HasCopyright())
+            sizer->Add(new wxStaticText(this, wxID_ANY, info.GetCopyright()),
+                       0, wxALIGN_CENTRE | wxLEFT | wxRIGHT | wxBOTTOM, 12);
+
+        if (info.HasDevelopers()) {
+            wxString credits = "Developers / Components:\n";
+            const wxArrayString& developers = info.GetDevelopers();
+            for (const wxString& developer : developers)
+                credits += "  " + developer + "\n";
+            wxStaticText* creditsText = new wxStaticText(
+                this, wxID_ANY, credits);
+            creditsText->Wrap(420);
+            sizer->Add(creditsText, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 12);
+        }
+
+        if (info.HasWebSite()) {
+            wxString website = info.GetWebSiteDescription();
+            wxString url = info.GetWebSiteURL();
+            sizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, website, url),
+                       0, wxALIGN_CENTRE | wxLEFT | wxRIGHT | wxBOTTOM, 12);
+        }
+
+        wxBoxSizer* buttonSizer = new wxBoxSizer(wxHORIZONTAL);
+        wxButton* showLicense = new wxButton(this, wxID_ANY, "Show License");
+        wxButton* ok = new wxButton(this, wxID_OK, "OK");
+        ok->SetDefault();
+
+        showLicense->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            ShowLicense();
+        });
+        ok->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            EndModal(wxID_OK);
+        });
+
+        buttonSizer->Add(showLicense, 0, wxALIGN_CENTRE_VERTICAL);
+        buttonSizer->AddStretchSpacer(1);
+        buttonSizer->Add(ok, 0, wxALIGN_CENTRE_VERTICAL);
+        sizer->Add(buttonSizer, 0, wxEXPAND | wxALL, 12);
+
+        SetSizerAndFit(sizer);
+        CentreOnParent();
+    }
+
+private:
+    void ShowLicense()
+    {
+        wxDialog dialog(this, wxID_ANY, "License",
+                        wxDefaultPosition, wxSize(700, 500),
+                        wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+
+        wxTextCtrl* text = new wxTextCtrl(&dialog, wxID_ANY, m_license,
+                                          wxDefaultPosition, wxDefaultSize,
+                                          wxTE_MULTILINE | wxTE_READONLY);
+
+        wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+        sizer->Add(text, 1, wxEXPAND | wxALL, 10);
+
+        wxBoxSizer* buttonSizer = new wxBoxSizer(wxHORIZONTAL);
+        wxButton* okButton = new wxButton(&dialog, wxID_OK, "OK");
+        okButton->SetDefault();
+        buttonSizer->AddStretchSpacer(1);
+        buttonSizer->Add(okButton, 0, wxALIGN_CENTRE_VERTICAL);
+        sizer->Add(buttonSizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
+
+        dialog.SetSizer(sizer);
+        dialog.SetSize(700, 500);
+        dialog.CentreOnParent();
+        dialog.ShowModal();
+    }
+
+    wxString m_license;
+};
+}
+
+void MyApp::OnAbout(wxCommandEvent& event)
+{
+    wxAboutDialogInfo info;
+
+    info.SetName("KekDraw");
+    info.SetVersion(PROJECT_VERSION_STRING);
+    info.SetDescription("Drawing Application for Chemical Structures");
+    info.SetCopyright("Copyright (C) 2026 Toshi Nagata");
+    info.SetWebSite("https://github.com/toshinagata/KekDraw", "Source Code / Website");
+
+    info.AddDeveloper("Toshi Nagata");
+    info.AddDeveloper("wxWidgets 3.2.11 (wxWindows Library Licence)");
+    info.AddDeveloper("wxPdfDocument (wxWindows Library Licence)");
+    info.AddDeveloper("nlohmann::json (MIT License)");
+
+    wxString fullLicense = LoadLicenseText("LICENSE.txt") + "\n\n" +
+            LoadLicenseText("license-wxwidgets.txt") + "\n\n" +
+            LoadLicenseText("license-nlohmann-json.txt");
+
+    wxWindow* parent = wxGetActiveWindow();
+    if (!parent) {
+        parent = GetTopWindow();
+    }
+
+    KekDrawAboutDialog dlg(info, parent, fullLicense);
+    dlg.ShowModal();
+}
+
+bool MyApp::OnInit()
+{
+    wxInitAllImageHandlers();
+#if defined(__WXGTK__) || defined(__WXMSW__)
+    MyStyledText::PixelIsPoint = true;
+#endif
+    Bind(wxEVT_MENU, &MyApp::OnAbout, this, wxID_ABOUT);
+    auto doc = DocumentManager::Get().CreateDocument();
+//    pdfsample();             //  For debug
+//    MyFrame::Create("TEST"); //  For debug
+    return true;
+}
+
+wxString MyApp::GetResourceDir()
+{
+#if defined(__WXMAC__)
+    return wxStandardPaths::Get().GetResourcesDir();
+#else
+    wxString appDir = wxStandardPaths::Get().GetExecutablePath();
+    wxString exeDir = wxFileName(appDir).GetPath();
+    return exeDir;
+#endif
+}

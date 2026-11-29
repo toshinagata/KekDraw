@@ -1,0 +1,31 @@
+#!/bin/bash
+set -e
+
+APP_NAME="KekDraw"
+
+INSTALL_DIR="$HOME/.local"
+APP_DATA_DIR="$INSTALL_DIR/share/$APP_NAME"
+
+# 1. Create standard XDG user directories
+mkdir -p "$INSTALL_DIR/bin"
+mkdir -p "$INSTALL_DIR/share/applications"
+mkdir -p "$APP_DATA_DIR"
+
+# 2. Copy executable and auxiliary files
+cp bin/KekDraw "$INSTALL_DIR/bin/"
+chmod +x "$INSTALL_DIR/bin/$APP_NAME"
+cp -r share/$APP_NAME/* "$APP_DATA_DIR/"
+cp uninstall.sh.in "$APP_DATA_DIR/uninstall.sh"
+chmod +x "$APP_DATA_DIR/uninstall.sh"
+
+# 3. Copy icons to the standard hicolor theme folder
+cp -r share/icons/* "$INSTALL_DIR/share/icons/"
+
+# 4. Generate the .desktop file with the resolved path
+sed "s|@INSTALL_DIR@|$INSTALL_DIR|g" "$APP_NAME.desktop.template" > "$INSTALL_DIR/share/applications/$APP_NAME.desktop"
+
+# 5. Update desktop and icon caches so the icon appears immediately
+update-desktop-database "$INSTALL_DIR/share/applications" 2>/dev/null || true
+gtk-update-icon-cache -f -t "$INSTALL_DIR/share/icons/hicolor" 2>/dev/null || true
+
+echo "Installation complete! You can now launch $APP_NAME from your application menu."

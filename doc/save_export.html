@@ -1,0 +1,80 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>Placeholder Title</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+        </div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>Placeholder Title</h1>
+
+        <h2 id="print">Print and Page Setup</h2>
+        <p>
+            The standard <i>Print</i> and <i>Page Setup</i> menu commands are available.
+        </p>
+
+        <h2 id="save">Save to File</h2>
+        <p>
+            The standard <i>Save</i> and <i>Save as</i> menu commands will save the document to a specified file. The file extention is ".kekdraw".
+        </p>
+        
+        <h2 id="export">Export to File</h2>
+        <p>
+            You can export the entire page of the drawing canvas, or the selected objects, to a file of specific format. This is implemented in <i>Export</i> menu command. The supported formats are PNG, JPEG, PDF, and SVG.
+        </p>
+        <div class="image">
+            <img src="images/export-1.png" width="312" height="262" />
+        </div>
+        <p>
+            Selecting one of the supported format will open the export settings dialog like below.
+        </p>
+        <div class="image">
+            <img src="images/export-2.png" width="418" height="353" />
+        </div>
+        <p>
+            Each entry in the dialog has the following meaning.
+        </p>
+        <ul>
+            <li>"x, y, w, h": The position and size (width and height) of the exporting area.</li>
+            <li>Selection Only: Specify whether the entire document or only the selected objects are exported.</li>
+            <li>Margin width: Margin to add to the exporting area. Only available in "Selection Only" mode.</li>
+            <li>Transparent background: If true, then the background will be transparent. Otherwise, background is filled with white color.</li>
+            <li>Bitmap Format: PNG or JPEG. Only available in PNG/JPEG export.</li>
+            <li>Target width/height and scale: The width and height in pixels. Only available in PNG/JPEG export.</li>
+            <li>Keep aspect ratio: In setting the above width/height/scale, the aspect ratio is kept constant. Only available in PNG/JPEG export.</li>
+            <li>Resample Images, Resample Format: When exporting Image object to PDF or SVG, resample the image to specific format (to reduce file size). Only available in PDF and SVG export.</li>
+            <li>Max Resolution: The maximum resolution in resampling Image objects. Only available in PDF and SVG export.</li>
+            <li>JPEG Quality: The quality of JPEG compression.</li>
+            <li>Convert Text to Path: The texts (atom labels and captions) are converted to paths in SVG export. The rendering of texts in SVG depends on the appications, so converting to path may improve appearance.</li>
+            <li>Image in separate files: Only available in SVG export. If true, the Image objects are saved as separate files instead of embedding as base64 text.</li>
+        </ul>
+
+        <h2 id="copy">Copy to Clipboard</h2>
+        <p>
+            The "Copy as" menu has "PNG/JPEG", "PDF", "SVG" entries. On selecting one of these commands, the export settings dialog similar to the "Export" command will open. On clicking OK, the selected objects are export to the clipboard in the specified format.
+        </p>
+        <div class="image">
+            <img src="images/export-3.png" width="315" height="253" />
+        </div>
+
+        <div class="navigation">
+        </div>
+
+    </div>
+    <div class="clear_float"></div>
+
+</body>
+</html>

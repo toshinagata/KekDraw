@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>Placeholder Title</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+        </div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>Placeholder Title</h1>
+
+        <h2 id="arrow_tool">Arrow Tool</h2>
+        <p>
+            The <i>Arrow</i> tool draws an arrow. The arrow type can be selected by long-pressing the tool button. 
+        </p>
+        <div class="image">
+            <img src="images/arrow-tools-1.png" width="72" height="140" />
+        </div>
+        <p>
+            The type and size of arrow heads can be edited in Property Panel. (Note: arrow heads are called "marker" in this application.)
+        </p>
+        <div class="image">
+            <img src="images/arrow-tools-2.png" width="241" height="116" />
+        </div>
+        <p>
+            When this tool is active, hovoring over an existing arrow shows markers at both terminals of the arrow. These markers can be dragged by mouse to change the direction and length of the arrow.
+        </p>
+        <div class="image">
+            <img src="images/arrow-tools-3.png" width="189" height="72" />
+        </div>
+
+        <h2 id="arc_tool">Arc Tool</h2>
+        <p>
+            The <i>Arc</i> tool draws a curved arrow. The curve and arrow type can be selected by long-pressing the tool button. (The numbers denote the center angle of the arc.)
+        </p>
+        <div class="image">
+            <img src="images/arc-tools-1.png" width="167" height="141" />
+        </div>
+        <p>
+            The type and size of arrow heads can be edited in Property Panel, as in the straight arrows.
+        </p>
+        <p>
+            When this tool is active, hovoring over an existing arc shows markers at both terminals and center of the arc. These markers can be dragged by mouse to change the shape of the arc.
+        </p>
+        <div class="image">
+            <img src="images/arc-tools-2.png" width="210" height="220" />
+        </div>
+
+        <h2 id="rect_tool">Rectangle and Ellipse Tool</h2>
+        <p>
+            The <i>Rectangle and Ellipse</i> tool draws a rectangle or an ellipse. The shape type can be selected by long-pressing the tool button. A rectangle can have rounded corners.
+        </p>
+        <div class="image">
+            <img src="images/rect-tools-1.png" width="104" height="45" />
+        </div>
+        <p>
+            When this tool is active, hovoring over an existing rectangle shows two markers on the top-side and left-side (the two markers may coincide). Dragging this marker will make the round corners. Shift-dragging will make the two sides of the round corner unequal.
+        </p>
+        <div class="image">
+            <img src="images/rect-tools-2.png" width="336" height="94" />
+        </div>
+
+        <h2 id="curve_tool">Curve Tool</h2>
+        <p>
+            The <i>Curve</i> tool draws a curve consisting of line segments and cubic Bézier curves.
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-1.png" width="294" height="148" />
+        </div>
+        <p>
+            When this tool is active, mouse-down at a point without hitting any existing curve will start "Creating mode". <i>Mouse click</i> defines the start of a line segment, and <i>mouse drag</i> defines the start of a cubic Bézier curve.
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-2.png" width="302" height="121" />
+        </div>
+        <p>
+            Subsequent mouse-click or drag will create the next line segment or Bézier curve.
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-3.png" width="310" height="128" />
+        </div>
+        <p>
+            The curve is finalized by hitting return key. Alternatively, mouse-click on the start point will make the curve "closed".
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-4.png" width="375" height="213" />
+        </div>
+        <p>
+            Clicking on an existing curve will start "Edit" mode. In this mode, the anchor points (the terminal points of each line segment or curve) and the control points of the Bézier curve can be dragged to change the shape. Clicking on a line segment or curve will create a new anchor point.
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-5.png" width="412" height="260" />
+        </div>
+        <p>
+            Right-click on the anchor point will open a context menu. <i>Smooth</i> sets the anchor point as a connection of two curves that are smoothly joined. <i>Corner</i> also sets the anchor point as a connection of two curves, but they are not necessarily smoothly joined; i.e. the two control points on both sides of the point can be independently moved. <i>Linearize Next</i> and <i>Linearize Last</i> will make the next or last element to be a line segment. <i>Remove</i> will remove this anchor point. <i>Finish</i> finalize the curve and exit editing.
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-6.png" width="263" height="218" />
+        </div>
+
+        <div class="navigation">
+        </div>
+
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>

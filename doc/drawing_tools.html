@@ -1,0 +1,95 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>Placeholder Title</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+        </div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>Placeholder Title</h1>
+
+        <h2 id="overview">Overview</h2>
+
+        <h2 id="bond_tool">Bond Tool</h2>
+        <p>
+            The chemical structures in <b>KekDraw</b> are mainly described as skeletal formula. Consequently, the most frequently used tool is the <b>Bond Tool</b>.
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-1.png" width="132" height="144" />
+        </div>
+        <p>
+            The <i>Normal bond</i> tool draws a single bond. If the <i>Lock length</i> is enabled, the bond length is fixed to the value that is set for the document.</li> If the <i>Lock angle</i> is enabled, then the direction of the new bond is fixed at a multiple of 30 degree.
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-2.png" width="111" height="51" />
+        </div>
+
+        <p>
+            Tracing a bond by mouse drag will change the single bond to a double, the double bond to triple, and the triple bond to quadruple, in turn. Tracing a quadruple bond will change back to a single bond.
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-3.png" width="222" height="63" />
+        </div>
+
+        <p>
+            Clicking on a single bond will also change it to a double bond. Clicking on a double bond will change the alignment of the bond; <i>Right align</i> means the second (pi) bond is drawn to the <i>right</i> when viewed from the bond direction. <i>Center align</i> means the two bonds are drawn in both sides of the line segment connecting the two atoms. <i>Left align</i> is the opposite of the <i>Right align</i>. The alignment of the double bond is shown below (where the double bond is drawn in the upward direction).
+        </p>
+
+        <div class="image">
+        <img src="images/bond-tools-4.png" width="215" height="117" />
+        </div>
+
+        <p>
+            The <i>Wedged bond</i> tool draws a filled wedged bond. Clicking on the existing wedge bond will change direction of the wedge. Clicking on the existing non-wedge bond will change the bond to a wedged bond. 
+        </p>
+        <p>
+            The <i>Hashed bond</i>, <i>Bold bond</i>, and <i>Dashed bond</i> tools works in a similar way as the <i>Wedged bond</i> tool, although the <i>Bold</i> and <i>Dashed</i> bond tools will not differentiate the direction of the bond.
+        </p>
+
+        <h2 id="utility_tool">Utility Tools</h2>
+
+        <h3 id="ring_tool">Ring Tool</h3>
+        <p>
+            The <i>Ring</i> tool draws a ring. The ring size (3-8) can be selected by long-pressing the tool button. 
+        </p>
+        <div class="image">
+            <img src="images/ring-tools-1.png" width="93" height="94" />
+        </div>
+
+        <h3 id="label_tool">Label Tool</h3>
+        <p>
+            The <i>Label</i> tool attaches a lable to an atom. In skeletal structures of organic compounds, an "atom" is specified by a connection point of two bonds or a terminal point of one bond. When attaching a label to an atom, follow the sequence below.
+        </p>
+        <ol>
+            <li>Select the <i>Label</i> tool, and hovor the mouse pointer near the atom, until a small cyan rectangle appears at the atom position.</li>
+            <li>Click there, and a text-editing box appears.</li>
+            <li>Type the formula you want to attach as a label.</li>
+            <li>Modify the text so that the text looks like correct as a chemical formula (like subscript, etc.).</li>
+            <li>Hit return key, and the label is finalized.</li>
+        </ol>
+        <div class="image">
+            <img src="images/label-tool-1.png" width="271" height="171" />
+        </div>
+
+        <div class="navigation">
+        </div>
+        
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>

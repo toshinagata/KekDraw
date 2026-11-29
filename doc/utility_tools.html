@@ -1,0 +1,84 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>Placeholder Title</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+        </div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>Placeholder Title</h1>
+
+        <h2 id="ring_tool">Ring Tool</h2>
+        <p>
+            The <i>Ring</i> tool draws a ring. The ring size (3-8) can be selected by long-pressing the tool button. 
+        </p>
+        <div class="image">
+            <img src="images/ring-tools-1.png" width="93" height="94" />
+        </div>
+
+        <h2 id="label_tool">Label Tool</h2>
+        <p>
+            The <i>Label</i> tool attaches a lable to an atom. In skeletal structures of organic compounds, an "atom" is specified by a connection point of two bonds or a terminal point of one bond. When attaching a label to an atom, follow the sequence below.
+        </p>
+        <ol>
+            <li>Select the <i>Label</i> tool, and hovor the mouse pointer near the atom, until a small cyan rectangle appears at the atom position.</li>
+            <li>Click there, and a text-editing box appears.</li>
+            <li>Type the formula you want to attach as a label.</li>
+            <li>Modify the text so that the text looks like correct as a chemical formula (like subscript, etc.).</li>
+            <li>Hit return key, and the label is finalized.</li>
+        </ol>
+        <div class="image">
+            <img src="images/label-tool-1.png" width="271" height="171" />
+        </div>
+
+        <p>
+            By default, the label text is aligned to the left. Selecting the label (see <a href="editing_tools.html#lasso_tool">Lasso Tool</a>) and applying the alignment in the "Text" menu ("Align Left", "Align Right", "Align Center", "Stack Above", "Stack Below") will change the way how the label text is aligned.
+        </p>
+        <div class="image">
+            <img src="images/label-align-1.png" width="337" height="214" />
+        </div>
+
+        <h2 id="modifier_tool">Modifier Tool</h2>
+        <p>
+            The <i>Modifier</i> tool draws a "modifier". In this application, a "modifier" denotes a symbol like formal charges (plus or minus), radicals (neutral, cation radical, or anion radical), or a lone pair. The type of the modifier can be selected by long-pressing the tool button.
+        </p>
+        <div class="image">
+            <img src="images/modifier-tools-1.png" width="102" height="106" />
+        </div>
+        <p>
+            Selecting one of the modifier item and mouse down will create a new modifier. Dragging the modifier will change its position, and shift-dragging will change its direction.
+        </p>
+        <div class="image">
+            <img src="images/modifier-tools-2.png" width="301" height="101" />
+        </div>
+
+        <h2 id="caption_tool">Caption Tool</h2>
+        <p>
+            The <i>Caption</i> tool creates a caption. A "caption" is a text which is not a label of atom. The chemical formula without attached bonds, and other text like solvents and reaction conditions are captions. Captions and atom labels are handled in a different way in this application, because the atom labels often need special handling. 
+        </p>
+        <p>
+            Unlike atom labels, a caption can be created at any position in the canvas. The text input and editing is similar to those of atom labels.
+        </p>
+
+        <div class="navigation">
+        </div>
+        
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>

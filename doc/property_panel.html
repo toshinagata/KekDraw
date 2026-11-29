@@ -1,0 +1,87 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>Placeholder Title</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+        </div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>Placeholder Title</h1>
+
+        <p>
+            The <i>Property Panel</i> lets you change many parameters of the drawable objects. Here are explanation of some important aspects.
+        </p>
+        <h2 id="document_settings">Document Settings</h2>
+        <p>
+            The <i>Document</i> tab in the Property Panel is shown below. This is the common settings for this document.
+        </p>
+        <div class="image">
+            <img src="images/property-panel-1.png" width="211" height="311" />
+        </div>
+        <p>
+            As for the <i>Bond spacing</i> parameter (which determines the spacing of the multiple bonds), the negative value denotes "fraction of the bond length"; i.e. the value of -0.18 means that when the bond length is 15 pt, the bond spacing is 15x0.18 = 2.7 pt. The positive value is the bond spacing itself, regardless of the bond lnegth.
+        </p>
+        <h2 id="line_width">Line Width</h2>
+        <p>
+            Many objects have lines as drawing components, including bonds, arrows, arcs, rectangles, and curves. By default, these objects have "0" line width, which indicates the line width defined in the document settings is used. Setting a positive number to this property will set the line width of the selected objects.
+        </p>
+        <div class="image">
+            <img src="images/property-panel-2.png" width="217" height="110" />
+        </div>
+
+        <h2 id="stroke_color">Stroke Color</h2>
+        <p>
+            The objects having lines can also have the <i>Stroke Color</i>, which means the color of the line. Clicking on the color button opens the color picker dialog.
+        </p>
+        <div class="image">
+            <img src="images/property-panel-3.png" width="250" height="318" />
+        </div>
+
+        <h2 id="fill_color">Fill Color</h2>
+        <p>
+            Rectangle, ellipses, and curves can have the <i>Fill Color</i>. Clicking on the color button opens the color picker dialog, which shows the select menu of how the object interior is painted.
+        </p>
+        <div class="image">
+            <img src="images/property-panel-4.png" width="251" height="403" />
+        </div>
+        <p>
+            <i>None</i> means no filling. <i>Single</i> means the interior is filled with a single specified color. <i>Linear Gradient</i> and <i>Radial Gradient</i> will specify the gradient color brush.
+        </p>
+        <div class="image">
+            <img src="images/property-panel-5.png" width="251" height="403" />
+        </div>
+        <p>
+            The <i>Color Stops</i> define the colors at the specified position. By default, there are two color stops at the both terminals. You can add a new color stop by clicking in the Color Stops area, and remove an existing color stop by dragging it out of the Color Stops area (except for the two terminal stops, which cannot be removed). Each color stop can have its specific color, resulting in a gradient color brush.
+        </p>
+        <div class="image">
+            <img src="images/property-panel-6.png" width="252" height="139" />
+        </div>
+        <p>
+            The <i>Direction</i> area specifies the direction of the linear gradient. The circular marker near the edge of the area can be dragged to determine the direction. For the radial gradient, this area specifies <i>Center Point</i>, which defines the point from which the gradient starts.
+        </p>
+        <div class="image">
+            <img src="images/property-panel-7.png" width="263" height="124" />
+        </div>
+
+        <div class="navigation">
+        </div>
+
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>
