@@ -369,11 +369,46 @@ PosInfo CArc::TransformPositionInDoc(Document *doc, const wxAffineMatrix2D &tr)
         m_para = newPara;
     } else {
         //  Calculate the principle axes
+        //  Note: ComputeEllipseAxes calculates the principle axes of
+        //  an origin-centered ellipse, so that a and b give "radii",
+        //  as commented in the source. However, we give the side vectors
+        //  of enclosing parallelogram, so the returned a and b will
+        //  be "diameters" along major and minor axes.
         MyPoint2D cen = newPara.GetCenter();
         ComputeEllipseAxes(newPara.v1, newPara.v2, &a, &b, &u1, &u2);
         //  Handle degenerated case
         b = std::max(b, 0.1);
         a = std::max(a, b);
+        //  Calculate the corners of the enclosing rectangle,
+        //  and find the closest point to newPara.o
+        wxPoint2DDouble cnr[4] = {
+            cen - u1 * (0.5 * a) - u2 * (0.5 * b),
+            cen + u1 * (0.5 * a) - u2 * (0.5 * b),
+            cen + u1 * (0.5 * a) + u2 * (0.5 * b),
+            cen - u1 * (0.5 * a) + u2 * (0.5 * b) };
+        double d = (cnr[0] - newPara.o).GetVectorLength();
+        int idx = 0;
+        int sx = 1, sy = 1;
+        for (int i = 1; i < 4; i++) {
+            double di = (cnr[i] - newPara.o).GetVectorLength();
+            if (di < d) {
+                idx = i;
+                d = di;
+            }
+        }
+        if (idx == 1)
+            sx = -1;
+        else if (idx == 2)
+            sx = sy = -1;
+        else
+            sy = -1;
+        u1 = u1 * sx;
+        u2 = u2 * sy;
+        //  Avoid flipping the coordinate
+        if (newPara.v1.GetCrossProduct(newPara.v2) * u1.GetCrossProduct(u2) < 0) {
+            std::swap(u1, u2);
+            std::swap(a, b);
+        }
         //  Calc angle and extend
         double ang[2] = { m_angle * (2 * PI), (m_angle + m_extend) * (2 * PI) };
         for (int i = 0; i < 2; i++) {
@@ -394,9 +429,9 @@ PosInfo CArc::TransformPositionInDoc(Document *doc, const wxAffineMatrix2D &tr)
         }
         ang[1] -= ang[0];
         //  Keep the sign of the extend
-        if (m_extend < 0 && ang[1] > 0)
+        if (ang[1] > 0 && m_extend < 0)
             ang[1] -= 1.0;
-        else if (m_extend > 0 && ang[1] < 0)
+        else if (ang[1] < 0 && m_extend > 0)
             ang[1] += 1.0;
         m_para.v1 = u1 * a;
         m_para.v2 = u2 * b;
