@@ -29,8 +29,8 @@ wxString LoadLicenseText(const wxString& filename)
 //    wxString filePath = exePath.GetPathWithSep() + filename;
 
     if (!wxFileExists(filePath)) {
-        return "License file not found at:\n" + filePath + 
-               "\n\nPlease visit https://gnu.org";
+        return _("License file not found at:\n") + filePath + 
+            wxString::Format(_("\n\nPlease visit %s"), "https://gnu.org");
     }
 
     wxFileInputStream input(filePath);
@@ -53,9 +53,11 @@ class KekDrawAboutDialog : public wxDialog
 public:
     KekDrawAboutDialog(const wxAboutDialogInfo& info, wxWindow* parent,
                        const wxString& license)
-        : wxDialog(parent, wxID_ANY, "About " + info.GetName(),
-                   wxDefaultPosition, wxDefaultSize,
-                   wxDEFAULT_DIALOG_STYLE),
+        : wxDialog(parent, wxID_ANY,
+                wxString::Format(_("About %s"),
+                    (const char *)info.GetName().utf8_str()),
+                wxDefaultPosition, wxDefaultSize,
+                wxDEFAULT_DIALOG_STYLE),
           m_license(license)
     {
         wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
@@ -83,7 +85,7 @@ public:
                        0, wxALIGN_CENTRE | wxLEFT | wxRIGHT | wxBOTTOM, 12);
 
         if (info.HasDevelopers()) {
-            wxString credits = "Developers / Components:\n";
+            wxString credits = _("Developers / Components:\n");
             const wxArrayString& developers = info.GetDevelopers();
             for (const wxString& developer : developers)
                 credits += "  " + developer + "\n";
@@ -101,7 +103,7 @@ public:
         }
 
         wxBoxSizer* buttonSizer = new wxBoxSizer(wxHORIZONTAL);
-        wxButton* showLicense = new wxButton(this, wxID_ANY, "Show License");
+        wxButton* showLicense = new wxButton(this, wxID_ANY, _("Show License"));
         wxButton* ok = new wxButton(this, wxID_OK, "OK");
         ok->SetDefault();
 
@@ -124,7 +126,7 @@ public:
 private:
     void ShowLicense()
     {
-        wxDialog dialog(this, wxID_ANY, "License",
+        wxDialog dialog(this, wxID_ANY, _("License"),
                         wxDefaultPosition, wxSize(700, 500),
                         wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
 
@@ -156,16 +158,16 @@ void MyApp::OnAbout(wxCommandEvent& event)
 {
     wxAboutDialogInfo info;
 
-    info.SetName("KekDraw");
+    info.SetName(_("KekDraw"));
     info.SetVersion(PROJECT_VERSION_STRING);
-    info.SetDescription("Drawing Application for Chemical Structures");
+    info.SetDescription(_("Drawing Application for Chemical Structures"));
     info.SetCopyright("Copyright (C) 2026 Toshi Nagata");
-    info.SetWebSite("https://github.com/toshinagata/KekDraw", "Source Code / Website");
+    info.SetWebSite("https://github.com/toshinagata/KekDraw", _("Source Code / Website"));
 
     info.AddDeveloper("Toshi Nagata");
-    info.AddDeveloper("wxWidgets 3.2.11 (wxWindows Library Licence)");
-    info.AddDeveloper("wxPdfDocument (wxWindows Library Licence)");
-    info.AddDeveloper("nlohmann::json (MIT License)");
+    info.AddDeveloper("wxWidgets 3.2.11 " + _("(wxWindows Library License)"));
+    info.AddDeveloper("wxPdfDocument " + _("(wxWindows Library License)"));
+    info.AddDeveloper("nlohmann::json " + _("(MIT License)"));
 
     wxString fullLicense = LoadLicenseText("LICENSE.txt") + "\n\n" +
             LoadLicenseText("license-wxwidgets.txt") + "\n\n" +
@@ -182,6 +184,16 @@ void MyApp::OnAbout(wxCommandEvent& event)
 
 bool MyApp::OnInit()
 {
+    m_locale = std::make_unique<wxLocale>(wxLANGUAGE_DEFAULT);
+
+    const wxString resourceDir = GetResourceDir();
+    m_locale->AddCatalogLookupPathPrefix(resourceDir + wxFileName::GetPathSeparator() + "locale");
+
+    wxString executableDir = wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPath();
+    m_locale->AddCatalogLookupPathPrefix(executableDir + wxFileName::GetPathSeparator() + "locale");
+
+    m_locale->AddCatalog("kekdraw");
+
     wxInitAllImageHandlers();
 #if defined(__WXGTK__) || defined(__WXMSW__)
     MyStyledText::PixelIsPoint = true;

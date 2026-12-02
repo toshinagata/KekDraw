@@ -23,6 +23,7 @@
 #include "MyApp.h"
 
 #include <wx/wx.h>
+#include <wx/intl.h>
 #include <wx/fontenum.h>
 #include <wx/arrstr.h>
 #include <wx/msgdlg.h>
@@ -38,6 +39,8 @@
 #include <wx/valgen.h>
 #include <wx/printdlg.h>
 #include <wx/clrpicker.h>
+#include <wx/webview.h>
+#include <wx/webview.h>
 
 #include <algorithm>
 #include <cmath>
@@ -431,6 +434,7 @@ Controller::Controller(std::string title, Document* doc)
     m_frame->Bind(wxEVT_MENU, &Controller::OnFrontBack, this, BRING_TO_FRONT_MENU_ID, SEND_TO_BACK_MENU_ID);
     m_frame->Bind(wxEVT_MENU, &Controller::OnInsertImage, this, INSERT_IMAGE_MENU_ID);
     m_frame->Bind(wxEVT_MENU, &Controller::OnTrimImage, this, TRIM_IMAGE_MENU_ID);
+    m_frame->Bind(wxEVT_MENU, &Controller::OnOpenOnlineDocument, this, OPEN_ONLINE_DOCUMENT_MENU_ID);
 
     m_frame->Bind(wxEVT_UPDATE_UI, &Controller::OnUpdateUI, this);
     m_frame->Bind(wxEVT_CHAR_HOOK, &Controller::OnCharHook, this);
@@ -487,72 +491,77 @@ Controller::~Controller() = default;
 wxMenuBar* Controller::CreateMenuBar()
 {
     auto* fileMenu = new wxMenu();
-    fileMenu->Append(wxID_NEW, wxT("&New\tCTRL+N"), wxT("Create a new document"));
-    fileMenu->Append(wxID_OPEN, wxT("&Open...\tCTRL+O"), wxT("Open a document"));
-    fileMenu->Append(wxID_SAVE, wxT("&Save\tCTRL+S"), wxT("Save this document"));
-    fileMenu->Append(wxID_SAVEAS, wxT("Save &As..."), wxT("Save this document under a new name"));
+    fileMenu->Append(wxID_NEW, _("&New\tCTRL+N"), _("Create a new document"));
+    fileMenu->Append(wxID_OPEN, _("&Open...\tCTRL+O"), _("Open a document"));
+    fileMenu->Append(wxID_SAVE, _("&Save\tCTRL+S"), _("Save this document"));
+    fileMenu->Append(wxID_SAVEAS, _("Save &As..."), _("Save this document under a new name"));
     fileMenu->AppendSeparator();
     auto* exportMenu = new wxMenu();
-    exportMenu->Append(EXPORT_AS_PNG_JPEG_MENU_ID, wxT("PNG/JPEG..."), wxT("Export the document as PNG or JPEG"));
-    exportMenu->Append(EXPORT_AS_PDF_MENU_ID, wxT("PDF..."), wxT("Export the document as PDF"));
-    exportMenu->Append(EXPORT_AS_SVG_MENU_ID, wxT("SVG..."), wxT("Export the document as SVG"));
-    fileMenu->AppendSubMenu(exportMenu, wxT("E&xport"), wxT("Export the document"));
+    exportMenu->Append(EXPORT_AS_PNG_JPEG_MENU_ID, _("PNG/JPEG..."), _("Export the document as PNG or JPEG"));
+    exportMenu->Append(EXPORT_AS_PDF_MENU_ID, _("PDF..."), _("Export the document as PDF"));
+    exportMenu->Append(EXPORT_AS_SVG_MENU_ID, _("SVG..."), _("Export the document as SVG"));
+    fileMenu->AppendSubMenu(exportMenu, _("E&xport"), _("Export the document"));
     fileMenu->AppendSeparator();
-    fileMenu->Append(wxID_PAGE_SETUP, wxT("Page Set&up..."), wxT("Set paper size, orientation and margins"));
-    fileMenu->Append(wxID_PRINT, wxT("&Print...	CTRL+P"), wxT("Print this document"));
+    fileMenu->Append(wxID_PAGE_SETUP, _("Page Set&up..."), _("Set paper size, orientation and margins"));
+    fileMenu->Append(wxID_PRINT, _("&Print...\tCTRL+P"), _("Print this document"));
     fileMenu->AppendSeparator();
-    fileMenu->Append(wxID_ABOUT, wxT("&About This Program"), wxT("About this program"));
-    fileMenu->Append(wxID_CLOSE, wxT("&Close\tCTRL+W"), wxT("Close this window"));
-    fileMenu->Append(wxID_EXIT,  wxT("E&xit"),            wxT("Terminate this program"));
+    fileMenu->Append(wxID_CLOSE, _("&Close\tCTRL+W"), _("Close this window"));
+    fileMenu->Append(wxID_EXIT,  _("E&xit"),            _("Terminate this program"));
 
     auto* menubar = new wxMenuBar();
-    menubar->Append(fileMenu, wxT("&File"));
+    menubar->Append(fileMenu, _("&File"));
 
     auto* editMenu = new wxMenu();
-    editMenu->Append(wxID_UNDO, wxT("&Undo\tCTRL+Z"), wxT("Undo last action"));
-    editMenu->Append(wxID_REDO, wxT("&Redo\tCTRL+Y"), wxT("Redo last undone action"));
+    editMenu->Append(wxID_UNDO, _("&Undo\tCTRL+Z"), _("Undo last action"));
+    editMenu->Append(wxID_REDO, _("&Redo\tCTRL+Y"), _("Redo last undone action"));
     editMenu->AppendSeparator();
-    editMenu->Append(wxID_CUT, wxT("Cut\tCTRL+X"), wxT("Cut selection and move to clipboard"));
-    editMenu->Append(wxID_COPY, wxT("Copy\tCTRL+C"), wxT("Copy selection to clipboard"));
+    editMenu->Append(wxID_CUT, _("Cut\tCTRL+X"), _("Cut selection and move to clipboard"));
+    editMenu->Append(wxID_COPY, _("Copy\tCTRL+C"), _("Copy selection to clipboard"));
     auto* copyAsMenu = new wxMenu();
-    copyAsMenu->Append(COPY_AS_PNG_JPEG_MENU_ID, wxT("PNG/JPEG..."), wxT("Copy selection as PNG or JPEG"));
-    copyAsMenu->Append(COPY_AS_PDF_MENU_ID, wxT("PDF"), wxT("Copy selection as PDF"));
-    copyAsMenu->Append(COPY_AS_SVG_MENU_ID, wxT("SVG"), wxT("Copy selection as SVG"));
+    copyAsMenu->Append(COPY_AS_PNG_JPEG_MENU_ID, _("PNG/JPEG..."), _("Copy selection as PNG or JPEG"));
+    copyAsMenu->Append(COPY_AS_PDF_MENU_ID, _("PDF"), _("Copy selection as PDF"));
+    copyAsMenu->Append(COPY_AS_SVG_MENU_ID, _("SVG"), _("Copy selection as SVG"));
     wxMenuItem *copyAsMenuItem = new wxMenuItem(editMenu, COPY_AS_MENU_ID,
-        wxT("Copy &As"), wxT("Copy selection in another format"),
+        _("Copy &As"), _("Copy selection in another format"),
         wxITEM_NORMAL, copyAsMenu);
     editMenu->Append(copyAsMenuItem);
-    editMenu->Append(wxID_PASTE, wxT("Paste\tCTRL+V"), wxT("Paste clipboard content"));
-    editMenu->Append(wxID_CLEAR, wxT("Clear"), wxT("Clear selection"));
+    editMenu->Append(wxID_PASTE, _("Paste\tCTRL+V"), _("Paste clipboard content"));
+    editMenu->Append(wxID_CLEAR, _("Clear"), _("Clear selection"));
     editMenu->AppendSeparator();
-    editMenu->Append(wxID_SELECTALL, wxT("Select All\tCtrl+A"), wxT("Select all"));
+    editMenu->Append(wxID_SELECTALL, _("Select All\tCtrl+A"), _("Select all"));
 
-    menubar->Append(editMenu, wxT("&Edit"));
+    menubar->Append(editMenu, _("&Edit"));
 
     auto* objectMenu = new wxMenu();
-    objectMenu->Append(INSERT_IMAGE_MENU_ID, wxT("Insert image..."), wxT("Insert an image file"));
-    objectMenu->Append(TRIM_IMAGE_MENU_ID, wxT("Trim image..."), wxT("Adjust the visible crop of the selected image"));
+    objectMenu->Append(INSERT_IMAGE_MENU_ID, _("Insert image..."), _("Insert an image file"));
+    objectMenu->Append(TRIM_IMAGE_MENU_ID, _("Trim image..."), _("Adjust the visible crop of the selected image"));
     objectMenu->AppendSeparator();
-    objectMenu->Append(BRING_TO_FRONT_MENU_ID, wxT("Bring to Front\tShift+Ctrl+F"), wxT("Bring selected objects to front"));
-    objectMenu->Append(SEND_TO_BACK_MENU_ID, wxT("Send to Back\tShift+Ctrl+B"), wxT("Send selected objects to back"));
+    objectMenu->Append(BRING_TO_FRONT_MENU_ID, _("Bring to Front\tShift+Ctrl+F"), _("Bring selected objects to front"));
+    objectMenu->Append(SEND_TO_BACK_MENU_ID, _("Send to Back\tShift+Ctrl+B"), _("Send selected objects to back"));
 
-    menubar->Append(objectMenu, wxT("&Object"));
+    menubar->Append(objectMenu, _("&Object"));
 
     auto* textMenu = new wxMenu();
-    textMenu->Append(ALIGNLEFT_MENU_ID, wxT("Align Left"), wxT("Align label/text to left"));
-    textMenu->Append(ALIGNRIGHT_MENU_ID, wxT("Align Right"), wxT("Align label/text to right"));
-    textMenu->Append(ALIGNCENTER_MENU_ID, wxT("Align Center"), wxT("Align label/text to center"));
-    textMenu->Append(STACKABOVE_MENU_ID, wxT("Stack Above"), wxT("Stack label to above"));
-    textMenu->Append(STACKBELOW_MENU_ID, wxT("Stack Below"), wxT("Stack label to below"));
+    textMenu->Append(ALIGNLEFT_MENU_ID, _("Align Left"), _("Align label/text to left"));
+    textMenu->Append(ALIGNRIGHT_MENU_ID, _("Align Right"), _("Align label/text to right"));
+    textMenu->Append(ALIGNCENTER_MENU_ID, _("Align Center"), _("Align label/text to center"));
+    textMenu->Append(STACKABOVE_MENU_ID, _("Stack Above"), _("Stack label to above"));
+    textMenu->Append(STACKBELOW_MENU_ID, _("Stack Below"), _("Stack label to below"));
 
-    menubar->Append(textMenu, wxT("&Text"));
+    menubar->Append(textMenu, _("&Text"));
 
     auto* viewMenu = new wxMenu();
-    auto* zoomInItem = viewMenu->Append(ZOOM_IN_MENU_ID, wxT("Zoom In"));
+    auto* zoomInItem = viewMenu->Append(ZOOM_IN_MENU_ID, _("Zoom In"));
     zoomInItem->SetAccel(new wxAcceleratorEntry(wxACCEL_CMD, '+', ZOOM_IN_MENU_ID, zoomInItem));
-    auto* zoomOutItem = viewMenu->Append(ZOOM_OUT_MENU_ID, wxT("Zoom Out"));
+    auto* zoomOutItem = viewMenu->Append(ZOOM_OUT_MENU_ID, _("Zoom Out"));
     zoomOutItem->SetAccel(new wxAcceleratorEntry(wxACCEL_CMD, '-', ZOOM_OUT_MENU_ID, zoomOutItem));
-    menubar->Append(viewMenu, wxT("&View"));
+    menubar->Append(viewMenu, _("&View"));
+
+    auto* helpMenu = new wxMenu();
+    helpMenu->Append(OPEN_ONLINE_DOCUMENT_MENU_ID, _("Open &Online Document"), _("Open the KekDraw online document"));
+    helpMenu->AppendSeparator();
+    helpMenu->Append(wxID_ABOUT, _("&About This Program"), _("About this program"));
+    menubar->Append(helpMenu, _("&Help"));
 
     m_frame->SetMenuBar(menubar);
 
@@ -912,8 +921,8 @@ void Controller::OnChooseFontSize(wxCommandEvent& event)
         //  "Other..." was selected: prompt user input
         if (c != wxNOT_FOUND && c == menu->GetCount() - 2) {
             s = wxGetTextFromUser(
-                wxT("Enter font size (1.0-128.0):"), 
-                wxT("Enter Font Size"),
+                _("Enter font size (1.0-128.0):"),
+                _("Enter Font Size"),
                 m_fontSizeCurrentChoice >= 0 &&
                     !menu->IsSeparator(m_fontSizeCurrentChoice) &&
                     static_cast<unsigned int>(m_fontSizeCurrentChoice) < menu->GetCount()
@@ -1033,8 +1042,8 @@ void Controller::OnChooseScale(wxCommandEvent& event)
     //  "Other..." was selected: prompt user input
     if (c != wxNOT_FOUND && c == menu->GetCount() - 2) {
         s = wxGetTextFromUser(
-            wxT("Enter scale (10-5000):"),
-            wxT("Enter Scale"),
+            _("Enter scale (10-5000):"),
+            _("Enter Scale"),
             currentScaleStr,
             m_frame
         );
@@ -1152,12 +1161,12 @@ void Controller::OnSaveAs(wxCommandEvent& event)
 
     wxString defaultName = wxString::FromUTF8(m_doc->m_name.c_str());
     if (defaultName.IsEmpty())
-        defaultName = "Untitled.kekdraw";
+        defaultName = _("Untitled") + ".kekdraw";
     else if (!defaultName.EndsWith(".kekdraw"))
         defaultName += ".kekdraw";
 
-    wxFileDialog dialog(m_frame, wxT("Save Document As"), wxEmptyString,
-        defaultName, wxT("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
+    wxFileDialog dialog(m_frame, _("Save Document As"), wxEmptyString,
+        defaultName, _("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
         wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
     if (dialog.ShowModal() == wxID_OK)
         m_doc->SaveToPath(dialog.GetPath());
@@ -1192,7 +1201,7 @@ void Controller::OnPageSetup(wxCommandEvent& event)
 
     const wxPrintData& resultPrintData = setupData.GetPrintData();
     const int orientation = resultPrintData.GetOrientation();
-    const wxSize paperMM = setupData.GetPaperSize();
+    wxSize paperMM = setupData.GetPaperSize();
     wxSize paperPoints(
         static_cast<int>(std::lround(paperMM.GetWidth() * 72.0 / 25.4)),
         static_cast<int>(std::lround(paperMM.GetHeight() * 72.0 / 25.4)));
@@ -1224,8 +1233,8 @@ void Controller::OnPrint(wxCommandEvent& event)
     const bool printed = printer.Print(m_frame, &printout, true);
 
     if (wxPrinter::GetLastError() == wxPRINTER_ERROR) {
-        wxMessageBox(wxT("There was a problem preparing the document for printing."),
-            wxT("Print Error"), wxOK | wxICON_ERROR, m_frame);
+        wxMessageBox(_("There was a problem preparing the document for printing."),
+            _("Print Error"), wxOK | wxICON_ERROR, m_frame);
         return;
     }
     if (!printed)
@@ -1504,6 +1513,25 @@ void Controller::OnPaste(wxCommandEvent &event)
     }
     if (tryImageClipboard)
         ImportImageFromClipboard();
+}
+
+void Controller::OnOpenOnlineDocument(wxCommandEvent& event)
+{
+    wxFrame* documentFrame = new wxFrame(m_frame, wxID_ANY,
+        _("KekDraw Document"), wxDefaultPosition, wxSize(900, 700),
+        wxDEFAULT_FRAME_STYLE | wxRESIZE_BORDER);
+
+    wxString localeName = wxLocale::GetLanguageCanonicalName(wxLocale::GetSystemLanguage()).Lower();
+    wxString documentLocale = localeName.StartsWith("ja") ? "ja" : "en";
+    wxString documentPath = MyApp::GetResourceDir() + "/doc/" + documentLocale + "/index.html";
+    wxFileName documentFile(documentPath);
+    wxWebView* webView = wxWebView::New(documentFrame, wxID_ANY,
+        wxFileName::FileNameToURL(documentFile));
+
+    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+    sizer->Add(webView, 1, wxEXPAND);
+    documentFrame->SetSizer(sizer);
+    documentFrame->Show(true);
 }
 
 void Controller::OnInsertImage(wxCommandEvent& event)
@@ -2001,27 +2029,27 @@ void Controller::ExportToFile(int formatId)
         isPng ? ExportType::PNG : ExportType::JPEG;
     if (formatId == EXPORT_AS_SVG_MENU_ID) {
         extension = wxT("svg");
-        description = wxT("SVG files (*.svg)");
-        dialogTitle = wxT("Export SVG");
+        description = _("SVG files (*.svg)");
+        dialogTitle = _("Export SVG");
     } else if (formatId == EXPORT_AS_PDF_MENU_ID) {
         extension = wxT("pdf");
-        description = wxT("PDF files (*.pdf)");
-        dialogTitle = wxT("Export PDF");
+        description = _("PDF files (*.pdf)");
+        dialogTitle = _("Export PDF");
     } else if (formatId == EXPORT_AS_PNG_JPEG_MENU_ID) {
         if (isPng) {
             extension = wxT("png");
-            description = wxT("PNG files (*.png)");
-            dialogTitle = wxT("Export PNG");
+            description = _("PNG files (*.png)");
+            dialogTitle = _("Export PNG");
         } else {
             extension = wxT("jpg");
-            description = wxT("JPEG files (*.jpg)");
-            dialogTitle = wxT("Export JPEG");
+            description = _("JPEG files (*.jpg)");
+            dialogTitle = _("Export JPEG");
         }
     }
-    wxString wildcard = description + wxT("|*.") + extension + wxT("|All files (*.*)|*.*");
+    wxString wildcard = description + wxT("|*.") + extension + _("|All files (*.*)|*.*");
     wxString baseName = wxString::FromUTF8(m_doc->m_name.c_str());
     if (baseName.IsEmpty())
-        baseName = wxT("Untitled");
+        baseName = _("Untitled");
     wxFileName defaultName(baseName);
     defaultName.SetExt(extension);
     
@@ -2035,8 +2063,8 @@ void Controller::ExportToFile(int formatId)
     std::optional<MyRect2D> pageBounds;
     if (ImageExportSettings::g_imageExportSettings.selectionOnly) {
         if (m_doc->m_selection.empty()) {
-            wxMessageBox(wxT("There are no selected objects to export."),
-                wxT("Export"), wxOK | wxICON_INFORMATION, m_frame);
+            wxMessageBox(_("There are no selected objects to export."),
+                _("Export"), wxOK | wxICON_INFORMATION, m_frame);
             return;
         }
         objects = m_doc->m_selection;
@@ -2060,8 +2088,8 @@ void Controller::ExportToFile(int formatId)
             wxFileName(exportFolder, svgName.GetFullName()).GetFullPath();
         if (wxDirExists(exportFolder) || !wxFileName::Mkdir(exportFolder, 0777) ||
             !wxFileName::Mkdir(imagesFolder, 0777)) {
-            wxMessageBox(wxT("The export folder could not be created."),
-                wxT("Export Failed"), wxOK | wxICON_ERROR, m_frame);
+            wxMessageBox(_("The export folder could not be created."),
+                _("Export Failed"), wxOK | wxICON_ERROR, m_frame);
             return;
         }
 
@@ -2085,16 +2113,16 @@ void Controller::ExportToFile(int formatId)
         if (written)
             written = writeFile(svgPath, bundle->first.data(), bundle->first.size());
         if (!written) {
-            wxMessageBox(wxT("The document or its images could not be exported."),
-                wxT("Export Failed"), wxOK | wxICON_ERROR, m_frame);
+            wxMessageBox(_("The document or its images could not be exported."),
+                _("Export Failed"), wxOK | wxICON_ERROR, m_frame);
         }
         return;
     }
 
     wxFile output;
     if (!output.Create(dialog.GetPath(), true)) {
-        wxMessageBox(wxT("The destination file could not be opened for writing."),
-            wxT("Export Failed"), wxOK | wxICON_ERROR, m_frame);
+        wxMessageBox(_("The destination file could not be opened for writing."),
+            _("Export Failed"), wxOK | wxICON_ERROR, m_frame);
         return;
     }
 
@@ -2107,8 +2135,8 @@ void Controller::ExportToFile(int formatId)
     output.Close();
 
     if (!written) {
-        wxMessageBox(wxT("The document could not be exported."),
-            wxT("Export Failed"), wxOK | wxICON_ERROR, m_frame);
+        wxMessageBox(_("The document could not be exported."),
+            _("Export Failed"), wxOK | wxICON_ERROR, m_frame);
     }
 }
 

@@ -1,0 +1,120 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>図形ツール</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>図形ツール</h1>
+
+        <h2 id="arrow_tool">矢印ツール</h2>
+        <p>
+            <i>矢印</i>ツールは矢印を描画します。ツールボタンを長押しすると矢印の種類を選択できます。 
+        </p>
+        <div class="image">
+            <img src="images/arrow-tools-1.png" width="72" height="140" />
+        </div>
+        <p>
+            矢印の先端の形とサイズはプロパティパネルで編集できます。（注：このアプリケーションでは矢印の先端を「マーカー」と呼びます。）
+        </p>
+        <div class="image">
+            <img src="images/arrow-tools-2.png" width="233" height="112" />
+        </div>
+        <p>
+            このツールが選択されているとき、既存の矢印の上にマウスポインターを置くと、矢印の両端にマーカーが表示されます。このマーカーをマウスでドラッグすると、矢印の向きと長さを変更できます。
+        </p>
+        <div class="image">
+            <img src="images/arrow-tools-3.png" width="189" height="72" />
+        </div>
+
+        <h2 id="arc_tool">円弧ツール</h2>
+        <p>
+            <i>円弧</i>ツールは曲線矢印を描画します。ツールボタンを長押しすると曲線と矢印の種類を選択できます。（数値は円弧の中心角を示します。）
+        </p>
+        <div class="image">
+            <img src="images/arc-tools-1.png" width="167" height="141" />
+        </div>
+        <p>
+            矢印の先端の形とサイズは、直線矢印の場合と同様にプロパティパネルで編集できます。
+        </p>
+        <p>
+            このツールが選択されているとき、既存の円弧の上にマウスポインターを置くと、円弧の両端と中心にマーカーが表示されます。このマーカーをマウスでドラッグすると、円弧の形を変更できます。
+        </p>
+        <div class="image">
+            <img src="images/arc-tools-2.png" width="210" height="220" />
+        </div>
+
+        <h2 id="rect_tool">長方形ツールと楕円ツール</h2>
+        <p>
+            <i>長方形・楕円</i>ツールは長方形または楕円を描画します。ツールボタンを長押しすると図形の種類を選択できます。長方形は角を丸めることができます。
+        </p>
+        <div class="image">
+            <img src="images/rect-tools-1.png" width="104" height="45" />
+        </div>
+        <p>
+            このツールが選択されているとき、既存の長方形の上にマウスポインターを置くと、上辺と左辺にマーカーが表示されます（2つのマーカーが重なる場合があります）。マーカーをドラッグすると角が丸くなります。Shiftキーを押しながらドラッグすると、角丸めの上下左右の比率を変えられます。
+        </p>
+        <div class="image">
+            <img src="images/rect-tools-2.png" width="336" height="94" />
+        </div>
+
+        <h2 id="curve_tool">曲線ツール</h2>
+        <p>
+            <i>曲線</i>ツールは、線分と3次ベジェ(Bézier)曲線で構成される曲線を描画します。
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-1.png" width="281" height="148" />
+        </div>
+        <p>
+            このツールが選択されているとき、既存の曲線がない位置でマウスを押下すると「作成モード」になります。<i>マウスクリック</i>は線分の開始となり、<i>マウスドラッグ</i>は三次ベジェ曲線の開始となります。
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-2.png" width="297" height="122" />
+        </div>
+        <p>
+            その後のマウスのクリックまたはドラッグで、次の線分またはBézier曲線が作成されます。
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-3.png" width="329" height="129" />
+        </div>
+        <p>
+            Returnキーを押すと曲線が確定します。また、開始点をマウスでクリックすると曲線が「閉じた」状態になります。
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-4.png" width="384" height="214" />
+        </div>
+        <p>
+            既存の曲線をクリックすると「編集モード」になります。このモードでは、アンカーポイント（各線分または曲線の端点）とベジェ曲線の制御点をドラッグして形状を変更できます。線の上（線分、曲線のどちらも）をクリックすると、新しいアンカーポイントが作成されます。
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-5.png" width="412" height="260" />
+        </div>
+        <p>
+            アンカーポイントを右クリックするとコンテキストメニューが開きます。<i>滑らかにする</i>は、アンカーポイントを滑らかに接続された2つの曲線の接続点に設定します。<i>角にする</i>もアンカーポイントを2つの曲線の接続点に設定しますが、必ずしも滑らかに接続されません。つまり、この点の両側にある制御点を個別に動かせます。<i>次を直線にする</i>と<i>前を直線にする</i>は、次または前の要素を線分にします。<i>点を取り除く</i>はこのアンカーポイントを削除します。<i>終了する</i>は曲線を確定して編集モードを終了します。
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-6.png" width="245" height="228" />
+        </div>
+
+        <div class="navigation">
+        </div>
+
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>

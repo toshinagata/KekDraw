@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>ユーティリティツール</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>ユーティリティツール</h1>
+
+        <h2 id="ring_tool">環ツール</h2>
+        <p>
+            <i>環</i>ツールは環を描画します。ツールボタンを長押しすると環のサイズ（3～8）を選択できます。 
+        </p>
+        <div class="image">
+            <img src="images/ring-tools-1.png" width="93" height="94" />
+        </div>
+
+        <h2 id="label_tool">ラベルツール</h2>
+        <p>
+            <i>ラベル</i>ツールは原子ラベルを原子に付加します。有機化合物の骨格構造式では、「原子」は2本の結合が交わる点、または結合の端点として指定します。原子にラベルを付けるには、次の手順に従います。
+        </p>
+        <ol>
+            <li><i>ラベル</i>ツールを選択し、原子の位置に小さなシアン色の四角形が表示されるまで、原子の近くにマウスポインターを移動します。</li>
+            <li>その位置をクリックすると、テキスト編集ボックスが表示されます。</li>
+            <li>ラベルとして付けたい化学式を入力します。</li>
+            <li>化学式として正しく見えるように、下付き文字などの書式を指定します。</li>
+            <li>Returnキーを押すと、ラベルが確定します。</li>
+        </ol>
+        <div class="image">
+            <img src="images/label-tool-1.png" width="271" height="171" />
+        </div>
+
+        <p>
+            既定ではラベル文字列は左寄せです。ラベルを選択し（<a href="editing_tools.html#lasso_tool">投げ縄ツール</a>）、「テキスト」メニューの「左寄せ」「右寄せ」「中央揃え」「上に積む」「下に積む」を適用すると、ラベル文字列の配置を変更できます。
+        </p>
+        <div class="image">
+            <img src="images/label-align-1.png" width="331" height="214" />
+        </div>
+
+        <h2 id="modifier_tool">修飾記号ツール</h2>
+        <p>
+            <i>修飾記号</i>ツールは「修飾記号」を描画します。このアプリケーションでは、「修飾記号」は、形式電荷（プラスまたはマイナス）、ラジカル（中性、カチオンラジカル、アニオンラジカル）、孤立電子対などの記号を指します。ツールボタンを長押しすると修飾記号の種類を選択できます。
+        </p>
+        <div class="image">
+            <img src="images/modifier-tools-1.png" width="102" height="106" />
+        </div>
+        <p>
+            修飾記号の項目を選択してマウスボタンを押すと、新しい修飾記号を作成できます。修飾記号をドラッグすると位置が変更され、Shiftキーを押しながらドラッグすると向きが変更されます。
+        </p>
+        <div class="image">
+            <img src="images/modifier-tools-2.png" width="301" height="100" />
+        </div>
+
+        <h2 id="caption_tool">キャプションツール</h2>
+        <p>
+            <i>キャプション</i>ツールはキャプションを作成します。「キャプション」は原子ラベルではない文字列です。結合に付属しない化学式や、溶媒・反応条件などの文字列はキャプションになります。このアプリケーションでは原子ラベルに特殊な処理が必要になることが多いため、キャプションと原子ラベルは別扱いとなっています。 
+        </p>
+        <p>
+            原子ラベルと異なり、キャプションはキャンバス上の任意の位置に作成できます。文字の入力と編集の方法は原子ラベルの場合と同様です。
+        </p>
+
+        <div class="navigation">
+        </div>
+        
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>

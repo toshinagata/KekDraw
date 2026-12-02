@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>プロパティパネル</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>プロパティパネル</h1>
+
+        <p>
+            <i>プロパティパネル</i>では、描画オブジェクトの各種パラメーターを変更できます。ここでは主な項目について説明します。
+        </p>
+        <h2 id="document_settings">文書設定</h2>
+        <p>
+            プロパティパネルの<i>Document</i>タブは次のように表示されます。ここにはこの文書共通の設定があります。
+        </p>
+        <div class="image">
+            <img src="images/property-panel-1.png" width="211" height="301" />
+        </div>
+        <p>
+            <i>結合の間隔</i>パラメーター（多重結合の線間隔を指定）は、負の値のときに「結合長に対する比率」を表します。たとえば-0.18の場合、結合長が15 ptならば間隔は15×0.18 = 2.7 ptです。正の値は結合長にかかわらず、その値自体を間隔として使用します。
+        </p>
+        <h2 id="line_width">線幅</h2>
+        <p>
+            結合、矢印、円弧、長方形、曲線など、多くのオブジェクトは線を描画要素として持っています。既定では線幅は「0」で、文書設定で定義された線幅が使用されます。この属性に正の数値を設定すると、選択したオブジェクトの線幅が変更されます。
+        </p>
+        <div class="image">
+            <img src="images/property-panel-2.png" width="214" height="122" />
+        </div>
+
+        <h2 id="stroke_color">線の色</h2>
+        <p>
+            線を持つオブジェクトには<i>線の色</i>を設定できます。カラーボタンをクリックすると、色選択ダイアログが開きます。
+        </p>
+        <div class="image">
+            <img src="images/property-panel-3.png" width="251" height="321" />
+        </div>
+
+        <h2 id="fill_color">塗りつぶしの色</h2>
+        <p>
+            長方形、楕円、曲線には<i>塗りつぶしの色</i>を設定できます。カラーボタンをクリックすると、オブジェクト内部の塗り方を選択するメニューを含む色選択ダイアログが開きます。
+        </p>
+        <div class="image">
+            <img src="images/property-panel-4.png" width="251" height="396" />
+        </div>
+        <p>
+            <i>なし</i>は塗りつぶしなしを意味します。<i>単色</i>は指定した単一色で塗りつぶします。<i>線形グラジエント</i>と<i>放射状グラジエント</i>はグラデーションブラシを指定します。
+        </p>
+        <div class="image">
+            <img src="images/property-panel-5.png" width="244" height="382" />
+        </div>
+        <p>
+            <i>カラーストップ</i>は、指定位置の色を定義します。既定では両端に2つのカラーストップがあります。カラーストップ領域をクリックすると新しいカラーストップを追加でき、領域外へドラッグすると既存のカラーストップを削除できます（削除できない両端のカラーストップを除く）。各カラーストップに個別の色を設定でき、グラデーションブラシになります。
+        </p>
+        <div class="image">
+            <img src="images/property-panel-6.png" width="257" height="135" />
+        </div>
+        <p>
+            <i>方向</i>は線形グラデーションの方向を指定します。領域端付近の丸いマーカーをドラッグして方向を決定できます。放射状グラデーションでは、この領域でグラデーションの開始点となる<i>中心点</i>を指定します。
+        </p>
+        <div class="image">
+            <img src="images/property-panel-7.png" width="279" height="123" />
+        </div>
+
+        <div class="navigation">
+        </div>
+
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>

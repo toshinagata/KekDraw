@@ -1,0 +1,80 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>結合ツール</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>結合ツール</h1>
+
+        <p>
+            <b>KekDraw</b>で扱う化学構造は主に骨格構造式で表されるため、最も頻繁に使用するツールは<b>結合ツール</b>です。
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-1.png" width="130" height="145" />
+        </div>
+
+        <h2 id="normal_bond_tool">通常結合ツール</h2>
+        <p>
+            <i>通常結合</i>ツールは単結合を描画します。<i>長さの固定</i>が有効な場合、結合長は文書に設定された値に固定されます。<i>角度の固定</i>が有効な場合、新しい結合の方向は30度の倍数に固定されます。
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-2.png" width="104" height="59" />
+        </div>
+
+        <p>
+            結合上をマウスドラッグでなぞると、結合は順に単結合から二重結合、三重結合、四重結合へ変わります。四重結合をなぞると単結合に戻ります。
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-3.png" width="222" height="62" />
+        </div>
+
+        <p>
+            単結合をクリックすると二重結合に変わります。二重結合をクリックすると結合の配置が切り替わります。<i>右揃え</i>では、2本目の(π)結合が結合方向から見て<i>右側</i>に描画されます。<i>中央揃え</i>では、2本の結合が原子間の線分の両側に描画されます。<i>左揃え</i>は<i>右揃え</i>と反対です。二重結合の配置を下図に示します（二重結合は上向きに描画されているものとします）。
+        </p>
+
+        <div class="image">
+        <img src="images/bond-tools-4.png" width="226" height="98" />
+        </div>
+
+        <h2 id="wedged_bond_tool">くさび形結合・ハッシュ形結合ツール</h2>
+        <p>
+            <i>くさび形結合</i>ツールは塗りつぶされたくさび形結合を描画します。既存のくさび形結合をクリックすると、くさびの向きが反転します。くさび形でない既存の結合をクリックすると、その結合をくさび形結合に変更できます。 
+        </p>
+        <p>
+            <i>ハッシュ形結合</i>ツールは点線のくさび形結合を描画します。操作方法は<i>くさび形結合</i>ツールと同様です。
+        </p>
+
+        <h2 id="bold_bond_tool">太線結合ツールと破線結合ツール</h2>
+        <p>
+            <i>太線結合</i>ツールは太線結合を描画します。既存の結合をクリックすると太線結合に変更されます。太線結合をさらにクリックすると、<i>通常結合</i>ツールの場合と同じように結合次数を変更できます。
+        </p>
+        <p>
+            なお、太線の多重結合では、結合を表す線のうち一方だけが太線で描画されます。
+        </p>
+        <p>
+            <i>破線結合</i>ツールの操作方法は<i>太線結合</i>ツールと同様です。
+        </p>
+
+        <div class="navigation">
+        </div>
+        
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>

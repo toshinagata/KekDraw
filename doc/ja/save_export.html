@@ -1,0 +1,79 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>印刷、保存、エクスポート、コピー</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>印刷、保存、エクスポート、コピー</h1>
+
+        <h2 id="print">印刷とページ設定</h2>
+        <p>
+            標準の<i>印刷</i>コマンドと<i>ページ設定</i>コマンドを使用できます。
+        </p>
+
+        <h2 id="save">ファイルへの保存</h2>
+        <p>
+            標準の<i>保存</i>コマンドと<i>別名で保存</i>コマンドで、指定したファイルに文書を保存できます。ファイル拡張子は「.kekdraw」です。
+        </p>
+        
+        <h2 id="export">ファイルへのエクスポート</h2>
+        <p>
+            描画キャンバスのページ全体、または選択したオブジェクトを指定の形式でファイルにエクスポートできます。これは<i>書き出し</i>メニューコマンドで実行します。対応形式はPNG、JPEG、PDF、SVGです。
+        </p>
+        <div class="image">
+            <img src="images/export-1.png" width="302" height="277" />
+        </div>
+        <p>
+            対応形式のいずれかを選択すると、次のようなエクスポート設定ダイアログが開きます。
+        </p>
+        <div class="image">
+            <img src="images/export-2.png" width="413" height="298" />
+        </div>
+        <p>
+            ダイアログ内の各項目の意味は次のとおりです。
+        </p>
+        <ul>
+            <li>「x, y, w, h」: エクスポート領域の位置とサイズ（幅と高さ）です。</li>
+            <li>選択部分のみ: 文書全体をエクスポートするか、選択したオブジェクトのみをエクスポートするかを指定します。</li>
+            <li>マージン幅: エクスポート領域に追加する余白です。「選択部分のみ」モードでのみ使用できます。</li>
+            <li>背景を透明にする: 有効にすると背景が透明になります。無効の場合、背景は白で塗りつぶされます。</li>
+            <li>ビットマップ形式: PNGまたはJPEGです。PNG/JPEGエクスポートでのみ使用できます。</li>
+            <li>書き出し後の幅・高さ・倍率: 幅と高さをピクセル単位で指定します。PNG/JPEGエクスポートでのみ使用できます。</li>
+            <li>縦横比を維持: 上記の幅・高さ・倍率を設定する際、縦横比を一定に保ちます。PNG/JPEGエクスポートでのみ使用できます。</li>
+            <li>画像を再サンプリングする、再サンプリング形式: 画像オブジェクトをPDFまたはSVGにエクスポートする際、画像を指定形式に再サンプルしてファイルサイズを削減できます。PDFおよびSVGエクスポートでのみ使用できます。</li>
+            <li>最大解像度: 画像オブジェクトの再サンプル時の最大解像度です。PDFおよびSVGエクスポートでのみ使用できます。</li>
+            <li>JPEG 品質: JPEG圧縮の品質です。</li>
+            <li>テキストをパス（曲線）に変換: SVGエクスポートでは、文字列（原子ラベルとキャプション）をパスに変換します。SVGでの文字表示はアプリケーションによって異なるため、パスに変換すると表示が安定する場合があります。</li>
+            <li>画像を別ファイルとして保存: SVGエクスポートでのみ使用できます。有効にすると、画像オブジェクトをbase64テキストとして埋め込まずに、別ファイルとして保存します。</li>
+        </ul>
+
+        <h2 id="copy">クリップボードへのコピー</h2>
+        <p>
+            「別形式でコピー」メニューには「PNG/JPEG」「PDF」「SVG」の項目があります。いずれかを選択すると、「書き出し」コマンドと同様のエクスポート設定ダイアログが開きます。OKをクリックすると、選択したオブジェクトが指定形式でクリップボードにエクスポートされます。
+        </p>
+        <div class="image">
+            <img src="images/export-3.png" width="318" height="335" />
+        </div>
+
+        <div class="navigation">
+        </div>
+
+    </div>
+    <div class="clear_float"></div>
+
+</body>
+</html>

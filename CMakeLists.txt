@@ -23,7 +23,7 @@ if(WIN32 AND MINGW AND NOT CMAKE_CROSSCOMPILING AND NOT MSYS)
   set(MSYS TRUE)
   set(_KEKDRAW_SET_MSYS_FOR_WXWIDGETS TRUE)
 endif()
-find_package(wxWidgets REQUIRED COMPONENTS core base)
+find_package(wxWidgets REQUIRED COMPONENTS core base webview)
 if(_KEKDRAW_SET_MSYS_FOR_WXWIDGETS)
   find_program(_KEKDRAW_CYGPATH_EXECUTABLE cygpath REQUIRED)
   set(_wxWidgets_NATIVE_LIBRARIES)
@@ -159,6 +159,68 @@ target_link_libraries(FirstApp PRIVATE ${wxWidgets_LIBRARIES})
 # Specify that WXPDFDOC is dependent on wxWidgets libraries
 target_link_libraries(PkgConfig::WXPDFDOC INTERFACE ${wxWidgets_LIBRARIES})
 
+find_program(XGETTEXT_EXECUTABLE xgettext)
+find_program(MSGMERGE_EXECUTABLE msgmerge)
+find_program(MSGFMT_EXECUTABLE msgfmt)
+
+file(GLOB_RECURSE I18N_SOURCES
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.mm")
+list(FILTER I18N_SOURCES EXCLUDE REGEX "${CMAKE_CURRENT_SOURCE_DIR}/src/_[^/]*\\.[^/]*$")
+
+set(I18N_POT "${CMAKE_CURRENT_SOURCE_DIR}/locale/kekdraw.pot")
+set(I18N_EN_PO "${CMAKE_CURRENT_SOURCE_DIR}/locale/en/kekdraw.po")
+set(I18N_JA_PO "${CMAKE_CURRENT_SOURCE_DIR}/locale/ja/kekdraw.po")
+
+if(XGETTEXT_EXECUTABLE AND MSGMERGE_EXECUTABLE)
+  add_custom_target(update-po
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/locale/en" "${CMAKE_CURRENT_SOURCE_DIR}/locale/ja"
+    COMMAND "${XGETTEXT_EXECUTABLE}" --from-code=UTF-8 --keyword=_ --keyword=wxTRANSLATE --add-comments
+            --output="${I18N_POT}" ${I18N_SOURCES}
+    COMMAND "${MSGMERGE_EXECUTABLE}" --backup=none --update "${I18N_EN_PO}" "${I18N_POT}"
+    COMMAND "${MSGMERGE_EXECUTABLE}" --backup=none --update "${I18N_JA_PO}" "${I18N_POT}"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    COMMENT "Updating POT and PO translation catalogs")
+else()
+  add_custom_target(update-po
+    COMMAND "${CMAKE_COMMAND}" -E echo_error
+            "xgettext and msgmerge are required to update translation catalogs")
+endif()
+
+if(NOT XGETTEXT_EXECUTABLE OR NOT MSGMERGE_EXECUTABLE OR NOT MSGFMT_EXECUTABLE)
+  message(FATAL_ERROR "xgettext, msgmerge, and msgfmt are required for Release translation builds")
+endif()
+
+if(APPLE)
+  set(LOCALE_TARGET_DIR "$<TARGET_BUNDLE_DIR:FirstApp>/Contents/Resources/locale")
+else()
+  set(LOCALE_TARGET_DIR "$<TARGET_FILE_DIR:FirstApp>/locale")
+endif()
+
+add_custom_target(translations ALL
+  COMMAND "${CMAKE_COMMAND}" -E make_directory
+          "${CMAKE_CURRENT_BINARY_DIR}/locale/en/LC_MESSAGES"
+          "${CMAKE_CURRENT_BINARY_DIR}/locale/ja/LC_MESSAGES"
+  COMMAND "${XGETTEXT_EXECUTABLE}" --from-code=UTF-8 --keyword=_ --keyword=wxTRANSLATE --add-comments
+          --output="${I18N_POT}" ${I18N_SOURCES}
+  COMMAND "${MSGMERGE_EXECUTABLE}" --backup=none --update "${I18N_EN_PO}" "${I18N_POT}"
+  COMMAND "${MSGMERGE_EXECUTABLE}" --backup=none --update "${I18N_JA_PO}" "${I18N_POT}"
+  COMMAND "${MSGFMT_EXECUTABLE}" --check --output-file="${CMAKE_CURRENT_BINARY_DIR}/locale/en/LC_MESSAGES/kekdraw.mo" "${I18N_EN_PO}"
+  COMMAND "${MSGFMT_EXECUTABLE}" --check --output-file="${CMAKE_CURRENT_BINARY_DIR}/locale/ja/LC_MESSAGES/kekdraw.mo" "${I18N_JA_PO}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory
+          "${LOCALE_TARGET_DIR}/en/LC_MESSAGES"
+          "${LOCALE_TARGET_DIR}/ja/LC_MESSAGES"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+          "${CMAKE_CURRENT_BINARY_DIR}/locale/en/LC_MESSAGES/kekdraw.mo"
+          "${LOCALE_TARGET_DIR}/en/LC_MESSAGES/kekdraw.mo"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+          "${CMAKE_CURRENT_BINARY_DIR}/locale/ja/LC_MESSAGES/kekdraw.mo"
+          "${LOCALE_TARGET_DIR}/ja/LC_MESSAGES/kekdraw.mo"
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  COMMENT "Generating gettext translation catalogs")
+add_dependencies(translations FirstApp)
+
 target_include_directories(FirstApp PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 #  Application name
@@ -169,9 +231,14 @@ set_target_properties(FirstApp PROPERTIES OUTPUT_NAME "KekDraw")
 set(RESOURCE_DIRS images doc licenses)
 if(APPLE)
   foreach(DIRNAME ${RESOURCE_DIRS})
-    file(GLOB_RECURSE RESOURCE_FILES "${CMAKE_CURRENT_SOURCE_DIR}/${DIRNAME}/*")
-    set_source_files_properties(${RESOURCE_FILES} PROPERTIES 
-      MACOSX_PACKAGE_LOCATION "Resources/${DIRNAME}")
+    file(GLOB_RECURSE RESOURCE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${DIRNAME}/*")
+    list(FILTER RESOURCE_FILES EXCLUDE REGEX ".*\\.DS_Store$")
+    foreach(RESOURCE_FILE ${RESOURCE_FILES})
+      file(RELATIVE_PATH RESOURCE_RELATIVE_PATH "${CMAKE_CURRENT_SOURCE_DIR}" "${RESOURCE_FILE}")
+      get_filename_component(RESOURCE_RELATIVE_DIR "${RESOURCE_RELATIVE_PATH}" DIRECTORY)
+      set_source_files_properties("${RESOURCE_FILE}" PROPERTIES
+        MACOSX_PACKAGE_LOCATION "Resources/${RESOURCE_RELATIVE_DIR}")
+    endforeach()
     target_sources(FirstApp PRIVATE ${RESOURCE_FILES})
   endforeach()
   set(ICON_FILE "${CMAKE_CURRENT_SOURCE_DIR}/icons/KekDraw.icns")
@@ -227,5 +294,5 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     COMMENT "Automatically running CPack after Release build..."
   )
-  add_dependencies(auto_package FirstApp)
+  add_dependencies(auto_package translations)
 endif()

@@ -870,14 +870,14 @@ void CurveToolSet::ShowPointMenu(int commandIndex, const wxPoint& screenPosition
     if (!m_doc || !m_doc->m_controller || !m_doc->m_controller->m_canvas)
         return;
     wxMenu menu;
-    menu.Append(MENU_SMOOTH, "Smooth");
-    menu.Append(MENU_CORNER, "Corner");
+    menu.Append(MENU_SMOOTH, _("Smooth"));
+    menu.Append(MENU_CORNER, _("Corner"));
     menu.AppendSeparator();
-    menu.Append(MENU_LINEARIZE_NEXT, "Linearize Next");
-    menu.Append(MENU_LINEARIZE_LAST, "Linearize Last");
+    menu.Append(MENU_LINEARIZE_NEXT, _("Linearize Next"));
+    menu.Append(MENU_LINEARIZE_LAST, _("Linearize Last"));
     menu.AppendSeparator();
-    menu.Append(MENU_REMOVE, "Remove");
-    menu.Append(MENU_FINISH, "Finish");
+    menu.Append(MENU_REMOVE, _("Remove"));
+    menu.Append(MENU_FINISH, _("Finish"));
     auto* canvas = m_doc->m_controller->m_canvas;
     wxEvtHandler menuHandler;
     menuHandler.Bind(wxEVT_MENU, [this, commandIndex](wxCommandEvent& event) {

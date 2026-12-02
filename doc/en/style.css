@@ -1,9 +1,12 @@
 p.center { text-align: center; }
-div.left_column { float: left; width: 160px; font-size: 80%; }
+div.left_column { position: sticky; top: 10px; float: left; width: 160px; height: calc(100vh - 20px); font-size: 80%; box-sizing: border-box; }
 div.right_column { float: right; width: 480px; }
 div.tocbox {
 	margin: 4px; padding: 4px; border: solid thin #888;
 	background-color: #fcfcff;
+	max-height: 100%;
+	overflow-y: auto;
+	box-sizing: border-box;
 }
 .clear_float { clear: both; }
 
@@ -131,6 +134,10 @@ strong {
 
 .float_clear {
 	clear:both;
+}
+
+.center {
+	text-align: center;
 }
 
 div#content {

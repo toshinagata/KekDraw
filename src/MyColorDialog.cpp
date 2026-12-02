@@ -561,7 +561,7 @@ MyColorDialog::MyColorDialog(wxWindow* parent,
     const ColorDesc& initialColorDesc,
     ColorDescChangedCallback onColorChanged,
     bool singleColorOnly)
-    : wxDialog(parent, wxID_ANY, "Color", wxDefaultPosition, wxDefaultSize,
+    : wxDialog(parent, wxID_ANY, _("Color"), wxDefaultPosition, wxDefaultSize,
         wxDEFAULT_DIALOG_STYLE | wxFRAME_FLOAT_ON_PARENT),
       m_currentColorDesc(initialColorDesc),
       m_callback(std::move(onColorChanged)),
@@ -585,8 +585,8 @@ void MyColorDialog::BuildUI() {
 
     //  Select single or gradient (will be hidden when single color only)
     wxArrayString choices = {
-        wxT("None"), wxT("Single"),
-        wxT("Linear Gradient"), wxT("Radial Gradient")
+        _("None"), _("Single"),
+        _("Linear Gradient"), _("Radial Gradient")
     };
     m_typeChoice = new wxChoice(this, wxID_ANY, wxDefaultPosition,
         wxDefaultSize, choices);
@@ -642,13 +642,13 @@ void MyColorDialog::BuildUI() {
 
     //  Notebook with RGB and Windows-style 2D Picker Tabs
     m_notebook = new wxNotebook(this, wxID_ANY);
-    m_notebook->AddPage(CreateRgbTab(m_notebook), "RGB", true);
-    m_notebook->AddPage(Create2DPickerTab(m_notebook), "2D Picker", false);
+    m_notebook->AddPage(CreateRgbTab(m_notebook), _("RGB"), true);
+    m_notebook->AddPage(Create2DPickerTab(m_notebook), _("2D Picker"), false);
     mainSizer->Add(m_notebook, 1, wxEXPAND | wxLEFT | wxRIGHT, 10);
 
     //  Shared Alpha Slider
     auto* alphaSizer = new wxBoxSizer(wxHORIZONTAL);
-    alphaSizer->Add(new wxStaticText(this, wxID_ANY, "Alpha:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    alphaSizer->Add(new wxStaticText(this, wxID_ANY, _("Alpha:")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
 
     m_alphaSlider = new wxSlider(this, wxID_ANY, 255, 0, 255, wxDefaultPosition, wxSize(160, -1));
     alphaSizer->Add(m_alphaSlider, 1, wxEXPAND | wxRIGHT, 8);
@@ -701,7 +701,7 @@ wxPanel* MyColorDialog::CreateRgbTab(wxWindow* parent) {
     auto* gridSizer = new wxFlexGridSizer(3, 3, 8, 8);
     gridSizer->AddGrowableCol(1, 1);
 
-    const std::array<wxString, 3> labels = { "R:", "G:", "B:" };
+    const std::array<wxString, 3> labels = { _("R:"), _("G:"), _("B:") };
     for (size_t i = 0; i < 3; ++i) {
         gridSizer->Add(new wxStaticText(tabPanel, wxID_ANY, labels[i]), 0, wxALIGN_CENTER_VERTICAL);
 
@@ -733,7 +733,7 @@ wxPanel* MyColorDialog::CreateRgbTab(wxWindow* parent) {
     tabSizer->Add(gridSizer, 0, wxEXPAND | wxALL, 10);
 
     auto* hexSizer = new wxBoxSizer(wxHORIZONTAL);
-    hexSizer->Add(new wxStaticText(tabPanel, wxID_ANY, "Hex:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    hexSizer->Add(new wxStaticText(tabPanel, wxID_ANY, _("Hex:")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
     m_hexInput = new wxTextCtrl(tabPanel, wxID_ANY, "#0000FFFF", wxDefaultPosition, wxSize(105, -1));
     hexSizer->Add(m_hexInput, 0, wxALIGN_CENTER_VERTICAL);
 
@@ -1024,7 +1024,7 @@ void MyColorDialog::HandleHSMouse(const wxPoint& pos) {
     double h = std::clamp(static_cast<double>(pos.x) / (sz.x - 1), 0.0, 1.0);
     double s = std::clamp(1.0 - (static_cast<double>(pos.y) / (sz.y - 1)), 0.0, 1.0);
     UpdateFromHsl(h, s, m_lightness, true);
-    {
+    if (0) {
         auto c = m_currentColour.GetRGBA();
         printf("HandleHSMouse: m_currentColour=%08X\n", c);
     }

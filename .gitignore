@@ -5,3 +5,6 @@ build/
 _*/
 .DS_Store
 Thumbs.db
+*.pot
+*.po~
+*.mo

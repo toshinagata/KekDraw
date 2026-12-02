@@ -1,95 +1,102 @@
-const pageName = "KekDraw Help"
+const pageName = "KekDrawヘルプ"
 const chapters = [
     {
-        title: "Getting Started",
+        title: "トップページ",
+        file: "index.html",
+        sections: [
+            { title: "目次", id: "toc_title" }
+        ]
+    },
+    {
+        title: "はじめに",
         file: "getting_started.html",
         sections: [
-            { title: "What is this?", id: "whatisthis" },
-            { title: "Supported Platforms", id: "system" },
-            { title: "Installation", id: "install" }
+            { title: "これは何？", id: "whatisthis" },
+            { title: "対応プラットフォーム", id: "system" },
+            { title: "インストール", id: "install" }
         ]
     },
     {
-        title: "Main Screen",
+        title: "メイン画面",
         file: "main_screen.html",
         sections: [
-            { title: "Screen Layout", id: "screen" },
-            { title: "Drawing Tools", id: "drawing_tools" }
+            { title: "画面構成", id: "screen" },
+            { title: "描画ツール", id: "drawing_tools" }
         ]
     },
     {
-        title: "Bond Tools",
+        title: "結合ツール",
         file: "bond_tools.html",
         sections: [
-            { title: "Normal Bond Tool", id: "normal_bond_tool" },
-            { title: "Wedged Bond Tool", id: "wedged_bond_tool" },
-            { title: "Bold and Dashed Bond Tool", id: "bold_bond_tool" }
+            { title: "通常結合ツール", id: "normal_bond_tool" },
+            { title: "くさび形結合・ハッシュ型結合ツール", id: "wedged_bond_tool" },
+            { title: "太線結合ツール・破線結合ツール", id: "bold_bond_tool" }
         ]
     },
     {
-        title: "Utility Tools",
+        title: "ユーティリティツール",
         file: "utility_tools.html",
         sections: [
-            { title: "Ring Tool", id: "ring_tool" },
-            { title: "Label Tool", id: "label_tool" },
-            { title: "Modifier Tool", id: "modifier_tool" },
-            { title: "Caption Tool", id: "caption_tool" }
+            { title: "環ツール", id: "ring_tool" },
+            { title: "ラベルツール", id: "label_tool" },
+            { title: "修飾記号ツール", id: "modifier_tool" },
+            { title: "キャプションツール", id: "caption_tool" }
         ]
     },
     {
-        title: "Shape Tools",
+        title: "図形ツール",
         file: "shape_tools.html",
         sections: [
-            { title: "Arrow Tool", id: "arrow_tool" },
-            { title: "Arc Tool", id: "arc_tool" },
-            { title: "Rectangle and Ellipse Tool", id: "rect_tool" },
-            { title: "Curve Tool", id: "curve_tool" }
+            { title: "矢印ツール", id: "arrow_tool" },
+            { title: "円弧ツール", id: "arc_tool" },
+            { title: "長方形ツール・楕円ツール", id: "rect_tool" },
+            { title: "曲線ツール", id: "curve_tool" }
         ]
     },
     {
-        title: "Editing Tools",
+        title: "編集ツール",
         file: "editing_tools.html",
         sections: [
-            { title: "Lasso Tool", id: "lasso_tool" },
-            { title: "Eraser Tool", id: "eraser_tool" }
+            { title: "投げ縄ツール", id: "lasso_tool" },
+            { title: "消しゴムツール", id: "eraser_tool" }
         ]
     },
     {
-        title: "Object Menu Commands",
+        title: "オブジェクトメニュー",
         file: "object_menu.html",
         sections: [
-            { title: "Insert Image", id: "insert_image" },
-            { title: "Trim Image", id: "trim_image" },
-            { title: "Bring to Front/Send to Back", id: "front_back" }
+            { title: "画像の挿入", id: "insert_image" },
+            { title: "画像のトリミング", id: "trim_image" },
+            { title: "最前面に出す／最背面に送る", id: "front_back" }
         ]
     },
     {
-        title: "Property Panel",
+        title: "プロパティパネル",
         file: "property_panel.html",
         sections: [
-            { title: "Document Settings", id: "document_settings" },
-            { title: "Line Width", id: "line_width" },
-            { title: "Stroke Color", id: "stroke_color" },
-            { title: "Fill Color", id: "fill_color" }
+            { title: "文書設定", id: "document_settings" },
+            { title: "線幅", id: "line_width" },
+            { title: "線の色", id: "stroke_color" },
+            { title: "塗りつぶしの色", id: "fill_color" }
         ]
     },
     {
-        title: "Print, Save, Export and Copy",
+        title: "印刷、保存、エクスポート、コピー",
         file: "save_export.html",
         sections: [
-            { title: "Print and Page Setup", id: "print" },
-            { title: "Save to File", id: "save" },
-            { title: "Export to File", id: "export" },
-            { title: "Copy to Clipboard", id: "copy" }
+            { title: "印刷とページ設定", id: "print" },
+            { title: "ファイルへの保存", id: "save" },
+            { title: "ファイルへのエクスポート", id: "export" },
+            { title: "クリップボードへのコピー", id: "copy" }
         ]
     },
     {
-        title: "Copyright and License",
+        title: "著作権とライセンス",
         file: "copyright.html",
         sections: [
-            { title: "Copyright", id: "copyright" },
-            { title: "License", id: "license" },
-            { title: "Third-Party Libraries", id: "third-party" }
+            { title: "著作権", id: "copyright" },
+            { title: "ライセンス", id: "license" },
+            { title: "サードパーティライブラリ", id: "third-party" }
         ]
     }
 ];
@@ -99,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentFile = window.location.pathname.split("/").pop() || chapters[0].file;
     const currentIndex = chapters.findIndex(ch => ch.file === currentFile);
 
-    // 2. Build Table of Contents (TOC)
+    // 2. Build 目次 (TOC)
     let tocHtml = '<ul class="toc-list">';
     chapters.forEach((ch, chIdx) => {
         const chNum = chIdx + 1;
@@ -125,15 +132,20 @@ document.addEventListener("DOMContentLoaded", () => {
         tocElement.innerHTML = tocHtml;
     }
 
+    const topTocElement = document.getElementById('toc-toppage');
+    if (topTocElement) {
+        topTocElement.innerHTML = tocHtml;
+    }
+
     // 3. Build Previous / Next Navigation Links (for both top and bottom)
     let naviHtml = '<div class="navi-links">';
     if (currentIndex > 0) {
         const prevCh = chapters[currentIndex - 1];
-        naviHtml += `<a class="navi-prev" href="${prevCh.file}">&laquo; Prev: ${currentIndex}. ${prevCh.title}</a> `;
+        naviHtml += `<a class="navi-prev" href="${prevCh.file}">&laquo; 前へ: ${currentIndex}. ${prevCh.title}</a> `;
     }
     if (currentIndex !== -1 && currentIndex < chapters.length - 1) {
         const nextCh = chapters[currentIndex + 1];
-        naviHtml += `<a class="navi-next" href="${nextCh.file}">Next: ${currentIndex + 2}. ${nextCh.title} &raquo;</a>`;
+        naviHtml += `<a class="navi-next" href="${nextCh.file}">次へ: ${currentIndex + 2}. ${nextCh.title} &raquo;</a>`;
     }
     naviHtml += '</div>';
 
@@ -150,7 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Update <h1>
         const h1 = document.querySelector('h1');
-        if (h1) {
+        if (h1 && !h1.classList.contains('nosubst') && h1.id !== 'nosubst') {
             h1.textContent = `${chNum}. ${currentCh.title}`;
         }
 
@@ -160,17 +172,18 @@ document.addEventListener("DOMContentLoaded", () => {
         // Update <h2> tags matching section IDs
         currentCh.sections.forEach((sec, secIdx) => {
             const h2 = document.getElementById(sec.id);
-            if (h2) {
+            if (h2 && !h2.classList.contains('nosubst') && h2.id !== 'nosubst') {
                 h2.textContent = `${chNum}-${secIdx + 1}. ${sec.title}`;
             }
         });
     }
 
-    // 5. Insert "Return to Page Top" at the end of each subsection
+    // 5. Insert "ページ先頭へ戻る" at the end of each subsection
     const mainContent = document.querySelector('#content');
     if (mainContent) {
-        const subheadings = mainContent.querySelectorAll('h2');
-        const topLinkHtml = '<div class="back-to-top"><a href="#">&uarr; Return to Page Top</a></div>';
+        const subheadings = Array.from(mainContent.querySelectorAll('h2')).filter(h2 =>
+            !h2.classList.contains('nosubst') && h2.id !== 'nosubst');
+        const topLinkHtml = '<div class="back-to-top"><a href="#">&uarr; ページ先頭へ戻る</a></div>';
 
         // Insert before every <h2> except the first one
         subheadings.forEach((h2, index) => {

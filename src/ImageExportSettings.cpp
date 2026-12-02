@@ -11,7 +11,7 @@ ImageExportSettings ImageExportSettings::g_imageExportSettings;
 
 ImageExportSettingsDialog::ImageExportSettingsDialog(
     wxWindow *parent, Document *doc, int flags)
-    : wxDialog(parent, wxID_ANY, "Export Settings"),
+    : wxDialog(parent, wxID_ANY, _("Export Settings")),
     m_doc(doc), m_flags(flags), m_scaleInputTimer(this)
 {
     Bind(wxEVT_TIMER, &ImageExportSettingsDialog::OnScaleInputTimer, this,
@@ -35,7 +35,7 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     vsizer->Add(borderPanel, 0, wxEXPAND | wxALL, 5);
     if (flags & ASK_SELECTION_ONLY) {
         m_selectionOnlyCheck = new wxCheckBox(this, wxID_ANY,
-            "Selection Only",
+            _("Selection Only"),
             wxDefaultPosition, wxSize(-1, -1), 0,
             wxGenericValidator(&settings.selectionOnly));
         vsizer->Add(m_selectionOnlyCheck, 0, wxALL | wxEXPAND, 5);
@@ -47,7 +47,7 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     }
     if (flags & (ASK_SELECTION_ONLY | ALWAYS_SELECTION_ONLY)) {
         auto hsizer = new wxBoxSizer(wxHORIZONTAL);
-        m_marginLabel = new wxStaticText(this, wxID_ANY, "Margin width (pixels)");
+        m_marginLabel = new wxStaticText(this, wxID_ANY, _("Margin width (pixels)"));
         m_marginText = new wxTextCtrl(this, wxID_ANY, 
             wxString::Format(wxT("%d"), settings.margin),
             wxDefaultPosition, wxSize(60, -1), 0, 
@@ -58,7 +58,7 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     }
     if (flags & ASK_BACKGROUND) {
         m_backgroundCheck = new wxCheckBox(this, wxID_ANY,
-            "Transparent background",
+            _("Transparent background"),
             wxDefaultPosition, wxSize(-1, -1), 0,
             wxGenericValidator(&settings.transparentBackground));
         vsizer->Add(m_backgroundCheck, 0, wxALL | wxEXPAND, 5);
@@ -66,14 +66,14 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     if (flags & (ASK_RESAMPLE_IMAGE | ASK_PNG_JPEG)) { 
         if (flags & ASK_RESAMPLE_IMAGE) {
             m_resampleCheck = new wxCheckBox(this, wxID_ANY,
-                "Resample images",
+                _("Resample images"),
                 wxDefaultPosition, wxSize(-1, -1), 0,
                 wxGenericValidator(&settings.resampleImages));
             vsizer->Add(m_resampleCheck, 0, wxALL | wxEXPAND, 5);
         }
         auto hsizer = new wxBoxSizer(wxHORIZONTAL);
         wxArrayString formats = { "PNG", "JPEG" };
-        auto str = (flags & ASK_RESAMPLE_IMAGE ? "Resample format" : "Bitmap format");
+        auto str = (flags & ASK_RESAMPLE_IMAGE ? _("Resample format") : _("Bitmap format"));
         m_formatLabel = new wxStaticText(this, wxID_ANY, str);
         settings.resampleFormat =
             std::clamp(settings.resampleFormat,wxNOT_FOUND, (int)(formats.size()) - 1);
@@ -86,7 +86,7 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
         vsizer->Add(hsizer, 0, wxALL | wxEXPAND, 5);
         if (flags & ASK_RESAMPLE_IMAGE) {
             auto hsizer2 = new wxBoxSizer(wxHORIZONTAL);
-            m_maxResLabel = new wxStaticText(this, wxID_ANY, "Max resolution (1-9600)");
+            m_maxResLabel = new wxStaticText(this, wxID_ANY, _("Max resolution (1-9600)"));
             m_maxResText = new wxTextCtrl(this, wxID_ANY, 
                 wxString::Format(wxT("%d"), settings.resampleResolution),
                 wxDefaultPosition, wxSize(60, -1), 0, 
@@ -98,14 +98,14 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     }
     if (flags & ASK_PNG_JPEG) {
         auto hsizer = new wxBoxSizer(wxHORIZONTAL);
-        m_targetWidthLabel = new wxStaticText(this, wxID_ANY, "Target width");
+        m_targetWidthLabel = new wxStaticText(this, wxID_ANY, _("Target width"));
         m_targetWidthText = new wxTextCtrl(this, wxID_ANY, 
             wxString::Format(wxT("%d"), settings.targetWidth),
             wxDefaultPosition, wxSize(70, -1), 0, 
             wxIntegerValidator<int>(&settings.targetWidth, 1, 100000, wxNUM_VAL_DEFAULT));
         hsizer->Add(m_targetWidthLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
         hsizer->Add(m_targetWidthText, 1, wxEXPAND);
-        m_xScaleLabel = new wxStaticText(this, wxID_ANY, "Scale (%)");
+        m_xScaleLabel = new wxStaticText(this, wxID_ANY, _("Scale (%)"));
         wxFloatingPointValidator<double> val(2, &settings.xScalePercent);
         val.SetRange(0, 10000);
         m_xScaleText = new wxTextCtrl(this, wxID_ANY, 
@@ -115,14 +115,14 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
         hsizer->Add(m_xScaleText, 1, wxEXPAND);
         vsizer->Add(hsizer, 0, wxALL | wxEXPAND, 5);
         auto hsizer2 = new wxBoxSizer(wxHORIZONTAL);
-        m_targetHeightLabel = new wxStaticText(this, wxID_ANY, "Target height");
+        m_targetHeightLabel = new wxStaticText(this, wxID_ANY, _("Target height"));
         m_targetHeightText = new wxTextCtrl(this, wxID_ANY, 
             wxString::Format(wxT("%d"), settings.targetHeight),
             wxDefaultPosition, wxSize(70, -1), 0, 
             wxIntegerValidator<int>(&settings.targetHeight, 1, 100000, wxNUM_VAL_DEFAULT));
         hsizer2->Add(m_targetHeightLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
         hsizer2->Add(m_targetHeightText, 0, wxEXPAND);
-        m_yScaleLabel = new wxStaticText(this, wxID_ANY, "Scale (%)");
+        m_yScaleLabel = new wxStaticText(this, wxID_ANY, _("Scale (%)"));
         wxFloatingPointValidator<double> val2(2, &settings.yScalePercent);
         val2.SetRange(0, 10000);
         m_yScaleText = new wxTextCtrl(this, wxID_ANY, 
@@ -132,7 +132,7 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
         hsizer2->Add(m_yScaleText, 1, wxEXPAND);
         vsizer->Add(hsizer2, 0, wxALL | wxEXPAND, 5);
         m_keepAspectCheck = new wxCheckBox(this, wxID_ANY,
-            "Keep aspect ratio",
+            _("Keep aspect ratio"),
             wxDefaultPosition, wxSize(-1, -1), 0,
             wxGenericValidator(&settings.keepAspectRatio));
         vsizer->Add(m_keepAspectCheck, 0, wxALL | wxEXPAND, 5);
@@ -143,7 +143,7 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     }
     if (flags & ASK_RESOLUTION) {
         auto hsizer = new wxBoxSizer(wxHORIZONTAL);
-        m_resolutionLabel = new wxStaticText(this, wxID_ANY, "Resolution (1-9600)");
+        m_resolutionLabel = new wxStaticText(this, wxID_ANY, _("Resolution (1-9600)"));
         m_resolutionText = new wxTextCtrl(this, wxID_ANY, 
             wxString::Format(wxT("%d"), settings.resolution),
             wxDefaultPosition, wxSize(60, -1), 0, 
@@ -154,7 +154,7 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     }
     if (flags & (ASK_JPEG_QUALITY | ASK_RESAMPLE_IMAGE)) {
         auto hsizer = new wxBoxSizer(wxHORIZONTAL);
-        m_jpegQualityLabel = new wxStaticText(this, wxID_ANY, "JPEG Quality (0-100)");
+        m_jpegQualityLabel = new wxStaticText(this, wxID_ANY, _("JPEG Quality (0-100)"));
         m_jpegQualityText = new wxTextCtrl(this, wxID_ANY, 
             wxString::Format(wxT("%d"), settings.jpegQuality),
             wxDefaultPosition, wxSize(60, -1), 0, 
@@ -165,14 +165,14 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     }
     if (flags & ASK_CONVERT_TEXT) {
         m_convertTextCheck = new wxCheckBox(this, wxID_ANY,
-            "Convert text to path (curve)",
+            _("Convert text to path (curve)"),
             wxDefaultPosition, wxSize(-1, -1), 0,
             wxGenericValidator(&settings.convertTextToPath));
         vsizer->Add(m_convertTextCheck, 0, wxALL | wxEXPAND, 5);
     }
     if (flags & ASK_SEPARATE_IMAGE) {
         m_separateImageCheck = new wxCheckBox(this, wxID_ANY,
-            "Images in separate files",
+            _("Images in separate files"),
             wxDefaultPosition, wxSize(-1, -1), 0,
             wxGenericValidator(&settings.separateImages));
         vsizer->Add(m_separateImageCheck, 0, wxALL | wxEXPAND, 5);

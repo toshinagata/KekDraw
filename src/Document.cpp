@@ -272,7 +272,7 @@ Document::Document(std::string name)
     m_undoManager.SetChangeCallback([this]() { m_isDirty = true; });
     if (name == "") {
         s_untitledCount++;
-        name = string_format("Untitled %d", s_untitledCount);
+        name = wxString::Format(_("Untitled %d"), s_untitledCount).ToStdString();
     }
     m_name = name;
 }
@@ -484,8 +484,8 @@ bool Document::SaveToPath(const wxString& path)
 
     wxFile file;
     if (!file.Open(path, wxFile::write)) {
-        wxMessageBox(wxT("The document could not be opened for writing."),
-            wxT("Save Failed"), wxOK | wxICON_ERROR, frame);
+        wxMessageBox(_("The document could not be opened for writing."),
+            _("Save Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
 
@@ -496,8 +496,8 @@ bool Document::SaveToPath(const wxString& path)
     const std::string contents = data.dump(0) + "\n";
     if (file.Write(contents.data(), contents.size()) != contents.size()) {
         file.Close();
-        wxMessageBox(wxT("The document could not be written completely."),
-            wxT("Save Failed"), wxOK | wxICON_ERROR, frame);
+        wxMessageBox(_("The document could not be written completely."),
+            _("Save Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
     file.Close();
@@ -519,22 +519,22 @@ bool Document::LoadFromPath(const wxString& path)
 
     wxFile file;
     if (!file.Open(path, wxFile::read)) {
-        wxMessageBox(wxT("The document could not be opened for reading."),
-            wxT("Load Failed"), wxOK | wxICON_ERROR, frame);
+        wxMessageBox(_("The document could not be opened for reading."),
+            _("Load Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
     const wxFileOffset length = file.Length();
     if (length < 0 || static_cast<unsigned long long>(length) > 64ULL * 1024 * 1024) {
         file.Close();
-        wxMessageBox(wxT("The document file has an invalid or excessive size."),
-            wxT("Load Failed"), wxOK | wxICON_ERROR, frame);
+        wxMessageBox(_("The document file has an invalid or excessive size."),
+            _("Load Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
     std::string contents(static_cast<size_t>(length), '\0');
     if (length > 0 && file.Read(contents.data(), static_cast<size_t>(length)) != static_cast<size_t>(length)) {
         file.Close();
-        wxMessageBox(wxT("The document could not be read completely."),
-            wxT("Load Failed"), wxOK | wxICON_ERROR, frame);
+        wxMessageBox(_("The document could not be read completely."),
+            _("Load Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
     file.Close();
@@ -573,9 +573,9 @@ bool Document::LoadFromPath(const wxString& path)
         m_isDirty = false;
         return true;
     } catch (const std::exception& e) {
-        wxMessageBox(wxString::Format(wxT("The document could not be loaded.\n%s"),
+        wxMessageBox(wxString::Format(_("The document could not be loaded.\n%s"),
                 wxString::FromUTF8(e.what())),
-            wxT("Load Failed"), wxOK | wxICON_ERROR, frame);
+            _("Load Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
 }
@@ -587,10 +587,10 @@ bool Document::CanClose()
     if (m_isDirty) {
         // 「変更を保存しますか？」の標準的なダイアログを表示
         int answer = wxMessageBox(
-            wxT("ドキュメントは変更されています。保存しますか？"),
-            wxT("変更の保存"),
+            _("The document is modified. Do you want to save it?"),
+            _("Save Change"),
             wxYES_NO | wxCANCEL | wxICON_QUESTION,
-            nullptr // 必要に応じて Controller の frame ポインタを渡す
+            nullptr
         );
 
         if (answer == wxYES) {

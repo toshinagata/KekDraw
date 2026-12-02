@@ -1,0 +1,94 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html lang="ja">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" lang="ja">
+    <meta http-equiv="Content-Style-Type" content="text/css">
+    <link REL="STYLESHEET" HREF="style.css" TYPE="text/css">
+    <script src="common.js" defer></script>
+    <title>描画ツール</title>
+</head>
+<body>
+    <div class="left_column noPrint">
+        <div id="toc" class="tocbox"></div>
+    </div>
+
+    <!-- Main Chapter Content -->
+    <div class="right_column" id="content">
+        <div class="navigation">
+        </div>
+        
+        <h1>描画ツール</h1>
+
+        <h2 id="overview">概要</h2>
+
+        <h2 id="bond_tool">結合ツール</h2>
+        <p>
+            <b>KekDraw</b>で扱う化学構造は主に骨格構造式で表されるため、最も頻繁に使用するツールは<b>結合ツール</b>です。
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-1.png" width="132" height="144" />
+        </div>
+        <p>
+            <i>Normal bond</i>ツールは単結合を描画します。<i>Lock length</i>が有効な場合、結合長は文書に設定された値に固定されます。<i>Lock angle</i>が有効な場合、新しい結合の方向は30度の倍数に固定されます。
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-2.png" width="111" height="51" />
+        </div>
+
+        <p>
+            結合上をマウスでドラッグすると、結合は順に単結合から二重結合、三重結合、四重結合へ変わります。四重結合をトレースすると単結合に戻ります。
+        </p>
+        <div class="image">
+        <img src="images/bond-tools-3.png" width="222" height="63" />
+        </div>
+
+        <p>
+            単結合をクリックすると二重結合に変わります。二重結合をクリックすると結合の配置が切り替わります。<i>Right align</i>では、結合方向から見て2本目の（π）結合が<i>右側</i>に描画されます。<i>Center align</i>では、2本の結合が原子間の線分の両側に描画されます。<i>Left align</i>は<i>Right align</i>と反対です。二重結合の配置を下図に示します（二重結合は上向きに描画されています）。
+        </p>
+
+        <div class="image">
+        <img src="images/bond-tools-4.png" width="215" height="117" />
+        </div>
+
+        <p>
+            <i>Wedged bond</i>ツールは塗りつぶされた楔型結合を描画します。既存の楔型結合をクリックすると楔の向きが反転します。楔型でない既存の結合をクリックすると、その結合を楔型結合に変更できます。
+        </p>
+        <p>
+            <i>Hashed bond</i>、<i>Bold bond</i>、<i>Dashed bond</i>ツールは、<i>Wedged bond</i>ツールと同様の方法で動作します。ただし、<i>Bold</i>結合と<i>Dashed</i>結合では結合の向きを区別しません。
+        </p>
+
+        <h2 id="utility_tool">ユーティリティツール</h2>
+
+        <h3 id="ring_tool">環ツール</h3>
+        <p>
+            <i>Ring</i>ツールは環を描画します。ツールボタンを長押しすると環のサイズ（3～8）を選択できます。 
+        </p>
+        <div class="image">
+            <img src="images/ring-tools-1.png" width="93" height="94" />
+        </div>
+
+        <h3 id="label_tool">ラベルツール</h3>
+        <p>
+            <i>Label</i>ツールは原子ラベルを原子に付加します。有機化合物の骨格構造式では、「原子」は2本の結合が交わる点、または結合の端点として指定します。原子にラベルを付けるには、次の手順に従います。
+        </p>
+        <ol>
+            <li><i>Label</i>ツールを選択し、原子の位置に小さなシアン色の四角形が表示されるまで、原子の近くにマウスポインターを移動します。</li>
+            <li>その位置をクリックすると、テキスト編集ボックスが表示されます。</li>
+            <li>ラベルとして付けたい化学式を入力します。</li>
+            <li>化学式として正しく見えるように、下付き文字などの書式を指定します。</li>
+            <li>Returnキーを押すと、ラベルが確定します。</li>
+        </ol>
+        <div class="image">
+            <img src="images/label-tool-1.png" width="271" height="171" />
+        </div>
+
+        <div class="navigation">
+        </div>
+        
+    </div>
+
+    <div class="clear_float"></div>
+
+</body>
+</html>

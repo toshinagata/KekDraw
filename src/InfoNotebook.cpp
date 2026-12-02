@@ -84,19 +84,19 @@ InfoNotebook::InfoNotebook(Controller *controller)
 
     //  Document info page
     m_documentPage = new wxScrolled<wxPanel>(this, wxID_ANY);
-    AddPage(m_documentPage, "Document");
+    AddPage(m_documentPage, _("Document"));
     m_documentPage->SetScrollRate(5, 5);
 
     //  Object info page
     m_objectPage = new wxScrolled<wxPanel>(this, wxID_ANY);
-    AddPage(m_objectPage, "Object");
+    AddPage(m_objectPage, _("Object"));
     m_objectPage->SetScrollRate(5, 5);
 
     Bind(wxEVT_NOTEBOOK_PAGE_CHANGING, &InfoNotebook::OnPageChanging, this);
     Bind(wxEVT_NOTEBOOK_PAGE_CHANGED, &InfoNotebook::OnPageChanged, this);
 
     //  Notebook title
-    auto* text = new wxStaticText(controller->m_infoPanel, wxID_ANY, "Properties",
+    auto* text = new wxStaticText(controller->m_infoPanel, wxID_ANY, _("Properties"),
         wxDefaultPosition, wxDefaultSize, wxALIGN_CENTER_HORIZONTAL);
     //  Fit this to the parent panel
     auto* sizer = new wxBoxSizer(wxVERTICAL);

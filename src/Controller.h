@@ -57,7 +57,8 @@ enum {
     ZOOM_IN_MENU_ID,
     ZOOM_OUT_MENU_ID,
     INSERT_IMAGE_MENU_ID,
-    TRIM_IMAGE_MENU_ID
+    TRIM_IMAGE_MENU_ID,
+    OPEN_ONLINE_DOCUMENT_MENU_ID
 };
 
 class ImageTrimToolSet;
@@ -131,6 +132,7 @@ public:
     void OnSelectAll(wxCommandEvent &event);
     void OnInsertImage(wxCommandEvent& event);
     void OnTrimImage(wxCommandEvent& event);
+    void OnOpenOnlineDocument(wxCommandEvent& event);
     void OnFinishImageTrim(wxCommandEvent& event);
     void OnCancelImageTrim(wxCommandEvent& event);
     bool ImportImageFromFile(const wxString& path,

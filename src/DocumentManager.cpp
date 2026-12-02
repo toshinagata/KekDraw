@@ -87,8 +87,8 @@ void DocumentManager::OnNewDocument(wxCommandEvent& event)
 
 void DocumentManager::OnOpenDocument(wxCommandEvent& event)
 {
-    wxFileDialog dialog(nullptr, wxT("Load Document"), wxEmptyString,
-        wxEmptyString, wxT("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
+    wxFileDialog dialog(nullptr, _("Load Document"), wxEmptyString,
+        wxEmptyString, _("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
     if (dialog.ShowModal() != wxID_OK)
         return;

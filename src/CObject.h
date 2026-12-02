@@ -150,7 +150,7 @@ public:
     bool multiple = false; // true when the target objects have multiple values
 
     static wxString NameForType(Type type)
-        { return (s_nameForType.count(type) > 0 ? s_nameForType[type] : wxString{}); }
+        { return (s_nameForType.count(type) > 0 ? _(s_nameForType[type]) : wxString{}); }
 private:
     static std::unordered_map<Type, wxString> s_nameForType;
 };
