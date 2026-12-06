@@ -80,7 +80,7 @@
             <img src="images/curve-tool-1.png" width="294" height="148" />
         </div>
         <p>
-            When this tool is active, mouse-down at a point without hitting any existing curve will start "Creating mode". <i>Mouse click</i> defines the start of a line segment, and <i>mouse drag</i> defines the start of a cubic Bézier curve.
+            When this tool is active, mouse-down at a point without hitting any existing curve will create a new curve and "Edit mode" is invoked. <i>Mouse click</i> defines the start of a line segment, and <i>mouse drag</i> defines the start of a cubic Bézier curve. Alternatively, hitting mouse on an existing curve will start "Edit mode" for that curve.
         </p>
         <div class="image">
             <img src="images/curve-tool-2.png" width="302" height="121" />
@@ -92,24 +92,40 @@
             <img src="images/curve-tool-3.png" width="310" height="128" />
         </div>
         <p>
-            The curve is finalized by hitting return key. Alternatively, mouse-click on the start point will make the curve "closed".
+            Double-clicking on the starting point will close the curve.
         </p>
         <div class="image">
-            <img src="images/curve-tool-4.png" width="375" height="213" />
+            <img src="images/curve-tool-7.png" width="407" height="152" />
         </div>
         <p>
-            Clicking on an existing curve will start "Edit" mode. In this mode, the anchor points (the terminal points of each line segment or curve) and the control points of the Bézier curve can be dragged to change the shape. Clicking on a line segment or curve will create a new anchor point.
+            The curve is finalized by hitting Return or Esc key.
+        </p>
+        <div class="image">
+            <img src="images/curve-tool-4.png" width="375" height="105" />
+        </div>
+        <p>
+            The anchor points (the terminal points of each line segment or curve) and the control points of the Bézier curve can be dragged to change the shape. Clicking on a line segment or curve will create a new anchor point.
         </p>
         <div class="image">
             <img src="images/curve-tool-5.png" width="412" height="260" />
         </div>
         <p>
-            Right-click on the anchor point will open a context menu. <i>Smooth</i> sets the anchor point as a connection of two curves that are smoothly joined. <i>Corner</i> also sets the anchor point as a connection of two curves, but they are not necessarily smoothly joined; i.e. the two control points on both sides of the point can be independently moved. <i>Linearize Next</i> and <i>Linearize Last</i> will make the next or last element to be a line segment. <i>Remove</i> will remove this anchor point. <i>Finish</i> finalize the curve and exit editing.
+            Right-click on the anchor point will open a context menu. 
         </p>
         <div class="image">
-            <img src="images/curve-tool-6.png" width="263" height="218" />
+            <img src="images/curve-tool-6.png" width="287" height="307" />
         </div>
-
+        <ul>
+            <li><i>Smooth</i> sets the anchor point as a connection of two curve segments that are smoothly joined.</li>
+            <li><i>Corner</i> also sets the anchor point as a connection of two curve segments, but they are not necessarily smoothly joined; i.e. the two control points on both sides of the point can be independently moved.</li>
+            <li><i>Linearize Next</i> and <i>Linearize Last</i> will make the next or last segment to be a straight line.</li>
+            <li><i>Close Path</i> will connect the both ends of an open curve and make it closed.</li>
+            <li><i>Disconnect Next</i> and <i>Disconnect Last</i> will cut the curve at the anchor point, and make the next or last part as a separate curve object.</li>
+            <li><i>Disconnect</i> (not shown in the figure, but should appear for a closed curve) will cut the closed curve at the anchor point and make it open.</li>
+            <li><i>Remove Point</i> will remove this anchor point.</li>
+            <li><i>Finish</i> finalize the curve and exit editing.</li>
+        </ul>
+        </p>
         <div class="navigation">
         </div>
 

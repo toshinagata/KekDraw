@@ -35,6 +35,7 @@ public:
     virtual void DoMouseDragging(wxMouseEvent &event, MyPoint2D pos);
     virtual void DoMouseUp(wxMouseEvent &event, MyPoint2D pos);
     virtual void DoMouseMoving(wxMouseEvent &event, MyPoint2D pos);
+    virtual void DoMouseDClick(wxMouseEvent &event, MyPoint2D pos);
     virtual void DoKey(wxKeyEvent &event);
     virtual void CleanUp();
     virtual void SetIndexValueFromPopup(int indexValue);

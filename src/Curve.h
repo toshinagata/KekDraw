@@ -28,7 +28,7 @@ public:
     ObjectInfo ApplyObjectInfoInDoc(Document* doc,
         const ObjectInfo& info) override;
     std::string DumpForDoc(Document* doc) override;
-
+    MyPathCommandList *GetCommandList() { return std::get_if<MyPathCommandList>(&m_path.content); }
     double GetWidthWithDoc(Document* doc) const;
     void RebuildPathFromCommands();
 

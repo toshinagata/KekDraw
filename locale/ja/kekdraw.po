@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:33+0900\n"
+"POT-Creation-Date: 2026-12-06 11:52+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: Japanese\n"
@@ -588,27 +588,43 @@ msgstr "書き込み先のファイルがオープンできませんでした。
 msgid "The document could not be exported."
 msgstr "ドキュメントが書き出しできませんでした。"
 
-#: src/CurveToolSet.cpp:873
+#: src/CurveToolSet.cpp:1176
 msgid "Smooth"
 msgstr "滑らかにする"
 
-#: src/CurveToolSet.cpp:874
+#: src/CurveToolSet.cpp:1177
 msgid "Corner"
 msgstr "角にする"
 
-#: src/CurveToolSet.cpp:876
+#: src/CurveToolSet.cpp:1179
 msgid "Linearize Next"
 msgstr "次を直線にする"
 
-#: src/CurveToolSet.cpp:877
+#: src/CurveToolSet.cpp:1180
 msgid "Linearize Last"
 msgstr "前を直線にする"
 
-#: src/CurveToolSet.cpp:879
-msgid "Remove"
+#: src/CurveToolSet.cpp:1185
+msgid "Disconnect"
+msgstr "切断する"
+
+#: src/CurveToolSet.cpp:1187
+msgid "Close Path"
+msgstr "経路を閉じる"
+
+#: src/CurveToolSet.cpp:1189
+msgid "Disconnect Next"
+msgstr "次を切り離す"
+
+#: src/CurveToolSet.cpp:1190
+msgid "Disconnect Last"
+msgstr "前を切り離す"
+
+#: src/CurveToolSet.cpp:1193
+msgid "Remove Point"
 msgstr "点を取り除く"
 
-#: src/CurveToolSet.cpp:880
+#: src/CurveToolSet.cpp:1194
 msgid "Finish"
 msgstr "終了する"
 
@@ -843,3 +859,6 @@ msgstr ""
 #: src/MyColorDialog.cpp:767
 msgid "Hex:"
 msgstr "16進:"
+
+#~ msgid "Connect Both Ends"
+#~ msgstr "両端を結合する"

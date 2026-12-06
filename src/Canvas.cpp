@@ -145,6 +145,8 @@ void Canvas::OnMouseEvents(wxMouseEvent &event)
         toolSet->DoMouseUp(event, pos);
     } else if (event.Moving()) {
         toolSet->DoMouseMoving(event, pos);
+    } else if (event.LeftDClick()) {
+        toolSet->DoMouseDClick(event, pos);
     } else {
         event.Skip();
     }

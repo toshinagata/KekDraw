@@ -42,7 +42,7 @@ public:
 
     void BeginUndoGrouping();
     void EndUndoGrouping();
-    void ClearUndoStack();
+    //void ClearUndoStack();
     void ClearHistory();
     void Undo();
     void Redo();

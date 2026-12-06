@@ -15,6 +15,12 @@ constexpr int MENU_LINEARIZE_NEXT = wxID_HIGHEST + 422;
 constexpr int MENU_LINEARIZE_LAST = wxID_HIGHEST + 423;
 constexpr int MENU_REMOVE = wxID_HIGHEST + 424;
 constexpr int MENU_FINISH = wxID_HIGHEST + 425;
+constexpr int MENU_DISCONNECT = wxID_HIGHEST + 426;
+constexpr int MENU_DISCONNECT_LAST = wxID_HIGHEST + 427;
+constexpr int MENU_DISCONNECT_NEXT = wxID_HIGHEST + 428;
+constexpr int MENU_CLOSE_CURVE = wxID_HIGHEST + 429;
+constexpr int MENU_FIRST = MENU_SMOOTH;
+constexpr int MENU_END = MENU_CLOSE_CURVE;
 
 double Distance(const MyPoint2D& a, const MyPoint2D& b)
 {
@@ -131,7 +137,7 @@ CurveToolSet::Snapshot CurveToolSet::TakeSnapshot() const
 {
     if (!m_editingCurve)
         return {};
-    return {m_editingCurve->m_path, m_editingCurve->m_smoothPoints};
+    return {m_editingCurve->m_path, m_editingCurve->m_smoothPoints, m_tempC1, m_creating};
 }
 
 void CurveToolSet::RestoreSnapshot(const Snapshot& snapshot)
@@ -142,8 +148,10 @@ void CurveToolSet::RestoreSnapshot(const Snapshot& snapshot)
         m_doc->m_controller->SetNeedsDisplay(m_editingCurve->m_mouseBoundRect);
     m_editingCurve->m_path = snapshot.path;
     m_editingCurve->m_smoothPoints = snapshot.smooth;
+    m_tempC1 = snapshot.tempC1;
+    m_creating = snapshot.creating;
     m_editingCurve->UpdateBoundsForDoc(m_doc);
-    if (m_mode == Mode::Create) {
+    if (m_mode == Mode::Edit && m_creating) {
         if (const auto* commands = std::get_if<MyPathCommandList>(&snapshot.path.content)) {
             for (auto it = commands->rbegin(); it != commands->rend(); ++it) {
                 if (it->type == MyPathCommand::Type::MoveTo ||
@@ -154,7 +162,7 @@ void CurveToolSet::RestoreSnapshot(const Snapshot& snapshot)
                 }
             }
         }
-        m_tempC1 = m_tempC2 = MyPoint2D::Invalid;
+        m_tempC2 = MyPoint2D::Invalid;
     }
     UpdateCanvas();
 }
@@ -164,7 +172,9 @@ bool CurveToolSet::SnapshotChanged(const Snapshot& snapshot) const
     if (!m_editingCurve)
         return false;
     return !(m_editingCurve->m_path == snapshot.path) ||
-        m_editingCurve->m_smoothPoints != snapshot.smooth;
+        m_editingCurve->m_smoothPoints != snapshot.smooth ||
+        m_tempC1 != snapshot.tempC1 ||
+        m_creating != snapshot.creating;
 }
 
 void CurveToolSet::PushUndo(const Snapshot& snapshot)
@@ -195,6 +205,28 @@ void CurveToolSet::RedoInternal()
     RestoreSnapshot(next);
 }
 
+//  Curve::HIT_POINT_BASE (= the first MoveTo position) is the special case;
+//  it will cause dragging the point, but double-click on it will close the curve.
+//  so we show preview as eye-guide for closing the curve.
+bool CurveToolSet::ShouldDrawCreatingPreview(Curve *curve) const
+{
+    if (m_mode == Mode::Edit && m_creating && m_editingCurve.get() == curve
+        && m_tempP1.IsValid() && m_tempP2.IsValid() &&
+        (m_mouseObjectHit == 0 || m_mouseObjectHit == Curve::HIT_POINT_BASE))
+        return true;
+    return false;
+}
+
+//  Curve::HIT_POINT_BASE (= the first MoveTo position) is the special case,
+//  as in ShouldDrawCreatingPreview
+bool CurveToolSet::IsClosing(Curve *curve) const
+{
+    if (m_mode == Mode::Edit && m_editingCurve.get() == curve &&
+        m_creating && m_mouseObjectHit == Curve::HIT_POINT_BASE)
+        return true;
+    return false;
+}
+
 void CurveToolSet::UpdateCanvas()
 {
     if (!m_doc || !m_doc->m_controller)
@@ -217,7 +249,47 @@ wxCursor CurveToolSet::GetCursor()
     return wxCursor(wxCURSOR_PENCIL);
 }
 
-void CurveToolSet::EnterCreateMode(MyPoint2D pos)
+void CurveToolSet::EnterEditMode(const std::shared_ptr<Curve>& curve)
+{
+    if (!curve)
+        return;
+    auto content = curve->GetCommandList();
+    if (!content)
+        return;
+    m_editingCurve = curve;
+    m_mode = Mode::Edit;
+    m_initialEdit = TakeSnapshot();
+    m_undo.clear();
+    m_redo.clear();
+    m_dragKind = DragKind::None;
+    m_dragged = false;
+    m_addAnchorPending = false;
+    m_createDragging = false;
+    m_modifiedEdit = false;
+    m_mouseObject = curve;
+    if (IsClosedPath(*content)) {
+        m_creating = false;
+    } else {
+        int idx = -1;
+        if (content->size() == 1 && (*content)[0].type == MyPathCommand::Type::MoveTo) {
+            idx = 0;
+        } else {
+            idx = LastVertexCommand(*content);
+        }
+        if (idx >= 0) {
+            m_tempP1 = m_tempP2 = (*content)[idx].point;
+            m_tempC1 = m_tempC2 = MyPoint2D::Invalid;
+            m_creating = true;
+        } else {
+            m_creating = false;
+        }
+    }
+    if (m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas)
+        m_doc->m_controller->m_canvas->SetCursor(GetCursor());
+    UpdateCanvas();
+}
+
+void CurveToolSet::CreateAndEnterEditMode(MyPoint2D pos)
 {
     if (!m_doc || !m_doc->m_controller)
         return;
@@ -227,84 +299,62 @@ void CurveToolSet::EnterCreateMode(MyPoint2D pos)
     m_editingCurve->m_path.MoveToPoint(pos);
     m_editingCurve->m_smoothPoints = {true};
     m_editingCurve->UpdateBoundsForDoc(m_doc);
+    m_createdDuringMode = true;
     m_doc->GetUndoManager().SetUndoEnabled(false);
     m_doc->InsertAnObjectAtIndex(m_editingCurve, m_doc->m_objects.size(), false);
     m_doc->GetUndoManager().SetUndoEnabled(true);
-    m_mode = Mode::Create;
     m_mouseObject = m_editingCurve;
-    m_mouseObjectHit = Curve::HIT_POINT_BASE;
-    m_tempP1 = pos;
-    m_tempP2 = pos;
-    m_tempC1 = MyPoint2D::Invalid;
-    m_tempC2 = MyPoint2D::Invalid;
-    m_dragStartPos = pos;
-    m_dragged = false;
-    m_createDragging = true;
-    m_createdDuringMode = true;
-    m_initialEdit = TakeSnapshot();
-    m_undo.clear();
-    m_redo.clear();
-    if (m_doc->m_controller->m_canvas)
-        m_doc->m_controller->m_canvas->SetCursor(GetCursor());
-    UpdateCanvas();
-}
-
-void CurveToolSet::EnterEditMode(const std::shared_ptr<Curve>& curve)
-{
-    if (!curve)
-        return;
-    m_editingCurve = curve;
-    m_mode = Mode::Edit;
-    m_initialEdit = TakeSnapshot();
-    m_undo.clear();
-    m_redo.clear();
-    m_dragKind = DragKind::None;
-    m_modifiedEdit = false;
-    m_mouseObject = curve;
-    if (m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas)
-        m_doc->m_controller->m_canvas->SetCursor(GetCursor());
-    UpdateCanvas();
+//    m_mouseObjectHit = Curve::HIT_POINT_BASE;  //  Simulate hit to the first MoveTo point
+    m_mouseObjectHit = 0;  //  Since we are not dragging this point, we pretend these is no hit
+    EnterEditMode(m_editingCurve);
 }
 
 void CurveToolSet::DoMouseDown(wxMouseEvent& event, MyPoint2D pos)
 {
     if (!m_doc || !m_doc->m_controller)
         return;
+    m_dragStartPos = pos;
+    m_dragged = false;
+
+    //  Idle mode
     if (m_mode == Mode::Idle) {
         auto curve = lockAsCurve(m_mouseObject);
         if (curve && (m_mouseObjectHit == Curve::HIT_SEGMENT ||
             m_mouseObjectHit >= Curve::HIT_POINT_BASE)) {
+            //  Mouse down on an existing Curve
             EnterEditMode(curve);
-            return;
+        } else {
+            //  Mouse down on empty space
+            CreateAndEnterEditMode(pos);
         }
-        EnterCreateMode(pos);
         return;
     }
 
-    if (m_mode == Mode::Create) {
-        if (!m_editingCurve)
-            return;
+    if (m_mode != Mode::Edit || !m_editingCurve)
+        return;
+
+    //  If we are in creating mode and mouse is pressed in an empty space, then
+    //  finalize one segment.
+    if (m_creating && m_mouseObjectHit == 0) {
         FinalizeCreateSegment(pos);
-        if (m_mode == Mode::Create) {
-            m_dragStartPos = pos;
-            m_dragged = false;
-            m_createDragging = true;
-        }
+        UpdatePreview(pos);
+        m_modifiedEdit = m_modifiedEdit || SnapshotChanged(m_initialEdit);
         return;
     }
 
-    if (m_mode == Mode::Edit && m_editingCurve) {
-        const int hit = m_editingCurve->HitTestInDoc(pos, m_doc);
-        m_mouseObjectHit = hit;
-        m_dragStartPos = pos;
-        if (hit == Curve::HIT_SEGMENT) {
-            const Snapshot before = TakeSnapshot();
-            SplitSegment(pos);
-            PushUndo(before);
-            m_modifiedEdit = m_modifiedEdit || SnapshotChanged(m_initialEdit);
-            return;
-        }
-        BeginDrag(hit);
+    //  Edit an existing curve
+    //  Hit on a segment: split it
+    if (m_mouseObjectHit == Curve::HIT_SEGMENT) {
+        const Snapshot before = TakeSnapshot();
+        SplitSegment(pos);
+        PushUndo(before);
+        m_modifiedEdit = m_modifiedEdit || SnapshotChanged(m_initialEdit);
+        return;
+    }
+    //  Hit on an anchor: drag it
+    if (m_mouseObjectHit >= Curve::HIT_POINT_BASE) {
+        BeginDrag(m_mouseObjectHit);
+        return;
     }
 }
 
@@ -324,7 +374,7 @@ void CurveToolSet::DoMouseRightDown(wxMouseEvent& event, MyPoint2D pos)
 
 void CurveToolSet::UpdatePreview(MyPoint2D pos)
 {
-    if (!m_editingCurve || m_mode != Mode::Create)
+    if (!m_editingCurve || (m_mode != Mode::Create && m_mode != Mode::Edit))
         return;
     m_tempP2 = pos;
     if (!m_tempC1.IsValid()) {
@@ -343,7 +393,7 @@ void CurveToolSet::UpdatePreview(MyPoint2D pos)
         } else {
             m_tempC2 = m_tempP2 - (m_tempC1 - m_tempP1);
         }
-        const auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+        const auto* commands = m_editingCurve->GetCommandList();
         if (commands && commands->size() >= 2 &&
             Distance(m_tempP2, commands->front().point) <= 5.0 /
                 (m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
@@ -358,32 +408,37 @@ void CurveToolSet::UpdatePreview(MyPoint2D pos)
         m_doc->m_controller->m_canvas->Refresh(false);
 }
 
+//  Finalize the creating segment: called from DoMouseDown()
 void CurveToolSet::FinalizeCreateSegment(MyPoint2D endpoint)
 {
-    if (!m_editingCurve || m_mode != Mode::Create)
+    if (!m_editingCurve || m_mode != Mode::Edit || !m_creating)
         return;
     const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
         ? m_doc->m_controller->m_canvas->m_scale : 1.0;
     const double threshold = 1.0 / std::max(scale, 1e-6);
-    auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+    auto* commands = m_editingCurve->GetCommandList();
     if (!commands || commands->empty())
         return;
-    const bool closing = Distance(endpoint, commands->front().point) <=
+
+    //  Does the point coincide with the start point?
+    //  TODO: remove logic of closing from this method
+    const bool closing = false && Distance(endpoint, commands->front().point) <=
         5.0 / std::max(scale, 1e-6);
-    if (closing)
-        endpoint = commands->front().point;
+    //if (closing)
+    //    endpoint = commands->front().point;
+    
     UpdatePreview(endpoint);
+
+    //  Ignore this action if the last created segment is too short
     if (Distance(m_tempP1, endpoint) <= threshold) {
-        const bool hasSegment = std::any_of(commands->begin(), commands->end(),
-            [](const MyPathCommand& command) {
-                return command.type == MyPathCommand::Type::LineTo ||
-                    command.type == MyPathCommand::Type::CurveTo;
-            });
-        if (closing && !hasSegment)
-            FinishMode(false);
         return;
     }
 
+    //  Ignore this action is closing and only one segment is present
+    //if (closing && commands->size() <= 2)
+    //    return;
+
+    //  Add a new line/curve segment
     const Snapshot before = TakeSnapshot();
     if (m_tempC1.IsValid() && m_tempC2.IsValid())
         m_editingCurve->m_path.AddCurveToPoint(m_tempC1, m_tempC2, endpoint);
@@ -391,17 +446,11 @@ void CurveToolSet::FinalizeCreateSegment(MyPoint2D endpoint)
         m_editingCurve->m_path.AddLineToPoint(endpoint);
     m_editingCurve->m_smoothPoints.push_back(true);
 
-    if (closing) {
-        if (commands->size() <= 2) {
-            m_editingCurve->m_path = before.path;
-            m_editingCurve->m_smoothPoints = before.smooth;
-            FinishMode(false);
-            return;
-        }
+    if (false && closing) {
         m_editingCurve->m_path.CloseSubpath();
         PushUndo(before);
         m_editingCurve->UpdateBoundsForDoc(m_doc);
-        m_mode = Mode::Edit;
+        m_creating = false;
         m_modifiedEdit = true;
         m_tempP1 = m_tempP2 = m_tempC1 = m_tempC2 = MyPoint2D::Invalid;
     } else {
@@ -415,28 +464,62 @@ void CurveToolSet::FinalizeCreateSegment(MyPoint2D endpoint)
     UpdateCanvas();
 }
 
+void CurveToolSet::CloseCurve()
+{
+    if (!m_editingCurve || m_mode != Mode::Edit || !m_creating)
+        return;
+    const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+        ? m_doc->m_controller->m_canvas->m_scale : 1.0;
+    const double threshold = 1.0 / std::max(scale, 1e-6);
+    auto* commands = m_editingCurve->GetCommandList();
+
+    //  Ignore this action if only one segment is present
+    if (!commands || commands->size() <= 2)
+        return;
+
+    //  Recalculate m_tempP2/m_tempC2 for the closing point (= initial MoveTo point)
+    auto closingPoint = (*commands)[0].point;
+    UpdatePreview(closingPoint);
+
+    //  Add a new line/curve segment and close path
+    const Snapshot before = TakeSnapshot();
+    if (m_tempC1.IsValid() && m_tempC2.IsValid())
+        m_editingCurve->m_path.AddCurveToPoint(m_tempC1, m_tempC2, closingPoint);
+    else
+        m_editingCurve->m_path.AddLineToPoint(closingPoint);
+    m_editingCurve->m_smoothPoints.push_back(true);
+    m_editingCurve->m_path.CloseSubpath();
+
+    //  Clean up
+    PushUndo(before);
+    m_editingCurve->UpdateBoundsForDoc(m_doc);
+    m_creating = false;
+    m_modifiedEdit = true;
+    m_tempP1 = m_tempP2 = m_tempC1 = m_tempC2 = MyPoint2D::Invalid;
+    m_editingCurve->UpdateBoundsForDoc(m_doc);
+    UpdateCanvas();
+}
+
 void CurveToolSet::DoMouseDragging(wxMouseEvent& event, MyPoint2D pos)
 {
-    if (m_mode == Mode::Create) {
-        if (m_createDragging) {
-            m_dragged = Distance(pos, m_dragStartPos) > 1e-8;
-            if (m_dragged) {
-                m_tempC1 = pos;
-                // The point at m_tempP1 is smooth only if its preceding
-                // segment is also curved. Keep that segment's second handle
-                // collinear with the new outgoing handle.
-                auto* commands = m_editingCurve
-                    ? std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content) : nullptr;
-                if (commands && !commands->empty() &&
-                    commands->back().type == MyPathCommand::Type::CurveTo) {
-                    const int smooth = FindSmoothIndex(static_cast<int>(commands->size()) - 1);
-                    if (smooth >= 0 && smooth < static_cast<int>(m_editingCurve->m_smoothPoints.size()) &&
-                        m_editingCurve->m_smoothPoints[smooth]) {
-                        auto& incomingSegment = commands->back();
-                        const double incomingLength = Distance(incomingSegment.cpoint2, m_tempP1);
-                        incomingSegment.cpoint2 = AlongOpposite(m_tempP1, m_tempC1, incomingLength);
-                        m_editingCurve->UpdateBoundsForDoc(m_doc);
-                    }
+    if (m_mode == Mode::Edit && m_creating && m_mouseObjectHit == 0) {
+        m_dragged = Distance(pos, m_dragStartPos) > 1e-8;
+        if (m_dragged) {
+            m_tempC1 = pos;
+            // The point at m_tempP1 is smooth only if its preceding
+            // segment is also curved. Keep that segment's second handle
+            // collinear with the new outgoing handle.
+            auto* commands = m_editingCurve
+                ? m_editingCurve->GetCommandList() : nullptr;
+            if (commands && !commands->empty() &&
+                commands->back().type == MyPathCommand::Type::CurveTo) {
+                const int smooth = FindSmoothIndex(static_cast<int>(commands->size()) - 1);
+                if (smooth >= 0 && smooth < static_cast<int>(m_editingCurve->m_smoothPoints.size()) &&
+                    m_editingCurve->m_smoothPoints[smooth]) {
+                    auto& incomingSegment = commands->back();
+                    const double incomingLength = Distance(incomingSegment.cpoint2, m_tempP1);
+                    incomingSegment.cpoint2 = AlongOpposite(m_tempP1, m_tempC1, incomingLength);
+                    m_editingCurve->UpdateBoundsForDoc(m_doc);
                 }
             }
         }
@@ -447,44 +530,45 @@ void CurveToolSet::DoMouseDragging(wxMouseEvent& event, MyPoint2D pos)
         return;
     m_dragged = true;
     ApplyDrag(pos);
+    if (m_creating)
+        UpdatePreview(pos);
 }
 
 void CurveToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
 {
-    if (m_mode == Mode::Create) {
-        if (m_createDragging) {
-            const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-                ? m_doc->m_controller->m_canvas->m_scale : 1.0;
-            if (Distance(pos, m_dragStartPos) > 2.0 / std::max(scale, 1e-6))
-                m_tempC1 = pos;
-            else
-                m_tempC1 = MyPoint2D::Invalid;
-            if (m_tempC1.IsValid() && m_editingCurve) {
-                auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
-                if (commands && !commands->empty() &&
-                    commands->back().type == MyPathCommand::Type::CurveTo) {
-                    const int smooth = FindSmoothIndex(static_cast<int>(commands->size()) - 1);
-                    if (smooth >= 0 && smooth < static_cast<int>(m_editingCurve->m_smoothPoints.size()) &&
-                        m_editingCurve->m_smoothPoints[smooth]) {
-                        auto& incomingSegment = commands->back();
-                        const double incomingLength = Distance(incomingSegment.cpoint2, m_tempP1);
-                        incomingSegment.cpoint2 = AlongOpposite(m_tempP1, m_tempC1, incomingLength);
-                        m_editingCurve->UpdateBoundsForDoc(m_doc);
-                    }
+    if (m_mode == Mode::Edit && m_creating && m_mouseObjectHit == 0) {
+        const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+            ? m_doc->m_controller->m_canvas->m_scale : 1.0;
+        if (Distance(pos, m_dragStartPos) > 2.0 / std::max(scale, 1e-6))
+            m_tempC1 = pos;
+        else
+            m_tempC1 = MyPoint2D::Invalid;
+        if (m_tempC1.IsValid() && m_editingCurve) {
+            auto* commands = m_editingCurve->GetCommandList();
+            if (commands && !commands->empty() &&
+                commands->back().type == MyPathCommand::Type::CurveTo) {
+                const int smooth = FindSmoothIndex(static_cast<int>(commands->size()) - 1);
+                if (smooth >= 0 && smooth < static_cast<int>(m_editingCurve->m_smoothPoints.size()) &&
+                    m_editingCurve->m_smoothPoints[smooth]) {
+                    auto& incomingSegment = commands->back();
+                    const double incomingLength = Distance(incomingSegment.cpoint2, m_tempP1);
+                    incomingSegment.cpoint2 = AlongOpposite(m_tempP1, m_tempC1, incomingLength);
+                    m_editingCurve->UpdateBoundsForDoc(m_doc);
                 }
             }
-            UpdatePreview(pos);
-            m_createDragging = false;
         }
+        UpdatePreview(pos);
+        m_createDragging = false;
         return;
     }
+
     if (m_mode == Mode::Edit && m_dragKind != DragKind::None) {
         const Snapshot before = m_dragSnapshot;
         const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
             ? std::max(m_doc->m_controller->m_canvas->m_scale, 1e-6) : 1.0;
         if (m_dragged) {
             if (m_dragKind == DragKind::Control1 && m_editingCurve) {
-                auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+                auto* commands = m_editingCurve->GetCommandList();
                 if (commands && m_dragControlSegmentIndex >= 0 &&
                     static_cast<size_t>(m_dragControlSegmentIndex) < commands->size()) {
                     auto& segment = (*commands)[m_dragControlSegmentIndex];
@@ -498,7 +582,7 @@ void CurveToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
                     }
                 }
             } else if (m_dragKind == DragKind::Control2 && m_editingCurve) {
-                auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+                auto* commands = m_editingCurve->GetCommandList();
                 if (commands && m_dragControlSegmentIndex >= 0 &&
                     static_cast<size_t>(m_dragControlSegmentIndex) < commands->size() &&
                     Distance(commands->at(m_dragControlSegmentIndex).cpoint2,
@@ -519,29 +603,44 @@ void CurveToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
 
 void CurveToolSet::DoMouseMoving(wxMouseEvent& event, MyPoint2D pos)
 {
-    if (m_mode == Mode::Create) {
+    if (m_mode != Mode::Edit || !m_editingCurve) {
+        ToolSet::DoMouseMoving(event, pos);
+        return;
+    }
+    const int oldHit = m_mouseObjectHit;
+    m_mouseObjectHit = m_editingCurve->HitTestInDoc(pos, m_doc);
+    m_mouseObject = m_editingCurve;
+    if (m_creating && m_mouseObjectHit == 0) {
         UpdatePreview(pos);
         return;
     }
-    if (m_mode == Mode::Edit && m_editingCurve) {
-        const int oldHit = m_mouseObjectHit;
-        const int hit = m_editingCurve->HitTestInDoc(pos, m_doc);
-        if (oldHit != hit)
-            UpdateCanvas();
-        m_mouseObject = m_editingCurve;
-        m_mouseObjectHit = hit;
-        if (m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas)
-            m_doc->m_controller->m_canvas->SetCursor(GetCursor());
+    if (oldHit != m_mouseObjectHit)
+        UpdateCanvas();
+    if (m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas)
+        m_doc->m_controller->m_canvas->SetCursor(GetCursor());
+    return;
+}
+
+void CurveToolSet::DoMouseDClick(wxMouseEvent &event, MyPoint2D pos)
+{
+    if (!m_doc || !m_doc->m_controller)
+        return;
+    if (m_mode != Mode::Edit || !m_editingCurve)
+        return;
+    if (m_creating && m_mouseObjectHit == Curve::HIT_POINT_BASE) {
+        //  Double-click on the starting point of an open curve -> close it
+        CloseCurve();
+        UpdatePreview(pos);
+        m_modifiedEdit = m_modifiedEdit || SnapshotChanged(m_initialEdit);
         return;
     }
-    ToolSet::DoMouseMoving(event, pos);
 }
 
 int CurveToolSet::FindSmoothIndex(int commandIndex) const
 {
     if (!m_editingCurve)
         return -1;
-    const auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+    const auto* commands = m_editingCurve->GetCommandList();
     if (!commands || commandIndex < 0 || static_cast<size_t>(commandIndex) >= commands->size())
         return -1;
     int index = 0;
@@ -561,7 +660,7 @@ int CurveToolSet::FindPreviousVertexCommand(int commandIndex) const
 {
     if (!m_editingCurve)
         return -1;
-    const auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+    const auto* commands = m_editingCurve->GetCommandList();
     if (!commands)
         return -1;
     for (int i = commandIndex - 1; i >= 0; --i) {
@@ -600,7 +699,7 @@ void CurveToolSet::ApplyDrag(MyPoint2D pos)
     if (!m_editingCurve)
         return;
     RestoreSnapshot(m_dragSnapshot);
-    auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+    auto* commands = m_editingCurve->GetCommandList();
     if (!commands)
         return;
     const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
@@ -618,8 +717,14 @@ void CurveToolSet::ApplyDrag(MyPoint2D pos)
             commands->at(m_dragCommandIndex).cpoint2 += delta;
         const int next = m_dragCommandIndex + 1;
         if (next < static_cast<int>(commands->size()) &&
-            commands->at(next).type == MyPathCommand::Type::CurveTo)
+            commands->at(next).type == MyPathCommand::Type::CurveTo) {
             commands->at(next).cpoint1 += delta;
+        } else if (next == static_cast<int>(commands->size()) && m_creating) {
+            if (m_tempP1.IsValid())
+                m_tempP1 += delta;
+            if (m_tempC1.IsValid())
+                m_tempC1 += delta;
+        }
         if (closed && m_dragCommandIndex == lastVertex) {
             commands->at(firstMove).point += delta;
             if (firstSegment >= 0 && commands->at(firstSegment).type == MyPathCommand::Type::CurveTo)
@@ -649,15 +754,18 @@ void CurveToolSet::ApplyDrag(MyPoint2D pos)
             firstClosedHandleMoved = closed && m_dragControlSegmentIndex == firstSegment;
         } else {
             const MyPoint2D pivot = segment.point;
-            const double oppositeLength = m_dragControlSegmentIndex + 1 < static_cast<int>(commands->size()) &&
-                commands->at(m_dragControlSegmentIndex + 1).type == MyPathCommand::Type::CurveTo
-                ? Distance(commands->at(m_dragControlSegmentIndex + 1).cpoint1, pivot) : 0.0;
+            wxPoint2DDouble &nextC1 = (m_dragControlSegmentIndex + 1 < static_cast<int>(commands->size()) ?
+                commands->at(m_dragControlSegmentIndex + 1).cpoint1 :
+                m_tempC1);
+            bool isCurve = (m_dragControlSegmentIndex + 1 < static_cast<int>(commands->size()) ?
+                commands->at(m_dragControlSegmentIndex + 1).type == MyPathCommand::Type::CurveTo :
+                m_tempC1.IsValid());
+            const double oppositeLength = (isCurve ? Distance(nextC1, pivot) : 0.0);
             segment.cpoint2 += delta;
             const int smooth = FindSmoothIndex(m_dragControlSegmentIndex);
             if (oppositeLength > 0.0 && smooth >= 0 && smooth < static_cast<int>(m_editingCurve->m_smoothPoints.size()) &&
                 m_editingCurve->m_smoothPoints[smooth])
-                commands->at(m_dragControlSegmentIndex + 1).cpoint1 = AlongOpposite(pivot,
-                    segment.cpoint2, oppositeLength);
+                nextC1 = AlongOpposite(pivot, segment.cpoint2, oppositeLength);
         }
     }
     if (closed)
@@ -673,7 +781,7 @@ void CurveToolSet::SetSegmentLinear(int segmentCommandIndex)
 {
     if (!m_editingCurve)
         return;
-    auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+    auto* commands = m_editingCurve->GetCommandList();
     if (!commands || segmentCommandIndex < 0 ||
         static_cast<size_t>(segmentCommandIndex) >= commands->size())
         return;
@@ -689,7 +797,7 @@ void CurveToolSet::SplitSegment(MyPoint2D pos)
 {
     if (!m_editingCurve)
         return;
-    auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+    auto* commands = m_editingCurve->GetCommandList();
     if (!commands)
         return;
     int index = -1;
@@ -745,7 +853,7 @@ void CurveToolSet::ApplyPointCommand(int commandIndex, int action)
 {
     if (!m_editingCurve)
         return;
-    auto* commands = std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content);
+    auto* commands = m_editingCurve->GetCommandList();
     if (!commands || commandIndex < 0 || static_cast<size_t>(commandIndex) >= commands->size())
         return;
     const int smoothIndex = FindSmoothIndex(commandIndex);
@@ -823,7 +931,7 @@ void CurveToolSet::ApplyPointCommand(int commandIndex, int action)
 void CurveToolSet::RemovePoint(int commandIndex)
 {
     auto* commands = m_editingCurve
-        ? std::get_if<MyPathCommandList>(&m_editingCurve->m_path.content) : nullptr;
+        ? m_editingCurve->GetCommandList() : nullptr;
     if (!commands || commandIndex < 0 || static_cast<size_t>(commandIndex) >= commands->size())
         return;
     const int smooth = FindSmoothIndex(commandIndex);
@@ -865,6 +973,201 @@ void CurveToolSet::RemovePoint(int commandIndex)
     m_editingCurve->m_smoothPoints.resize(vertexCount, false);
 }
 
+void CurveToolSet::DisconnectClosedPoint(int commandIndex)
+{
+    if (!m_editingCurve)
+        return;
+    auto* commands = m_editingCurve->GetCommandList();
+    if (!commands || !IsClosedPath(*commands))
+        return;
+
+    const Snapshot before = TakeSnapshot();
+    const int firstMove = FirstMoveCommand(*commands);
+    const int lastVertex = LastVertexCommand(*commands);
+    if (firstMove < 0 || lastVertex < 0)
+        return;
+
+    //  Array of vertex information; index at MyPathCommandList and pos
+    struct VertexInfo { int commandIndex; MyPoint2D point; };
+    std::vector<VertexInfo> vertices;
+    for (size_t i = 0; i < commands->size(); ++i) {
+        const auto type = commands->at(i).type;
+        //  We can safely ignore MoveTo here, because for closed curves
+        //  CurveTo command always hits rather than MoveTo
+        if (type == MyPathCommand::Type::LineTo ||
+            type == MyPathCommand::Type::CurveTo)
+            vertices.push_back({static_cast<int>(i), commands->at(i).point});
+    }
+
+    //  The index of vertex information for the selected point
+    int selected = -1;
+    for (int i = 0; i < static_cast<int>(vertices.size()); ++i) {
+        if (vertices[i].commandIndex == commandIndex) {
+            selected = i;
+            break;
+        }
+    }
+    if (selected < 0)
+        return;
+
+    //  Original and duplicated positions
+    const MyPoint2D original = vertices[selected].point;
+    const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+        ? std::max(m_doc->m_controller->m_canvas->m_scale, 1e-6) : 1.0;
+    const MyPoint2D duplicate = original + MyPoint2D{markerPixels / (2.0 * scale), 0.0};
+
+    //  New path command list for the open path
+    //  Start with the original point position
+    MyPathCommandList opened;
+    opened.push_back({MyPathCommand::Type::MoveTo, original});
+
+    std::vector<bool> smooth;
+    const int selectedSmooth = FindSmoothIndex(commandIndex);
+    smooth.push_back(selectedSmooth >= 0 && selectedSmooth < static_cast<int>(m_editingCurve->m_smoothPoints.size())
+        ? m_editingCurve->m_smoothPoints[selectedSmooth] : false);
+
+    //  Append path commands for each vertices
+    const int count = static_cast<int>(vertices.size());
+    MyPoint2D tempC1 = MyPoint2D::Invalid;
+    for (int step = 1; step <= count; ++step) {
+        const int target = (selected + step) % count;
+        const int sourceCommand = vertices[target].commandIndex;
+        if (commands->at(sourceCommand).type == MyPathCommand::Type::MoveTo)
+            continue;
+
+        MyPathCommand segment = commands->at(sourceCommand);
+        if (step == count) {
+            //  Replace the destination point with duplicate
+            segment.point = duplicate;
+        } else if (step == 1) {
+            //  Record the control point if available
+            if (segment.type == MyPathCommand::Type::CurveTo) {
+                tempC1 = segment.cpoint1 - original + duplicate;
+            }
+        }
+        opened.push_back(segment);
+
+        const int sourceSmooth = FindSmoothIndex(sourceCommand);
+        smooth.push_back(sourceSmooth >= 0 && sourceSmooth < static_cast<int>(m_editingCurve->m_smoothPoints.size())
+            ? m_editingCurve->m_smoothPoints[sourceSmooth] : false);
+    }
+
+    int newLastVertex = LastVertexCommand(opened);
+    m_editingCurve->m_path = MyGraphicsPath{opened};
+    m_editingCurve->m_smoothPoints = smooth;
+    m_editingCurve->UpdateBoundsForDoc(m_doc);
+    PushUndo(before);
+    m_modifiedEdit = true; // SnapshotChanged(m_initialEdit) is always true in this case
+
+    //  Switch to the Create mode
+    m_mode = Mode::Edit;
+    m_creating = true;
+    m_mouseObject = m_editingCurve;
+    m_mouseObjectHit = newLastVertex;
+    m_tempP1 = duplicate;
+    m_tempP2 = duplicate;
+    m_tempC1 = tempC1;
+    m_tempC2 = MyPoint2D::Invalid;
+    m_dragStartPos = duplicate;
+    m_dragged = false;
+}
+
+std::shared_ptr<Curve> CloneCurveForSplit(const std::shared_ptr<Curve>& source,
+    const MyPathCommandList& commands, const std::vector<bool>& smooth)
+{
+    auto result = std::make_shared<Curve>();
+    result->m_path = MyGraphicsPath{commands};
+    result->m_smoothPoints = smooth;
+    result->m_width = source->m_width;
+    result->m_color = source->m_color;
+    result->m_fillColor = source->m_fillColor;
+    result->m_startMarker = source->m_startMarker;
+    result->m_endMarker = source->m_endMarker;
+    result->m_comment = source->m_comment;
+    return result;
+}
+
+void CurveToolSet::DisconnectOpenPoint(int commandIndex, bool disconnectLast)
+{
+    if (!m_editingCurve || !m_doc)
+        return;
+    auto* commands = m_editingCurve->GetCommandList();
+    if (!commands || IsClosedPath(*commands) || commandIndex < 0 ||
+        static_cast<size_t>(commandIndex) >= commands->size())
+        return;
+
+    const int focusSmooth = FindSmoothIndex(commandIndex);
+    if (focusSmooth < 0)
+        return;
+
+    if (commandIndex == 0 || commandIndex + 1 >= static_cast<int>(commands->size()))
+        return;
+
+    MyPathCommandList firstCommands(commands->begin(), commands->begin() + commandIndex + 1);
+    MyPathCommandList secondCommands;
+    const MyPoint2D duplicatePoint = commands->at(commandIndex).point;
+    secondCommands.push_back({MyPathCommand::Type::MoveTo, duplicatePoint});
+    secondCommands.insert(secondCommands.end(), commands->begin() + commandIndex + 1, commands->end());
+
+    std::vector<bool> firstSmooth(m_editingCurve->m_smoothPoints.begin(),
+        m_editingCurve->m_smoothPoints.begin() + focusSmooth + 1);
+    std::vector<bool> secondSmooth;
+    secondSmooth.push_back(m_editingCurve->m_smoothPoints[focusSmooth]);
+    if (focusSmooth + 1 < static_cast<int>(m_editingCurve->m_smoothPoints.size()))
+        secondSmooth.insert(secondSmooth.end(), m_editingCurve->m_smoothPoints.begin() + focusSmooth + 1,
+            m_editingCurve->m_smoothPoints.end());
+
+    const size_t presentIndex = m_doc->IndexOfObject(m_editingCurve.get());
+    if (presentIndex == SIZE_MAX)
+        return;
+    
+    m_modifiedEdit = true; // SnapshotChanged(m_initialEdit) is always true in this case
+
+    if (m_createdDuringMode) {
+        //  If the editing curve is a new object, register "deleting" it as a *separate*
+        //  undo operation. When undo command is invoked, the deletion of the newly splitted
+        //  curve and restoration of the original curve come first, and then deletion of the
+        //  original curve (= newly created curve) comes.
+        RegisterDocumentUndo();
+        m_doc->GetUndoManager().EndUndoGrouping();
+        //  Fake as if the curve start editing with the present state
+        m_createdDuringMode = false;
+        m_initialEdit = TakeSnapshot();
+        m_modifiedEdit = true;
+    }
+
+    if (disconnectLast) {
+        auto firstCurve = CloneCurveForSplit(m_editingCurve, firstCommands, firstSmooth);
+        m_editingCurve->m_path = MyGraphicsPath{secondCommands};
+        m_editingCurve->m_smoothPoints = secondSmooth;
+        RegisterDocumentUndo();
+        m_doc->InsertAnObjectAtIndex(firstCurve, presentIndex, true);
+        m_editingCurve->UpdateBoundsForDoc(m_doc);
+        firstCurve->UpdateBoundsForDoc(m_doc);
+    } else {
+        auto secondCurve = CloneCurveForSplit(m_editingCurve, secondCommands, secondSmooth);
+        m_editingCurve->m_path = MyGraphicsPath{firstCommands};
+        m_editingCurve->m_smoothPoints = firstSmooth;
+        RegisterDocumentUndo();
+        m_doc->InsertAnObjectAtIndex(secondCurve, presentIndex + 1, true);
+        m_editingCurve->UpdateBoundsForDoc(m_doc);
+        secondCurve->UpdateBoundsForDoc(m_doc);
+    }
+
+    //  New editing starts with the remaining Curve
+    m_initialEdit = TakeSnapshot();
+    m_undo.clear();
+    m_redo.clear();
+    m_modifiedEdit = false;
+    UpdateCanvas();
+}
+
+void CurveToolSet::ConnectBothEnds(int commandIndex)
+{
+    CloseCurve();
+    m_modifiedEdit = m_modifiedEdit || SnapshotChanged(m_initialEdit);
+}
+
 void CurveToolSet::ShowPointMenu(int commandIndex, const wxPoint& screenPosition)
 {
     if (!m_doc || !m_doc->m_controller || !m_doc->m_controller->m_canvas)
@@ -876,7 +1179,18 @@ void CurveToolSet::ShowPointMenu(int commandIndex, const wxPoint& screenPosition
     menu.Append(MENU_LINEARIZE_NEXT, _("Linearize Next"));
     menu.Append(MENU_LINEARIZE_LAST, _("Linearize Last"));
     menu.AppendSeparator();
-    menu.Append(MENU_REMOVE, _("Remove"));
+    const auto* commands = m_editingCurve
+        ? m_editingCurve->GetCommandList() : nullptr;
+    if (commands && IsClosedPath(*commands))
+        menu.Append(MENU_DISCONNECT, _("Disconnect"));
+    else if (commands) {
+        auto item = menu.Append(MENU_CLOSE_CURVE, _("Close Path"));
+        item->Enable(commands->size() >= 3);
+        menu.Append(MENU_DISCONNECT_NEXT, _("Disconnect Next"));
+        menu.Append(MENU_DISCONNECT_LAST, _("Disconnect Last"));
+    }
+    menu.AppendSeparator();
+    menu.Append(MENU_REMOVE, _("Remove Point"));
     menu.Append(MENU_FINISH, _("Finish"));
     auto* canvas = m_doc->m_controller->m_canvas;
     wxEvtHandler menuHandler;
@@ -889,51 +1203,69 @@ void CurveToolSet::ShowPointMenu(int commandIndex, const wxPoint& screenPosition
             ApplyPointCommand(commandIndex, 2);
         else if (event.GetId() == MENU_LINEARIZE_LAST)
             ApplyPointCommand(commandIndex, 3);
+        else if (event.GetId() == MENU_DISCONNECT)
+            DisconnectClosedPoint(commandIndex);
+        else if (event.GetId() == MENU_CLOSE_CURVE)
+            ConnectBothEnds(commandIndex);
+        else if (event.GetId() == MENU_DISCONNECT_LAST)
+            DisconnectOpenPoint(commandIndex, true);
+        else if (event.GetId() == MENU_DISCONNECT_NEXT)
+            DisconnectOpenPoint(commandIndex, false);
         else if (event.GetId() == MENU_REMOVE)
             ApplyPointCommand(commandIndex, 4);
         else if (event.GetId() == MENU_FINISH)
             ApplyPointCommand(commandIndex, 5);
-    }, MENU_SMOOTH, MENU_FINISH);
+    }, MENU_FIRST, MENU_END);
     canvas->PushEventHandler(&menuHandler);
     canvas->PopupMenu(&menu, screenPosition);
     canvas->PopEventHandler(false);
+}
+
+void CurveToolSet::RegisterDocumentUndo()
+{
+    if (m_createdDuringMode) {
+        const auto* commands = m_editingCurve->GetCommandList();
+        const bool hasSegment = commands && LastVertexCommand(*commands) >= 0;
+        if (hasSegment) {
+            m_doc->GetUndoManager().RegisterUndo([doc = m_doc, curve = m_editingCurve]() {
+                const size_t index = doc->IndexOfObject(curve.get());
+                if (index != SIZE_MAX)
+                    doc->RemoveAnObjectAtIndex(index);
+            });
+        }
+    } else if (m_mode == Mode::Edit && m_modifiedEdit &&
+        SnapshotChanged(m_initialEdit)) {
+        CurvePosInfo old{m_initialEdit.path, m_initialEdit.smooth};
+        m_doc->GetUndoManager().RegisterUndo(
+            [doc = m_doc, curve = m_editingCurve, old = std::move(old)]() {
+            if (curve)
+                curve->RestorePositionInDoc(doc, old);
+        });
+    }
 }
 
 void CurveToolSet::FinishMode(bool commit)
 {
     if (!m_doc || !m_editingCurve)
         return;
-    auto curve = m_editingCurve;
     const Mode oldMode = m_mode;
-    if (m_createdDuringMode) {
-        const auto* commands = std::get_if<MyPathCommandList>(&curve->m_path.content);
-        const bool hasSegment = commands && std::count_if(commands->begin(), commands->end(),
-            [](const MyPathCommand& command) {
-                return command.type == MyPathCommand::Type::LineTo ||
-                    command.type == MyPathCommand::Type::CurveTo;
-            }) > 0;
-        if (!commit || !hasSegment) {
-            const size_t index = m_doc->IndexOfObject(curve.get());
-            if (index != SIZE_MAX) {
-                m_doc->GetUndoManager().SetUndoEnabled(false);
-                m_doc->RemoveAnObjectAtIndex(index, false);
-                m_doc->GetUndoManager().SetUndoEnabled(true);
-            }
-        } else {
-            m_doc->GetUndoManager().RegisterUndo([doc = m_doc, curve]() {
-                const size_t index = doc->IndexOfObject(curve.get());
-                if (index != SIZE_MAX)
-                    doc->RemoveAnObjectAtIndex(index);
-            });
+    //  Handle the case where no segment is present
+    const auto* commands = m_editingCurve->GetCommandList();
+    const bool hasSegment = commands && LastVertexCommand(*commands) >= 0;
+    if (!hasSegment) {
+        //  Remove the curve object (whether it is newly created or not)
+        //  Register undo when commit is true and the object is not newly created
+        const bool commitRemoveUndoAction = commit && !m_createdDuringMode;
+        const size_t index = m_doc->IndexOfObject(m_editingCurve.get());
+        //  The curve object is removed
+        if (index != SIZE_MAX) {
+            m_doc->RemoveAnObjectAtIndex(index, commitRemoveUndoAction);
         }
-    } else if (oldMode == Mode::Edit && commit && m_modifiedEdit &&
-        SnapshotChanged(m_initialEdit)) {
-        CurvePosInfo old{m_initialEdit.path, m_initialEdit.smooth};
-        m_doc->GetUndoManager().RegisterUndo([doc = m_doc, curve, old = std::move(old)]() {
-            if (curve)
-                doc->RestorePositionsOfObjects({CObjPtr(curve)}, {PosInfo{old}});
-        });
+    } else {
+        if (commit)
+            RegisterDocumentUndo();
     }
+
     m_mode = Mode::Idle;
     m_editingCurve.reset();
     m_undo.clear();

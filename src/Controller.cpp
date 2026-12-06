@@ -1415,8 +1415,8 @@ void Controller::OnUpdateUI(wxUpdateUIEvent &event)
 
 void Controller::OnIdle(wxIdleEvent &event)
 {
-    //  Clear the undo stack
-    if (m_doc) m_doc->GetUndoManager().ClearUndoStack();
+    //  Collect undo operations during this GUI cycle
+    if (m_doc) m_doc->GetUndoManager().EndUndoGrouping();
 
     //  Handle GUI update for changing selection
     if (m_selectionHasChanged) {

@@ -8,9 +8,20 @@
 
 ## 2. Core Architecture & Design Patterns
 - **Pattern:** MVC (Model-View-Controller)
-- **Coordinate System:** All coordinates in Document will be in points, but when rendering to `wxGraphicsContext`, the drawing is done in pixels and the font size are scaled to pixel unit; for example, on wxGTK the `wxGraphicsContext` is 96dpi, a 10-point font will be drawn as 7.5-point font (= 10-pixel font). Handling of high-resolution displays (using `FromDIP`/`ToDIP`) is not implemented yet.
-- **Wrapper Class for Drawing:** A wrapper class `MyGraphicsContext` is defined, which handles `wxGraphicsContext` for screen drawing, and `MySVGGraphicsContext` and `MyPDFGraphicsContext` for SVG/PDF exporting. The PDF export is implemented by use of `wxPdfDocument`, which is externally built and linked, except for some bugfixes (the source files in `wxpdfdoc/src` folder).
-- **Memory Management:** Use modern C++ memory management (`std::shared_ptr`, `std::unique_ptr`). Avoid raw pointers for ownership, except where it is certainly safe. 
+
+- **Coordinate System:**
+
+  All coordinates in Document will be in points, but when rendering to `wxGraphicsContext`, the drawing is done in pixels and the font size are scaled to pixel unit; for example, on wxGTK the `wxGraphicsContext` is 96dpi, a 10-point font will be drawn as 7.5-point font (= 10-pixel font). Handling of high-resolution displays (using `FromDIP`/`ToDIP`) is not implemented yet.
+
+- **Wrapper Class for Drawing:**
+
+  A wrapper class `MyGraphicsContext` is defined, which handles `wxGraphicsContext` for screen drawing, and `MySVGGraphicsContext` and `MyPDFGraphicsContext` for SVG/PDF exporting. The PDF export is implemented by use of `wxPdfDocument`, which is externally built and linked, except for some bugfixes (the source files in `wxpdfdoc/src` folder).
+
+  For graphics path, a wrapper class `MyGraphicsPath` is defined. Its `content` member is a variant of `wxGraphicsPath` and `MyPathCommandList`. `MyPathCommandList` is a vector is `MyPathCommand` struct, and also used as an internal representation of drawable objects.
+
+- **Memory Management:**
+
+  Use modern C++ memory management (`std::shared_ptr`, `std::unique_ptr`). Avoid raw pointers for ownership, except where it is certainly safe. 
 
 ## 3. Drawing Object Model (The "Model")
 
@@ -45,6 +56,7 @@
   - `Modifier`: Represents a small symbol for indicating some chemical meaning. The drawing entity of `Modifier` is defined as `ModifierDef`, which is managed as a global list, in a similar manner as `Marker`s.
   - `Image`: Represents an image that is supported by wxImage. It can be transformed so that the image fits in the parallelogram defined as `m_para`. It can be cropped with the original image untouched.
   - `RectShape`: Represents a rectangle (actually a parallelogram), a corner-rounded rectangle, or an ellipse.
+  - `Curve`: Represents a collection of connected line segments and cubic Bezier curve segments. The internal representation `m_path` is a `MyGraphicsPath` object with `MyPathCommandList` variant. A `Curve` may be either open or closed. The closed path starts with a "MoveTo" path command and ends with a "Close" path command, and the second last command should be "LineTo" or "CurveTo" path command with the destination point coincide with the first "MoveTo" point. Each connection point has a boolean "smooth" attribute, which indicates that the tangents of two adjacent bezier curves at the point are colinear.
 
 - **Custom Geometry Classes:** The following classes are defined.
   - `MyPoint2D`: a subclass of wxPoint2DDouble, defined in `MyGeometry.{h,cpp}`.
@@ -92,6 +104,7 @@
   - `ArcToolSet`: Creates a `CArc`.
   - `ModifierToolSet`: Creates a `Modifier`.
   - `ImageTrimToolSet`: Active during cropping of `Image` object. This tool is exceptional, in that this is not activated by a tool button, but by selecting "Trim Image..." menu command. The `Controller` has `m_imageTrimTool` and `m_savedToolSet` to handle activation and deactivation of the image trim tool.
+  - `CurveToolSet`: Creates and edits a `Curve`.
 
 - **Tools having variants:**
   Some of the tools have variants (like `CArc` with different center angles). These variants are expressed with an integer (`m_indexValue`), and selectable by user via `MyBitmapPopupButton` user interface.

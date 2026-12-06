@@ -259,7 +259,7 @@ double Curve::GetWidthWithDoc(Document* doc) const
 
 void Curve::UpdateBoundsForDoc(Document* doc)
 {
-    auto* commands = std::get_if<MyPathCommandList>(&m_path.content);
+    auto* commands = GetCommandList();
     if (!commands || commands->empty()) {
         m_boundPara = ParaBase{MyRect2D{0.0, 0.0, 0.0, 0.0}};
         m_bounds.clear();
@@ -426,70 +426,73 @@ void Curve::DrawMouseMarkForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D r
     if (activeTarget)
         hiliteWidth = std::max(markerSize * 0.5 + 1, hiliteWidth);
 
+    const auto* commands = GetCommandList();
+    if (!commands)
+        return;
+    const auto vertices = Vertices(*commands);
+    const bool closed = commands->back().type == MyPathCommand::Type::Close &&
+        vertices.size() > 1 && vertices.front().point == vertices.back().point;
+
     gc->PushState();
     gc->SetBrush(*wxTRANSPARENT_BRUSH);
     gc->SetPen(wxColour(0, 255, 255, 128), hiliteWidth);
     gc->DrawPath(m_path);
     if (activeTarget) {
         gc->SetPen(wxColour(80, 80, 80), markerSize * 0.5);
+        if (closed || (tool && tool->IsClosing(this))) {
+            gc->SetBrush(*wxTheBrushList->FindOrCreateBrush(wxColour(255, 255, 128, 128)));
+        }
         gc->DrawPath(m_path);
     }
 
-    const auto* commands = std::get_if<MyPathCommandList>(&m_path.content);
-    if (commands) {
-        const auto vertices = Vertices(*commands);
-        const bool closed = commands->back().type == MyPathCommand::Type::Close &&
-            vertices.size() > 1 && vertices.front().point == vertices.back().point;
-        if (activeTarget) {
-            MyPoint2D current = MyPoint2D::Invalid;
-            gc->SetPen(*wxBLACK, 1.0 / scale);
-            for (const auto& command : *commands) {
-                if (command.type == MyPathCommand::Type::MoveTo) {
-                    current = command.point;
-                } else if (command.type == MyPathCommand::Type::LineTo) {
-                    current = command.point;
-                } else if (command.type == MyPathCommand::Type::CurveTo && current.IsValid()) {
-                    const double cr = kControlMarkerPixels / (2.0 * scale);
-                    gc->StrokeLine(current.m_x, current.m_y,
-                        command.cpoint1.m_x, command.cpoint1.m_y);
-                    gc->StrokeLine(command.point.m_x, command.point.m_y,
-                        command.cpoint2.m_x, command.cpoint2.m_y);
-                    gc->SetBrush(*wxWHITE_BRUSH);
-                    DrawTriangle(gc, command.cpoint1, command.cpoint1 - current, cr);
-                    gc->DrawEllipse(command.cpoint2.m_x - cr, command.cpoint2.m_y - cr,
-                        cr * 2.0, cr * 2.0);
-                    current = command.point;
-                } else if (command.type == MyPathCommand::Type::Close) {
-                    current = MyPoint2D::Invalid;
-                }
-            }
-        }
-
-        // Draw point markers last, so they cover the point-to-control lines.
+    if (activeTarget) {
+        MyPoint2D current = MyPoint2D::Invalid;
         gc->SetPen(*wxBLACK, 1.0 / scale);
-        gc->SetBrush(*wxWHITE_BRUSH);
-        for (const auto& vertex : vertices) {
-            const bool smoothFlag = vertex.smoothIndex < static_cast<int>(m_smoothPoints.size()) &&
-                m_smoothPoints[vertex.smoothIndex];
-            const bool hasIncomingCurve = (*commands)[vertex.commandIndex].type ==
-                MyPathCommand::Type::CurveTo;
-            const int nextIndex = vertex.commandIndex + 1;
-            const bool hasOutgoingCurve =
-                (nextIndex < static_cast<int>(commands->size()) &&
-                    (*commands)[nextIndex].type == MyPathCommand::Type::CurveTo) ||
-                (closed && vertex.commandIndex == vertices.back().commandIndex &&
-                    commands->size() > 2 && (*commands)[1].type == MyPathCommand::Type::CurveTo);
-            const bool smoothJoin = smoothFlag && hasIncomingCurve && hasOutgoingCurve;
-            const double r = markerSize * 0.5;
-            if (smoothJoin)
-                gc->DrawEllipse(vertex.point.m_x - r, vertex.point.m_y - r, markerSize, markerSize);
-            else
-                gc->DrawRectangle(vertex.point.m_x - r, vertex.point.m_y - r, markerSize, markerSize);
+        for (const auto& command : *commands) {
+            if (command.type == MyPathCommand::Type::MoveTo) {
+                current = command.point;
+            } else if (command.type == MyPathCommand::Type::LineTo) {
+                current = command.point;
+            } else if (command.type == MyPathCommand::Type::CurveTo && current.IsValid()) {
+                const double cr = kControlMarkerPixels / (2.0 * scale);
+                gc->StrokeLine(current.m_x, current.m_y,
+                    command.cpoint1.m_x, command.cpoint1.m_y);
+                gc->StrokeLine(command.point.m_x, command.point.m_y,
+                    command.cpoint2.m_x, command.cpoint2.m_y);
+                gc->SetBrush(*wxWHITE_BRUSH);
+                DrawTriangle(gc, command.cpoint1, command.cpoint1 - current, cr);
+                gc->DrawEllipse(command.cpoint2.m_x - cr, command.cpoint2.m_y - cr,
+                    cr * 2.0, cr * 2.0);
+                current = command.point;
+            } else if (command.type == MyPathCommand::Type::Close) {
+                current = MyPoint2D::Invalid;
+            }
         }
     }
 
-    if (tool && tool->GetMode() == CurveToolSet::Mode::Create && activeTarget &&
-        tool->m_tempP1.IsValid() && tool->m_tempP2.IsValid()) {
+    // Draw point markers last, so they cover the point-to-control lines.
+    gc->SetPen(*wxBLACK, 1.0 / scale);
+    gc->SetBrush(*wxWHITE_BRUSH);
+    for (const auto& vertex : vertices) {
+        const bool smoothFlag = vertex.smoothIndex < static_cast<int>(m_smoothPoints.size()) &&
+            m_smoothPoints[vertex.smoothIndex];
+        const bool hasIncomingCurve = (*commands)[vertex.commandIndex].type ==
+            MyPathCommand::Type::CurveTo;
+        const int nextIndex = vertex.commandIndex + 1;
+        const bool hasOutgoingCurve =
+            (nextIndex < static_cast<int>(commands->size()) &&
+                (*commands)[nextIndex].type == MyPathCommand::Type::CurveTo) ||
+            (closed && vertex.commandIndex == vertices.back().commandIndex &&
+                commands->size() > 2 && (*commands)[1].type == MyPathCommand::Type::CurveTo);
+        const bool smoothJoin = smoothFlag && hasIncomingCurve && hasOutgoingCurve;
+        const double r = markerSize * 0.5;
+        if (smoothJoin)
+            gc->DrawEllipse(vertex.point.m_x - r, vertex.point.m_y - r, markerSize, markerSize);
+        else
+            gc->DrawRectangle(vertex.point.m_x - r, vertex.point.m_y - r, markerSize, markerSize);
+    }
+
+    if (tool && tool->ShouldDrawCreatingPreview(this)) {
         MyGraphicsPath preview{MyPathCommandList{}};
         preview.MoveToPoint(tool->m_tempP1);
         if (tool->m_tempC1.IsValid() && tool->m_tempC2.IsValid())
@@ -520,7 +523,7 @@ int Curve::HitTestInDoc(MyPoint2D pos, Document* doc)
     const double scale = doc && doc->m_controller && doc->m_controller->m_canvas
         ? std::max(doc->m_controller->m_canvas->m_scale, 1e-6) : 1.0;
     const double pointRadius = kMarkerPixels * 0.75 / scale;
-    const auto* commands = std::get_if<MyPathCommandList>(&m_path.content);
+    const auto* commands = GetCommandList();
     if (!commands)
         return 0;
 
@@ -530,7 +533,7 @@ int Curve::HitTestInDoc(MyPoint2D pos, Document* doc)
         (tool->GetMode() == CurveToolSet::Mode::Create ||
          tool->GetMode() == CurveToolSet::Mode::Edit);
     if (activeTarget) {
-        for (size_t i = 0; i < commands->size(); ++i) {
+        for (int i = commands->size() - 1; i >= 0; i--) {
             const auto& c = (*commands)[i];
             if (c.type != MyPathCommand::Type::CurveTo)
                 continue;
@@ -543,17 +546,18 @@ int Curve::HitTestInDoc(MyPoint2D pos, Document* doc)
     const auto vertices = Vertices(*commands);
     const bool closed = commands->back().type == MyPathCommand::Type::Close &&
         vertices.size() > 1 && vertices.front().point == vertices.back().point;
-    if (closed) {
-        for (auto vertexIt = vertices.rbegin(); vertexIt != vertices.rend(); ++vertexIt) {
-            if ((pos - vertexIt->point).GetVectorLength() <= pointRadius)
-                return HIT_POINT_BASE + vertexIt->commandIndex;
-        }
-    } else {
+ //   if (closed) {
+    //  The hit test is done with reverse order; newer point hits first
+    for (auto vertexIt = vertices.rbegin(); vertexIt != vertices.rend(); ++vertexIt) {
+        if ((pos - vertexIt->point).GetVectorLength() <= pointRadius)
+            return HIT_POINT_BASE + vertexIt->commandIndex;
+    }
+/*    } else {
         for (const auto& vertex : vertices) {
             if ((pos - vertex.point).GetVectorLength() <= pointRadius)
                 return HIT_POINT_BASE + vertex.commandIndex;
         }
-    }
+    } */
 
     // Test line segments directly. This also covers paths containing a mix of
     // line and curve commands and the implicit edge introduced by Close.
@@ -619,7 +623,7 @@ PosInfo Curve::RestorePositionInDoc(Document* doc, const PosInfo& pos)
 bool Curve::IsObjectContainedInPolygon(const std::vector<MyPoint2D>& points,
     wxPolygonFillMode rule)
 {
-    const auto* commands = std::get_if<MyPathCommandList>(&m_path.content);
+    const auto* commands = GetCommandList();
     if (!commands || commands->empty())
         return false;
     std::vector<MyPoint2D> samples;
@@ -752,7 +756,7 @@ std::string Curve::DumpForDoc(Document* doc)
 {
     const size_t index = doc ? doc->IndexOfObject(this) : SIZE_MAX;
     const std::string id = index == SIZE_MAX ? "*" : std::to_string(index);
-    const auto* commands = std::get_if<MyPathCommandList>(&m_path.content);
+    const auto* commands = GetCommandList();
     return string_format("Curve(%s) points=%zu", id.c_str(),
         commands ? Vertices(*commands).size() : 0);
 }

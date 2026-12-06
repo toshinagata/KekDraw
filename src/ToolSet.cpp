@@ -95,6 +95,11 @@ void ToolSet::DoMouseMoving(wxMouseEvent &event, MyPoint2D pos)
     }
 }
 
+void ToolSet::DoMouseDClick(wxMouseEvent &event, MyPoint2D pos)
+{
+    //  Do nothing by default
+}
+
 void ToolSet::DoKey(wxKeyEvent &event) 
 {
     int code = event.GetKeyCode();

@@ -100,10 +100,10 @@ void UndoManager::Redo() {
     // m_currentSource remains SourceStack::Undo
 }
 
-void UndoManager::ClearUndoStack()
-{
-    EndUndoGrouping();
-}
+//void UndoManager::ClearUndoStack()
+//{
+//    EndUndoGrouping();
+//}
 
 void UndoManager::ClearHistory()
 {
