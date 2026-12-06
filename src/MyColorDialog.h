@@ -140,6 +140,7 @@ private:
     wxChoice* m_typeChoice = nullptr;
     wxPanel* m_previewPanel = nullptr;
     GradientPanel *m_gradientPanel = nullptr;
+    wxStaticText* m_alphaLabel = nullptr;
     wxSlider* m_alphaSlider = nullptr;
     wxSpinCtrl* m_alphaSpin = nullptr;
 
@@ -168,6 +169,7 @@ private:
     void UpdateFromHsl(double h, double s, double l, bool notify);
     void UpdateAlpha(unsigned char alpha, bool notify);
     void SyncControls();
+    void ToggleControls(bool enable);
 
     // 2D Picker rendering & mouse helpers
     void RebuildHSBitmap(int width, int height);

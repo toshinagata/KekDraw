@@ -164,10 +164,11 @@ find_program(MSGMERGE_EXECUTABLE msgmerge)
 find_program(MSGFMT_EXECUTABLE msgfmt)
 
 file(GLOB_RECURSE I18N_SOURCES
+  RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/*.mm")
-list(FILTER I18N_SOURCES EXCLUDE REGEX "${CMAKE_CURRENT_SOURCE_DIR}/src/_[^/]*\\.[^/]*$")
+list(FILTER I18N_SOURCES EXCLUDE REGEX "src/_[^/]*\\.[^/]*$")
 
 set(I18N_POT "${CMAKE_CURRENT_SOURCE_DIR}/locale/kekdraw.pot")
 set(I18N_EN_PO "${CMAKE_CURRENT_SOURCE_DIR}/locale/en/kekdraw.po")

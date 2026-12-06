@@ -585,7 +585,7 @@ void InfoNotebook::OnColorButton(wxCommandEvent &event)
     MyColorDialog colorDialog(this, oldColorDesc, nullptr,
         (type == ObjectInfo::Type::StrokeColor));
     auto ret = colorDialog.ShowModal();
-    if (!ret) return;
+    if (ret != wxID_OK) return;
     ColorDesc newDesc = colorDialog.GetColorDesc();
     if (type == ObjectInfo::Type::StrokeColor)
         info.value = newDesc.rgba;

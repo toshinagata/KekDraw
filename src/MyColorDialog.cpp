@@ -272,14 +272,16 @@ int GradientPanel::HitTestMarker(const wxPoint &pos) const
     }
     wxRect mr = MarkerRect();
     int best = -1;
-    double bestDx = 8.0;
+    //  Look for the marker under the mouse with largest pos
     for (int i = 0; i < (int)m_colorDescPtr->gradientStops.size(); ++i) {
         double x = mr.x + mr.width * m_colorDescPtr->gradientStops[i].pos;
         double dx = std::abs(pos.x - x);
-        if (dx <= 7.0 && pos.y >= mr.y - 2 && pos.y <= mr.y + mr.height + 2 && dx < bestDx) {
+        if (dx <= 7.0 && pos.y >= mr.y - 2 && pos.y <= mr.y + mr.height + 2) {
             best = i;
-            bestDx = dx;
         }
+        //  For the right-most stops, only the first one is checked
+        if (m_colorDescPtr->gradientStops[i].pos >= 1.0)
+            break;
     }
     return best;
 }
@@ -423,12 +425,12 @@ void GradientPanel::OnMouseDragging(wxMouseEvent &event)
     if (m_draggingMarker && m_selectedMarkerIndex >= 0) {
         auto &stops = m_colorDescPtr->gradientStops;
         if (m_selectedMarkerIndex < (int)stops.size()) {
-            bool endpoint = stops[m_selectedMarkerIndex].pos == 0.0 || stops[m_selectedMarkerIndex].pos == 1.0;
+            bool endpoint = (m_selectedMarkerIndex == 0 || m_selectedMarkerIndex == stops.size() - 1);
             if (endpoint) {
                 GradientStop clone{stops[m_selectedMarkerIndex].rgba, m_dragMarkerIdentityPos};
                 clone.pos = std::clamp((double)(pos.x - mr.x) / mr.width, 0.0, 1.0);
-                // Keep the original endpoint and add a separate stop as soon as dragging starts.
-                if (std::abs(clone.pos - m_dragMarkerIdentityPos) > 0.001) {
+                // Keep the original endpoint and add a separate stop when the mouse moved more than 3.0 pixels
+                if (std::abs(clone.pos - m_dragMarkerIdentityPos) > 3.0 / mr.width) {
                     if (m_dragMarkerIdentityPos == 0.0 || m_dragMarkerIdentityPos == 1.0) {
                         clone.rgba = m_dragMarkerIdentityRgba;
                         auto it = std::lower_bound(stops.begin(), stops.end(), clone.pos,
@@ -440,16 +442,33 @@ void GradientPanel::OnMouseDragging(wxMouseEvent &event)
                 }
             } else {
                 double newPos = std::clamp((double)(pos.x - mr.x) / mr.width, 0.0, 1.0);
+                double oldPos = stops[m_selectedMarkerIndex].pos;
                 stops[m_selectedMarkerIndex].pos = newPos;
-                std::stable_sort(stops.begin(), stops.end(),
-                    [](const GradientStop &a, const GradientStop &b) { return a.pos < b.pos; });
-                m_selectedMarkerIndex = -1;
-                for (int i = 0; i < (int)stops.size(); ++i) {
-                    if (stops[i].rgba == m_dragMarkerIdentityRgba &&
-                        std::abs(stops[i].pos - newPos) < 0.0001) {
-                        m_selectedMarkerIndex = i;
-                        break;
+                //  Reorder the stops if necessary
+                if (oldPos < newPos) {
+                    int i;
+                    for (i = m_selectedMarkerIndex + 1; i < (int)stops.size(); i++) {
+                        if (newPos <= stops[i].pos)
+                            break;
                     }
+                    if (i > m_selectedMarkerIndex + 1) {
+                        GradientStop st = std::move(stops[m_selectedMarkerIndex]);
+                        stops.erase(stops.begin() + m_selectedMarkerIndex);
+                        stops.insert(stops.begin() + i - 1, std::move(st));
+                        m_selectedMarkerIndex = i - 1;
+                    }
+                } else {
+                    int i;
+                    for (i = m_selectedMarkerIndex - 1; i >= 0; i--) {
+                        if (newPos >= stops[i].pos)
+                            break;
+                    }
+                    if (i < m_selectedMarkerIndex - 1) {
+                        GradientStop st = std::move(stops[m_selectedMarkerIndex]);
+                        stops.erase(stops.begin() + m_selectedMarkerIndex);
+                        stops.insert(stops.begin() + i + 1, std::move(st));
+                        m_selectedMarkerIndex = i + 1;
+                    }                    
                 }
             }
 
@@ -566,18 +585,23 @@ MyColorDialog::MyColorDialog(wxWindow* parent,
       m_currentColorDesc(initialColorDesc),
       m_callback(std::move(onColorChanged)),
       m_singleColorOnly(singleColorOnly) {
-    if (initialColorDesc.type == ColorDesc::Type::Single)
-        m_currentColour.SetRGBA(initialColorDesc.rgba);
+    if (singleColorOnly)
+        m_currentColorDesc.type = ColorDesc::Type::Single;
+    if (m_currentColorDesc.type == ColorDesc::Type::Single)
+        m_currentColour.SetRGBA(m_currentColorDesc.rgba);
+    else if (m_currentColorDesc.type == ColorDesc::Type::None)
+        m_currentColour.SetRGBA(0xffffffff);
     else {
-        if (initialColorDesc.gradientStops.size() > 0) {
-            m_currentColour.SetRGBA(initialColorDesc.gradientStops[0].rgba);
+        if (m_currentColorDesc.gradientStops.size() > 0) {
+            m_currentColour.SetRGBA(m_currentColorDesc.gradientStops[0].rgba);
         } else {
-            m_currentColour.SetRGBA(0xff000000);
+            m_currentColour.SetRGBA(0xffffffff);
         }
     }
     BuildUI();
     Fit();
     SetMinSize(GetSize());
+    ToggleControls(m_currentColorDesc.type != ColorDesc::Type::None);
 }
 
 void MyColorDialog::BuildUI() {
@@ -594,10 +618,12 @@ void MyColorDialog::BuildUI() {
     m_typeChoice->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
         int choice = m_typeChoice->GetSelection();
         if (choice >= 0 && choice <= 3) {
+            ToggleControls(choice != 0);
             m_currentColorDesc.type = (ColorDesc::Type)choice;
             m_gradientPanel->Refresh();
             m_gradientPanel->SetTargetColorToDialog();
             NotifyColorChanged();
+            Refresh();
         }
     });
     mainSizer->Add(m_typeChoice, 0, wxEXPAND | wxALL, 10);
@@ -620,7 +646,11 @@ void MyColorDialog::BuildUI() {
         const wxSize sz = m_previewPanel->GetClientSize();
 
         constexpr int cell = 8;
-        const double a = m_currentColour.Alpha() / 255.0;
+        wxColour col;
+        if (m_currentColorDesc.type == ColorDesc::Type::None)
+            col.SetRGBA(0x00ffffff);
+        else col = m_currentColour;
+        const double a = col.Alpha() / 255.0;
         dc.SetPen(*wxTRANSPARENT_PEN);
 
         for (int y = 0; y < sz.y; y += cell) {
@@ -630,9 +660,9 @@ void MyColorDialog::BuildUI() {
                 auto blend = [a, bg](unsigned char fg) -> unsigned char {
                     return static_cast<unsigned char>(fg * a + bg * (1.0 - a));
                 };
-                wxColour blended(blend(m_currentColour.Red()),
-                                 blend(m_currentColour.Green()),
-                                 blend(m_currentColour.Blue()));
+                wxColour blended(blend(col.Red()),
+                                 blend(col.Green()),
+                                 blend(col.Blue()));
                 dc.SetBrush(wxBrush(blended));
                 dc.DrawRectangle(x, y, cell, cell);
             }
@@ -648,7 +678,8 @@ void MyColorDialog::BuildUI() {
 
     //  Shared Alpha Slider
     auto* alphaSizer = new wxBoxSizer(wxHORIZONTAL);
-    alphaSizer->Add(new wxStaticText(this, wxID_ANY, _("Alpha:")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    m_alphaLabel = new wxStaticText(this, wxID_ANY, _("Alpha:"));
+    alphaSizer->Add(m_alphaLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
 
     m_alphaSlider = new wxSlider(this, wxID_ANY, 255, 0, 255, wxDefaultPosition, wxSize(160, -1));
     alphaSizer->Add(m_alphaSlider, 1, wxEXPAND | wxRIGHT, 8);
@@ -850,8 +881,11 @@ void MyColorDialog::SetColorDesc(const ColorDesc colorDesc)
     m_isUpdating = true;
     m_currentColorDesc = colorDesc;
     if (colorDesc.type == ColorDesc::Type::None) {
+        ToggleControls(false);
         return;
-    } else if (colorDesc.type == ColorDesc::Type::Single) {
+    }
+    ToggleControls(true);
+    if (colorDesc.type == ColorDesc::Type::Single) {
         m_currentColour.SetRGBA(colorDesc.rgba);
     } else if (!colorDesc.gradientStops.empty()) {
         m_currentColour.SetRGBA(colorDesc.gradientStops[0].rgba);
@@ -959,6 +993,14 @@ void MyColorDialog::SyncControls() {
     m_previewPanel->Refresh();
     if (m_hsSquare) m_hsSquare->Refresh();
     if (m_lightnessBar) m_lightnessBar->Refresh();
+}
+
+void MyColorDialog::ToggleControls(bool enable)
+{
+    if (m_notebook) m_notebook->Enable(enable);
+    if (m_alphaLabel) m_alphaLabel->Enable(enable);
+    if (m_alphaSlider) m_alphaSlider->Enable(enable);
+    if (m_alphaSpin) m_alphaSpin->Enable(enable);
 }
 
 void MyColorDialog::RebuildHSBitmap(int width, int height) {
