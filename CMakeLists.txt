@@ -7,12 +7,29 @@ if(APPLE)
   enable_language(OBJCXX)
 endif()
 
+#  Update doc/index.html version info
+foreach(LANG en ja)
+  set(INDEX_HTML "${CMAKE_CURRENT_SOURCE_DIR}/doc/${LANG}/index.html")
+  file(READ "${INDEX_HTML}" HTML_CONTENT)
+  string(REGEX REPLACE
+    ">Version [0-9]+\\.[0-9]+\\.[0-9]+</p>"
+    ">Version ${PROJECT_VERSION}</p>"
+    HTML_CONTENT "${HTML_CONTENT}"
+  )
+  file(WRITE "${INDEX_HTML}" "${HTML_CONTENT}")
+endforeach()
+
 #  External libraries
 set(EXTLIBS "$ENV{HOME}/Development/wxMyProjects/extlibs")
 if(CMAKE_CROSSCOMPILING AND WIN32)
   set(EXTLIBS "$ENV{HOME}/Development/wxMyProjects/extlibs-cross")
 elseif(WIN32)
   set(EXTLIBS "$ENV{USERPROFILE}/Development/wxMyProjects/extlibs")
+endif()
+
+#  Windows dll for WebView2
+if(WIN32)
+  set(WEBVIEW2_LOADER_DLL "${EXTLIBS}/lib/WebView2Loader.dll")
 endif()
 
 #  wxWidgets setup
@@ -229,7 +246,7 @@ set_target_properties(FirstApp PROPERTIES OUTPUT_NAME "KekDraw")
 
 #  Handle Runtime Assets (For local debugging/running)
 #  TODO: consider handling of icon file for Linux target
-set(RESOURCE_DIRS images doc licenses)
+set(RESOURCE_DIRS images doc licenses locale)
 if(APPLE)
   foreach(DIRNAME ${RESOURCE_DIRS})
     file(GLOB_RECURSE RESOURCE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${DIRNAME}/*")
@@ -257,6 +274,14 @@ else()
       COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
         ${CMAKE_CURRENT_SOURCE_DIR}/${DIRNAME} ${RESOURCE_FOLDER}/${DIRNAME})
   endforeach()
+  if(WIN32 AND EXISTS "${WEBVIEW2_LOADER_DLL}")
+    add_custom_command(TARGET FirstApp POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${WEBVIEW2_LOADER_DLL}"
+            "$<TARGET_FILE_DIR:FirstApp>"
+        COMMENT "Copying WebView2Loader.dll to executable directory"
+    )
+  endif()
 endif()
 
 #  Installation rules (What actually goes into the ZIP archive)
@@ -272,6 +297,20 @@ if(NOT APPLE)
       DESTINATION . # Put ${DIRNAME} next to .exe
     )
   endforeach()
+  # Compiled catalogs are generated in the build tree, not the source locale directory.
+  install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/locale/en/LC_MESSAGES/kekdraw.mo"
+    DESTINATION locale/en/LC_MESSAGES
+  )
+  install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/locale/ja/LC_MESSAGES/kekdraw.mo"
+    DESTINATION locale/ja/LC_MESSAGES
+  )
+  if(WIN32 AND EXISTS "${WEBVIEW2_LOADER_DLL}")
+    install(FILES "${WEBVIEW2_LOADER_DLL}"
+      DESTINATION .
+    )
+  endif()
 endif()
 
 #  Configure CPack
