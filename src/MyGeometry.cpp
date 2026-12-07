@@ -3,6 +3,69 @@
 #include <cmath>
 #include <regex>
 #include <cstdio>
+#include <charconv>
+
+namespace {
+std::vector<double> DoublesFromString(std::string_view str, std::size_t expected_count) {
+    if (expected_count == 0 || str.size() < 3 || str.front() != '(' || str.back() != ')') {
+        return {};
+    }
+
+    std::string_view inner = str.substr(1, str.size() - 2);
+
+    auto trim = [](std::string_view sv) -> std::string_view {
+        constexpr std::string_view ws = " \t\n\r\f\v";
+        size_t start = sv.find_first_not_of(ws);
+        if (start == std::string_view::npos) {
+            return {};
+        }
+        size_t end = sv.find_last_not_of(ws);
+        return sv.substr(start, end - start + 1);
+    };
+
+    std::vector<double> result;
+    result.reserve(expected_count);
+
+    for (std::size_t i = 0; i < expected_count; ++i) {
+        size_t comma_pos = inner.find(',');
+        bool is_last = (i == expected_count - 1);
+
+        // Fail early if there are too few commas or too many commas
+        if (is_last != (comma_pos == std::string_view::npos)) {
+            return {};
+        }
+
+        std::string_view token = trim(inner.substr(0, comma_pos));
+
+        double val = 0.0;
+#if defined(__APPLE__)
+        char buf[64];
+        size_t sz = std::min(token.size(), sizeof(buf) - 1);
+        std::memcpy(buf, token.data(), sz);
+        buf[sz] = '\0';
+        char* end = nullptr;
+        errno = 0; // Must reset before calling strtod
+        val = std::strtod(buf, &end);
+        if (errno == ERANGE || end != buf + sz) {
+            return {};
+        }
+#else
+        auto [ptr, ec] = std::from_chars(token.data(), token.data() + token.size(), val);
+        if (ec != std::errc{} || ptr != token.data() + token.size()) {
+            return {};
+        }
+#endif        
+
+        result.push_back(val);
+
+        if (!is_last) {
+            inner.remove_prefix(comma_pos + 1);
+        }
+    }
+
+    return result;
+}
+}
 
 // ============================================================================
 // MyPoint2D クラスの実装
@@ -227,6 +290,14 @@ std::vector<MyPoint2D::Segment> MyPoint2D::ClipLine(
 //    MyPoint2D p = *point_opt; // 値を取り出す
 // }
 std::optional<MyPoint2D> MyPoint2D::FromString(const std::string& str) {
+    std::vector<double> vec = DoublesFromString(str, 2);
+    if (vec.size() == 2) {
+        return MyPoint2D(vec[0], vec[1]);
+    }
+    return std::nullopt;
+}
+#if 0
+std::optional<MyPoint2D> MyPoint2D::FromString(const std::string& str) {
     std::regex pattern(R"(\(([^,]*),([^,]*)\))");
     std::smatch matches;
 
@@ -242,6 +313,7 @@ std::optional<MyPoint2D> MyPoint2D::FromString(const std::string& str) {
     }
     return std::nullopt;
 }
+#endif
 
 // ============================================================================
 // MyRect2D クラスの実装
@@ -255,6 +327,12 @@ std::string MyRect2D::ToString() const {
 }
 
 std::optional<MyRect2D> MyRect2D::FromString(const std::string& str) {
+    std::vector<double> vec = DoublesFromString(str, 4);
+    if (vec.size() == 4) {
+        return MyRect2D(vec[0], vec[1], vec[2], vec[3]);
+    }
+    return std::nullopt;
+#if 0
     std::regex pattern(R"(\(([^,]*),([^,]*),([^,]*),([^,]*)\))");
     std::smatch matches;
 
@@ -271,6 +349,7 @@ std::optional<MyRect2D> MyRect2D::FromString(const std::string& str) {
         }
     }
     return std::nullopt;
+#endif
 }
 
 MyRect2D MyRect2D::RectEnclosingPoints(const std::vector<MyPoint2D>& points) {
