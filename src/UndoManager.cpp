@@ -13,12 +13,12 @@ void UndoManager::RegisterUndo(Action action)
         BeginUndoGrouping();
     }
     targetGroup.push_back(std::move(action));
-    if (m_onChange)
-        m_onChange();
+
     // If a new user action happens outside of Undo/Redo processing, clear Redo history
-    if (m_currentSource == SourceStack::Undo) {
-        ClearRedo();
-    }
+    // > this should be done in EndUndoGrouping()
+//    if (m_currentSource == SourceStack::Undo) {
+//        ClearRedo();
+//    }
 }
 
 void UndoManager::BeginUndoGrouping() {
@@ -36,8 +36,10 @@ void UndoManager::EndUndoGrouping() {
         m_currentUndoGroup.clear();
         
         // If this was a fresh user action sequence, clear Redo history
-        if (m_currentSource == SourceStack::Undo) {
+        if (m_currentMode == UndoMode::Normal) {
             ClearRedo();
+            if (m_lastSavedState >= static_cast<int>(m_undoStack.size()))
+                m_lastSavedState = -1;  //  The last saved state is lost and unreachable
         }
     }
 
@@ -46,6 +48,9 @@ void UndoManager::EndUndoGrouping() {
         m_redoStack.push_back(std::move(m_currentRedoGroup));
         m_currentRedoGroup.clear();
     }
+
+    if (m_onChange)
+        m_onChange();
 }
 
 // Performs Undo: Takes from Undo stack, executes actions, and routes their side-effects to Redo stack.
@@ -63,6 +68,7 @@ void UndoManager::Undo() {
 
     // Switch state: Any registerUndo() called inside these actions will go to REDO stack
     m_currentSource = SourceStack::Redo;
+    m_currentMode = UndoMode::Undoing;
     BeginUndoGrouping();
 
     // Execute in REVERSE order
@@ -72,6 +78,10 @@ void UndoManager::Undo() {
 
     EndUndoGrouping();
     m_currentSource = SourceStack::Undo; // Restore state
+    m_currentMode = UndoMode::Normal;
+
+    if (m_onChange)
+        m_onChange();
 }
 
 // Performs Redo: Takes from Redo stack, executes actions, and routes their side-effects to Undo stack.
@@ -89,6 +99,7 @@ void UndoManager::Redo() {
 
     // Switch state: Any registerUndo() called inside these actions will go to UNDO stack
     m_currentSource = SourceStack::Undo;
+    m_currentMode = UndoMode::Redoing;
     BeginUndoGrouping();
 
     // Execute in REVERSE order
@@ -97,7 +108,11 @@ void UndoManager::Redo() {
     }
 
     EndUndoGrouping();
+    m_currentMode = UndoMode::Normal;
     // m_currentSource remains SourceStack::Undo
+
+    if (m_onChange)
+        m_onChange();
 }
 
 //void UndoManager::ClearUndoStack()
@@ -113,4 +128,7 @@ void UndoManager::ClearHistory()
     m_redoStack.clear();
     m_isGrouping = false;
     m_currentSource = SourceStack::Undo;
+    m_currentMode = UndoMode::Normal;
+    if (m_lastSavedState > 0)
+        m_lastSavedState = -1;  //  The saved state is no longer reachable
 }

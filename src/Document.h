@@ -74,6 +74,8 @@ public:
     bool SaveToPath(const wxString &path);
     bool LoadFromPath(const wxString &path);
 
+    void ShowModifiedState();
+
     //  If this document is modify, ask the user to save it, and if the user canceled
     // then return false. If this document is not modified, or the user agreed to save
     // and successfully saved, then return true.

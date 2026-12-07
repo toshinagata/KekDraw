@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 11:52+0900\n"
+"POT-Creation-Date: 2026-12-07 00:04+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: Japanese\n"
@@ -495,7 +495,7 @@ msgstr "倍率を入力 (10-5000):"
 msgid "Enter Scale"
 msgstr "倍率を入力"
 
-#: src/Controller.cpp:1164 src/Controller.cpp:2052
+#: src/Controller.cpp:1164 src/Controller.cpp:2060
 msgid "Untitled"
 msgstr "名称未設定"
 
@@ -503,7 +503,7 @@ msgstr "名称未設定"
 msgid "Save Document As"
 msgstr "ドキュメントを保存"
 
-#: src/Controller.cpp:1169 src/DocumentManager.cpp:91
+#: src/Controller.cpp:1169 src/DocumentManager.cpp:99
 msgid ""
 "KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files "
 "(*.*)|*.*"
@@ -519,72 +519,72 @@ msgstr "文書の印刷中に問題が発生しました。"
 msgid "Print Error"
 msgstr "印刷エラー"
 
-#: src/Controller.cpp:1521
+#: src/Controller.cpp:1532
 msgid "KekDraw Document"
 msgstr "KekDraw ドキュメント"
 
-#: src/Controller.cpp:2032
+#: src/Controller.cpp:2040
 msgid "SVG files (*.svg)"
 msgstr "SVGファイル (*.svg)"
 
-#: src/Controller.cpp:2033
+#: src/Controller.cpp:2041
 msgid "Export SVG"
 msgstr "SVG書き出し"
 
-#: src/Controller.cpp:2036
+#: src/Controller.cpp:2044
 msgid "PDF files (*.pdf)"
 msgstr "PDFファイル (*.pdf)"
 
-#: src/Controller.cpp:2037
+#: src/Controller.cpp:2045
 msgid "Export PDF"
 msgstr "PDF書き出し"
 
-#: src/Controller.cpp:2041
+#: src/Controller.cpp:2049
 msgid "PNG files (*.png)"
 msgstr "PNGファイル (*.png)"
 
-#: src/Controller.cpp:2042
+#: src/Controller.cpp:2050
 msgid "Export PNG"
 msgstr "PNG書き出し"
 
-#: src/Controller.cpp:2045
+#: src/Controller.cpp:2053
 msgid "JPEG files (*.jpg)"
 msgstr "JPEGファイル (*.jpg)"
 
-#: src/Controller.cpp:2046
+#: src/Controller.cpp:2054
 msgid "Export JPEG"
 msgstr "JPEG書き出し"
 
-#: src/Controller.cpp:2049
+#: src/Controller.cpp:2057
 msgid "|All files (*.*)|*.*"
 msgstr "|すべてのファイル (*.*)|*.*"
 
-#: src/Controller.cpp:2066
+#: src/Controller.cpp:2074
 msgid "There are no selected objects to export."
 msgstr "書き出すオブジェクトが選択されていません。"
 
-#: src/Controller.cpp:2067
+#: src/Controller.cpp:2075
 msgid "Export"
 msgstr "書き出し"
 
-#: src/Controller.cpp:2091
+#: src/Controller.cpp:2099
 msgid "The export folder could not be created."
 msgstr "書き出しフォルダが作成できません。"
 
-#: src/Controller.cpp:2092 src/Controller.cpp:2117 src/Controller.cpp:2125
-#: src/Controller.cpp:2139
+#: src/Controller.cpp:2100 src/Controller.cpp:2125 src/Controller.cpp:2133
+#: src/Controller.cpp:2147
 msgid "Export Failed"
 msgstr "書き出し失敗"
 
-#: src/Controller.cpp:2116
+#: src/Controller.cpp:2124
 msgid "The document or its images could not be exported."
 msgstr "ドキュメントまたは画像が書き出しできませんでした。"
 
-#: src/Controller.cpp:2124
+#: src/Controller.cpp:2132
 msgid "The destination file could not be opened for writing."
 msgstr "書き込み先のファイルがオープンできませんでした。"
 
-#: src/Controller.cpp:2138
+#: src/Controller.cpp:2146
 msgid "The document could not be exported."
 msgstr "ドキュメントが書き出しできませんでした。"
 
@@ -633,36 +633,36 @@ msgstr "終了する"
 msgid "Untitled %d"
 msgstr "名称未設定 %d"
 
-#: src/Document.cpp:487
+#: src/Document.cpp:488
 msgid "The document could not be opened for writing."
 msgstr "ドキュメントが書き込み用にオープンできませんでした。"
 
-#: src/Document.cpp:488 src/Document.cpp:500
+#: src/Document.cpp:489 src/Document.cpp:501
 msgid "Save Failed"
 msgstr "保存失敗"
 
-#: src/Document.cpp:499
+#: src/Document.cpp:500
 msgid "The document could not be written completely."
 msgstr "ドキュメントを最後まで書き込むことができませんでした。"
 
-#: src/Document.cpp:522
+#: src/Document.cpp:523
 msgid "The document could not be opened for reading."
 msgstr "ドキュメントが読み込み用にオープンできませんでした。"
 
-#: src/Document.cpp:523 src/Document.cpp:530 src/Document.cpp:537
-#: src/Document.cpp:578
+#: src/Document.cpp:524 src/Document.cpp:531 src/Document.cpp:538
+#: src/Document.cpp:579
 msgid "Load Failed"
 msgstr "読み込み失敗"
 
-#: src/Document.cpp:529
+#: src/Document.cpp:530
 msgid "The document file has an invalid or excessive size."
 msgstr "ドキュメントファイルが無効か、または大きすぎます。"
 
-#: src/Document.cpp:536
+#: src/Document.cpp:537
 msgid "The document could not be read completely."
 msgstr "ドキュメントを最後まで読み込むことができませんでした。"
 
-#: src/Document.cpp:576
+#: src/Document.cpp:577
 #, c-format
 msgid ""
 "The document could not be loaded.\n"
@@ -671,15 +671,15 @@ msgstr ""
 "ドキュメントが読み込みできませんでした。\n"
 "%s"
 
-#: src/Document.cpp:590
+#: src/Document.cpp:605
 msgid "The document is modified. Do you want to save it?"
 msgstr "ドキュメントは変更されています。保存しますか？"
 
-#: src/Document.cpp:591
+#: src/Document.cpp:606
 msgid "Save Change"
 msgstr "変更の保存"
 
-#: src/DocumentManager.cpp:90
+#: src/DocumentManager.cpp:98
 msgid "Load Document"
 msgstr "ドキュメントの読み出し"
 

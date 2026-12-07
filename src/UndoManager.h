@@ -59,14 +59,20 @@ public:
     bool IsUndoEnabled() { return m_undoEnabled; }
     void SetChangeCallback(std::function<void()> callback) { m_onChange = std::move(callback); }
 
+    void SetSavedState() { m_lastSavedState = static_cast<int>(m_undoStack.size()); }
+    bool IsDirty() const { return m_lastSavedState != static_cast<int>(m_undoStack.size()); }
+
 private:
     enum class SourceStack { Undo, Redo };
     SourceStack m_currentSource = SourceStack::Undo; // Tracks where registered actions should go
-
+    enum class UndoMode { Normal, Undoing, Redoing };
+    UndoMode m_currentMode = UndoMode::Normal;
     bool m_undoEnabled = true;
     bool m_isGrouping = false;
     std::function<void()> m_onChange;
     
+    int m_lastSavedState = -1; //  Index of the undo stack where last saved
+
     ActionGroup m_currentUndoGroup;
     ActionGroup m_currentRedoGroup;
 

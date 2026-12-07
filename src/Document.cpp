@@ -269,12 +269,13 @@ Document::Document(std::string name)
     if (s_modifierList.size() == 0) {
         InitializeModifierList();
     }
-    m_undoManager.SetChangeCallback([this]() { m_isDirty = true; });
+    m_undoManager.SetChangeCallback([this]() { ShowModifiedState(); });
     if (name == "") {
         s_untitledCount++;
         name = wxString::Format(_("Untitled %d"), s_untitledCount).ToStdString();
     }
     m_name = name;
+    GetUndoManager().SetSavedState();
 }
 
 //  Make this document top
@@ -504,9 +505,9 @@ bool Document::SaveToPath(const wxString& path)
 
     m_filePath = path;
     m_name = wxFileName(path).GetName().ToUTF8().data();
-    m_isDirty = false;
+    GetUndoManager().SetSavedState();
     if (frame)
-        frame->SetTitle(wxFileName(path).GetFullName());
+        frame->SetTitle(wxFileName(path).GetName());
     return true;
 }
 
@@ -570,7 +571,7 @@ bool Document::LoadFromPath(const wxString& path)
         m_undoManager.ClearHistory();
         m_filePath = path;
         m_name = wxFileName(path).GetName().ToUTF8().data();
-        m_isDirty = false;
+        GetUndoManager().SetSavedState();
         return true;
     } catch (const std::exception& e) {
         wxMessageBox(wxString::Format(_("The document could not be loaded.\n%s"),
@@ -580,11 +581,25 @@ bool Document::LoadFromPath(const wxString& path)
     }
 }
 
+void Document::ShowModifiedState()
+{
+    bool modified = GetUndoManager().IsDirty();
+    auto frame = (m_controller ? m_controller->m_frame : nullptr);
+#if defined(__WXOSX__)
+    if (frame)
+        frame->OSXSetModified(modified);
+#else
+    auto title = (modified ? m_name + " *" : m_name);
+    if (frame)
+        frame->SetTitle(wxString::FromUTF8(title));
+#endif
+}
+
 //  Document closing sequence
 //  See comments on Controller::OnClose().
 bool Document::CanClose()
 {
-    if (m_isDirty) {
+    if (GetUndoManager().IsDirty()) {
         // 「変更を保存しますか？」の標準的なダイアログを表示
         int answer = wxMessageBox(
             _("The document is modified. Do you want to save it?"),
@@ -823,10 +838,10 @@ void Document::TransformPositionsOfObjects(const std::vector<CObjPtr> &objs,
     for (auto o: objs) {
         PosInfo opos;
         if (auto op = o.lock()) {
-            if (!m_controller)
+            if (m_controller)
                 m_controller->SetNeedsDisplay(op->m_mouseBoundRect);
             opos = op->TransformPositionInDoc(this, tr);
-            if (!m_controller)
+            if (m_controller)
                 m_controller->SetNeedsDisplay(op->m_mouseBoundRect);
             if (op->GetType() == ObjectType::Atom) {
                 atomlist.push_back(o);
@@ -839,7 +854,7 @@ void Document::TransformPositionsOfObjects(const std::vector<CObjPtr> &objs,
         auto bonds = FindBondsIncludingAtoms(atomlist);
         for (auto b: bonds) {
             b->UpdateBoundsForDoc(this);
-            if (!m_controller)
+            if (m_controller)
                 m_controller->SetNeedsDisplay(b->m_mouseBoundRect);
         }
     }
@@ -861,12 +876,12 @@ void Document::RestorePositionsOfObjects(const std::vector<CObjPtr> &objs,
         auto &o = objs[i];
         PosInfo opos;
         if (auto op = o.lock()) {
-            if (!m_controller)
+            if (m_controller)
                 m_controller->SetNeedsDisplay(op->m_mouseBoundRect);
             //  If oposlist[i] has no value, then we do not call RestorePositionInDoc
             if (!std::holds_alternative<std::monostate>(poslist[i])) {
                 opos = op->RestorePositionInDoc(this, poslist[i]);
-                if (!m_controller)
+                if (m_controller)
                     m_controller->SetNeedsDisplay(op->m_mouseBoundRect);
             }
             if (op->GetType() == ObjectType::Atom) {
@@ -880,7 +895,7 @@ void Document::RestorePositionsOfObjects(const std::vector<CObjPtr> &objs,
         auto bonds = FindBondsIncludingAtoms(atomlist);
         for (auto b: bonds) {
             b->UpdateBoundsForDoc(this);
-            if (!m_controller)
+            if (m_controller)
                 m_controller->SetNeedsDisplay(b->m_mouseBoundRect);
         }
     }
