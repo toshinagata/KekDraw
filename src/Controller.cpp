@@ -1517,21 +1517,29 @@ void Controller::OnPaste(wxCommandEvent &event)
 
 void Controller::OnOpenOnlineDocument(wxCommandEvent& event)
 {
-    wxFrame* documentFrame = new wxFrame(m_frame, wxID_ANY,
-        _("KekDraw Document"), wxDefaultPosition, wxSize(900, 700),
-        wxDEFAULT_FRAME_STYLE | wxRESIZE_BORDER);
+    bool useWebView = true;
+#if defined(__WXMSW__)
+    if (!wxWebView::IsBackendAvailable(wxWebViewBackendEdge))
+        useWebView = false;
+#endif
 
     wxString localeName = wxLocale::GetLanguageCanonicalName(wxLocale::GetSystemLanguage()).Lower();
     wxString documentLocale = localeName.StartsWith("ja") ? "ja" : "en";
     wxString documentPath = MyApp::GetResourceDir() + "/doc/" + documentLocale + "/index.html";
     wxFileName documentFile(documentPath);
-    wxWebView* webView = wxWebView::New(documentFrame, wxID_ANY,
-        wxFileName::FileNameToURL(documentFile));
-
-    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
-    sizer->Add(webView, 1, wxEXPAND);
-    documentFrame->SetSizer(sizer);
-    documentFrame->Show(true);
+    if (useWebView) {
+        wxFrame* documentFrame = new wxFrame(m_frame, wxID_ANY,
+            _("KekDraw Document"), wxDefaultPosition, wxSize(900, 700),
+            wxDEFAULT_FRAME_STYLE | wxRESIZE_BORDER);
+        wxWebView* webView = wxWebView::New(documentFrame, wxID_ANY,
+            wxFileName::FileNameToURL(documentFile));
+        wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+        sizer->Add(webView, 1, wxEXPAND);
+        documentFrame->SetSizer(sizer);
+        documentFrame->Show(true);
+    } else {
+        wxLaunchDefaultBrowser(wxFileName::FileNameToURL(documentFile));
+    }
 }
 
 void Controller::OnInsertImage(wxCommandEvent& event)
