@@ -16,6 +16,14 @@ DocumentManager &DocumentManager::Get()
 
 std::shared_ptr<Document> DocumentManager::CreateDocument(const wxString& path)
 {
+    if (path.length() > 0) {
+        for (int i = 0; i < m_documents.size(); i++) {
+            if (m_documents[i] && m_documents[i]->m_filePath == path) {
+                MakeDocumentTop(m_documents[i].get());
+                return m_documents[i];
+            }
+        }
+    }
     auto doc = std::make_shared<Document>("");
     if (path.length() > 0) {
         if (!doc->LoadFromPath(path)) {
