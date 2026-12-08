@@ -184,25 +184,56 @@ void MyApp::OnAbout(wxCommandEvent& event)
 
 bool MyApp::OnInit()
 {
-    m_locale = std::make_unique<wxLocale>(wxLANGUAGE_DEFAULT);
+    //  Set up application name and config
+    SetAppName("KekDraw");
+#if defined(__WXGTK__)
+    //  Enforce XDG layout on Linux (~/.config/<appname>)
+    wxStandardPaths::Get().SetFileLayout(wxStandardPaths::FileLayout_XDG);
+    wxString configDir = wxStandardPaths::Get().GetUserConfigDir();
+#else
+    //  Get the OS-standard preference directory and ensure it exists
+    wxString configDir = wxStandardPaths::Get().GetUserDataDir();
+#endif
+    if (!wxDirExists(configDir)) {
+        wxFileName::Mkdir(configDir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+    }
+    wxFileName iniPath(configDir, GetAppName() + ".conf");
+    //  Create wxFileConfig and set it as the global default
+    m_fileConfig = std::make_unique<wxFileConfig>(
+        GetAppName(),
+        wxEmptyString,                  // Vendor name (optional)
+        iniPath.GetFullPath(),          // Local config file path
+        wxEmptyString,                  // Global config file (none)
+        wxCONFIG_USE_LOCAL_FILE         // Only use the local user file
+    );
+    wxConfigBase::Set(m_fileConfig.get());
 
+    //  Set up locale settings
+    m_locale = std::make_unique<wxLocale>(wxLANGUAGE_DEFAULT);
     const wxString resourceDir = GetResourceDir();
     m_locale->AddCatalogLookupPathPrefix(resourceDir + wxFileName::GetPathSeparator() + "locale");
-
     wxString executableDir = wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPath();
     m_locale->AddCatalogLookupPathPrefix(executableDir + wxFileName::GetPathSeparator() + "locale");
-
     m_locale->AddCatalog("kekdraw");
 
     wxInitAllImageHandlers();
+
 #if defined(__WXGTK__) || defined(__WXMSW__)
     MyStyledText::PixelIsPoint = true;
 #endif
+
     Bind(wxEVT_MENU, &MyApp::OnAbout, this, wxID_ABOUT);
     auto doc = DocumentManager::Get().CreateDocument();
 //    pdfsample();             //  For debug
 //    MyFrame::Create("TEST"); //  For debug
     return true;
+}
+
+int MyApp::OnExit()
+{
+    wxConfigBase::Set(nullptr);
+    m_fileConfig.reset(); 
+    return wxApp::OnExit();
 }
 
 wxString MyApp::GetResourceDir()
@@ -214,4 +245,36 @@ wxString MyApp::GetResourceDir()
     wxString exeDir = wxFileName(appDir).GetPath();
     return exeDir;
 #endif
+}
+
+// Retrieve the last used directory, or default to Documents
+wxString MyApp::GetLastDirectory(const wxString &subkey) const
+{
+    wxString dir;
+    wxConfigBase* config = wxConfigBase::Get();
+    wxString key = (subkey == "Import" ? "Paths/LastImportDirectory"
+        : (subkey == "Export" ? "Paths/LastExportDirectory"
+        : "Paths/LastDirectory"));
+    if (!config->Read(key, &dir) || !wxDirExists(dir)) {
+        if (!config->Read("Paths/LastDirectory", &dir) || !wxDirExists(dir)) {
+            dir = wxStandardPaths::Get().GetDocumentsDir();
+        }
+    }
+    return dir;
+}
+
+// Extract the directory from a full file path and save it
+void MyApp::SaveLastDirectory(const wxString& filePath,
+    const wxString &subkey) const
+{
+    wxFileName fn(filePath);
+    wxString dir = fn.GetPath(); // Strips the filename, keeps the folder
+    wxString key = (subkey == "Import" ? "Paths/LastImportDirectory"
+        : (subkey == "Export" ? "Paths/LastExportDirectory"
+        : "Paths/LastDirectory"));
+    if (!dir.IsEmpty()) {
+        wxConfigBase* config = wxConfigBase::Get();
+        config->Write(key, dir);
+        config->Flush(); // Immediately writes to disk/registry
+    }
 }

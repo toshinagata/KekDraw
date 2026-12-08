@@ -1165,11 +1165,16 @@ void Controller::OnSaveAs(wxCommandEvent& event)
     else if (!defaultName.EndsWith(".kekdraw"))
         defaultName += ".kekdraw";
 
-    wxFileDialog dialog(m_frame, _("Save Document As"), wxEmptyString,
-        defaultName, _("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
+    wxFileDialog dialog(m_frame, _("Save Document As"),
+        wxGetApp().GetLastDirectory(),
+        defaultName,
+        _("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
         wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
-    if (dialog.ShowModal() == wxID_OK)
-        m_doc->SaveToPath(dialog.GetPath());
+    if (dialog.ShowModal() == wxID_OK) {
+        auto path = dialog.GetPath();
+        m_doc->SaveToPath(path);
+        wxGetApp().SaveLastDirectory(path);
+    }
 }
 
 void Controller::OnPageSetup(wxCommandEvent& event)
@@ -1544,15 +1549,18 @@ void Controller::OnOpenOnlineDocument(wxCommandEvent& event)
 
 void Controller::OnInsertImage(wxCommandEvent& event)
 {
-    wxFileDialog dialog(m_frame, "Insert image", wxEmptyString, wxEmptyString,
+    wxFileDialog dialog(m_frame, "Insert image",
+        wxGetApp().GetLastDirectory("Import"), wxEmptyString,
         "Image files|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.tif;*.tiff;*.pnm;*.pcx;*.tga;*.xpm;*.ico;*.cur;*.svg;*.pdf|All files (*.*)|*.*",
         wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_MULTIPLE);
     if (dialog.ShowModal() != wxID_OK)
         return;
     wxArrayString paths;
     dialog.GetPaths(paths);
-    for (const auto& path : paths)
+    for (const auto& path : paths) {
         ImportImageFromFile(path);
+        wxGetApp().SaveLastDirectory(path, "Import");
+    }
 }
 
 bool Controller::ImportImageFromFile(const wxString& path, std::optional<MyPoint2D> center)
@@ -2062,10 +2070,13 @@ void Controller::ExportToFile(int formatId)
     defaultName.SetExt(extension);
     
     wxFileDialog dialog(m_frame, dialogTitle,
-        wxEmptyString, defaultName.GetFullName(), wildcard,
+        wxGetApp().GetLastDirectory("Export"),
+        defaultName.GetFullName(), wildcard,
         wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
     if (dialog.ShowModal() != wxID_OK)
         return;
+    auto givenPath = dialog.GetPath();
+    wxGetApp().SaveLastDirectory(givenPath, "Export");
 
     std::optional<std::vector<CObjPtr>> objects;
     std::optional<MyRect2D> pageBounds;
@@ -2087,7 +2098,7 @@ void Controller::ExportToFile(int formatId)
 
     if (const auto* bundle =
         std::get_if<std::pair<std::string, BinaryMap>>(&exportData)) {
-        wxFileName svgName(dialog.GetPath());
+        wxFileName svgName(givenPath);
         svgName.SetExt("svg");
         const wxString exportFolder = svgName.GetPathWithSep() + svgName.GetName();
         const wxString imagesFolder =
@@ -2128,7 +2139,7 @@ void Controller::ExportToFile(int formatId)
     }
 
     wxFile output;
-    if (!output.Create(dialog.GetPath(), true)) {
+    if (!output.Create(givenPath, true)) {
         wxMessageBox(_("The destination file could not be opened for writing."),
             _("Export Failed"), wxOK | wxICON_ERROR, m_frame);
         return;

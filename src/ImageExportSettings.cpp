@@ -4,10 +4,58 @@
 
 #include <wx/valgen.h>
 #include <wx/valnum.h>
+#include <wx/config.h>
 
 #include <limits>
 
 ImageExportSettings ImageExportSettings::g_imageExportSettings;
+
+void ImageExportSettings::LoadFromConfig()
+{
+    wxConfigBase* config = wxConfigBase::Get();
+    auto readInt = [config](const wxString &key, int *ip) {
+        long lval = static_cast<long>(*ip);
+        auto retval = config->Read(key, &lval);
+        *ip = static_cast<int>(lval);
+        return retval;
+    };
+    readInt("Export/margin", &margin);
+    config->Read("Export/transparentBackground", &transparentBackground);
+    readInt("Export/resolution", &resolution);
+    config->Read("Export/resampleImages", &resampleImages);
+    readInt("Export/resampleFormat", &resampleFormat);
+    readInt("Export/resampleResolution", &resampleResolution);
+    readInt("Export/jpegQuality", &jpegQuality);
+    readInt("Export/targetWidth", &targetWidth);
+    readInt("Export/targetHeight", &targetHeight);
+    config->Read("Export/xScalePercent", &xScalePercent);
+    config->Read("Export/yScalePercent", &yScalePercent);
+    config->Read("Export/keepAspectRatio", &keepAspectRatio);
+    config->Read("Export/convertTextToPath", &convertTextToPath);
+    config->Read("Export/selectionOnly", &selectionOnly);
+    config->Read("Export/separateImages", &separateImages);
+}
+
+void ImageExportSettings::SaveToConfig() const
+{
+    wxConfigBase* config = wxConfigBase::Get();
+    config->Write("Export/margin", static_cast<long>(margin));
+    config->Write("Export/transparentBackground", transparentBackground);
+    config->Write("Export/resolution", static_cast<long>(resolution));
+    config->Write("Export/resampleImages", resampleImages);
+    config->Write("Export/resampleFormat", static_cast<long>(resampleFormat));
+    config->Write("Export/resampleResolution", static_cast<long>(resampleResolution));
+    config->Write("Export/jpegQuality", static_cast<long>(jpegQuality));
+    config->Write("Export/targetWidth", static_cast<long>(targetWidth));
+    config->Write("Export/targetHeight", static_cast<long>(targetHeight));
+    config->Write("Export/xScalePercent", xScalePercent);
+    config->Write("Export/yScalePercent", yScalePercent);
+    config->Write("Export/keepAspectRatio", keepAspectRatio);
+    config->Write("Export/convertTextToPath", convertTextToPath);
+    config->Write("Export/selectionOnly", selectionOnly);
+    config->Write("Export/separateImages", separateImages);
+    config->Flush();
+}
 
 ImageExportSettingsDialog::ImageExportSettingsDialog(
     wxWindow *parent, Document *doc, int flags)
@@ -20,7 +68,9 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
         FlushPendingScaleInput();
         event.Skip();
     }, wxID_OK);
+    
     auto &settings = ImageExportSettings::g_imageExportSettings;
+    settings.LoadFromConfig();
     auto vsizer = new wxBoxSizer(wxVERTICAL);
     wxFont font = *wxNORMAL_FONT;
     font.SetPointSize(10);
@@ -216,6 +266,11 @@ ImageExportSettingsDialog::ImageExportSettingsDialog(
     UpdateSelectionOnly();
     vsizer->Add(CreateButtonSizer(wxOK | wxCANCEL), 0, wxALL | wxALIGN_CENTER, 10);
     SetSizerAndFit(vsizer); 
+}
+
+ImageExportSettingsDialog::~ImageExportSettingsDialog()
+{
+    ImageExportSettings::g_imageExportSettings.SaveToConfig();
 }
 
 void ImageExportSettingsDialog::CheckObjects(bool &hasImage, bool &hasText)

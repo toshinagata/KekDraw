@@ -42,6 +42,8 @@ public:
     bool selectionOnly = false;
     bool separateImages = false;
     static ImageExportSettings g_imageExportSettings;
+    void LoadFromConfig();
+    void SaveToConfig() const;
 };
 
 class Document;
@@ -49,6 +51,7 @@ class ImageExportSettingsDialog: public wxDialog
 {
 public:
     ImageExportSettingsDialog(wxWindow *parent, Document *doc, int flags);
+    ~ImageExportSettingsDialog();
 
     Document *m_doc;
     int m_flags;

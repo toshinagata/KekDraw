@@ -1,5 +1,6 @@
 #include "DocumentManager.h"
 #include "Document.h"
+#include "MyApp.h"
 
 DocumentManager *DocumentManager::s_documentManager;
 
@@ -95,12 +96,14 @@ void DocumentManager::OnNewDocument(wxCommandEvent& event)
 
 void DocumentManager::OnOpenDocument(wxCommandEvent& event)
 {
-    wxFileDialog dialog(nullptr, _("Load Document"), wxEmptyString,
+    wxFileDialog dialog(nullptr, _("Load Document"), wxGetApp().GetLastDirectory(),
         wxEmptyString, _("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
     if (dialog.ShowModal() != wxID_OK)
         return;
-    auto doc = CreateDocument(dialog.GetPath());
+    auto path = dialog.GetPath();
+    auto doc = CreateDocument(path);
+    wxGetApp().SaveLastDirectory(path);
 }
 
 void DocumentManager::DestroyDocument(Document *document)
