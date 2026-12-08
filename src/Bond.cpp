@@ -679,9 +679,16 @@ void Bond::DrawSelectionMarkForDoc(Document *doc, MyGraphicsContext *gc, MyRect2
 //  Hit test for this bond
 int Bond::HitTestInDoc(MyPoint2D pos, Document *doc)
 {
-    if (pos.IsContainedInPolygon(m_mouseBounds, wxWINDING_RULE))
+    if (pos.IsContainedInPolygon(m_mouseBounds, wxWINDING_RULE)) {
+        //  If the terminal atom will hit, then ignore this hit
+        auto a1 = m_atom1.lock();
+        if (a1 && a1->HitTestInDoc(pos, doc))
+            return 0;
+        auto a2 = m_atom2.lock();
+        if (a2 && a2->HitTestInDoc(pos, doc))
+            return 0;
         return 1;
-    else return 0;
+    } else return 0;
 }
 
 PosInfo Bond::TransformPositionInDoc(Document *doc, const wxAffineMatrix2D &tr)
