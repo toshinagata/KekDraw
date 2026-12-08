@@ -43,6 +43,9 @@ public:
     ObjectInfo ApplyObjectInfoInDoc(Document* doc, const ObjectInfo& info) override;
     std::string DumpForDoc(Document* doc) override;
 
+    static std::string EncodeBase64(const std::vector<unsigned char>& input);
+    static bool DecodeBase64(const std::string& input, std::vector<unsigned char>* output);
+
     // The full, untrimmed image rectangle in document coordinates.
     ParaBase m_para;
     // double m_scaleX = 1.0;

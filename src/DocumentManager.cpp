@@ -97,7 +97,7 @@ void DocumentManager::OnNewDocument(wxCommandEvent& event)
 void DocumentManager::OnOpenDocument(wxCommandEvent& event)
 {
     wxFileDialog dialog(nullptr, _("Load Document"), wxGetApp().GetLastDirectory(),
-        wxEmptyString, _("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
+        wxEmptyString, _("KekDraw files (*.kdrz)|*.kdrz|JSON files (*.json)|*.json|All files (*.*)|*.*"),
         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
     if (dialog.ShowModal() != wxID_OK)
         return;

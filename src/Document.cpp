@@ -21,12 +21,50 @@
 #include <wx/filename.h>
 #include <wx/image.h>
 #include <wx/mstream.h>
+#include <wx/wfstream.h>
+#include <wx/zipstrm.h>
 #include <wx/pdfdocument.h>
 #include <wx/pdfdoc.h>
 #include <wx/pdfdc.h>
 #include <wx/fontenum.h>
 
 #include <algorithm>
+
+namespace {
+wxString ExtensionForBitmapType(wxBitmapType type)
+{
+    wxImageHandler* handler = wxImage::FindHandler(type);
+    if (handler) {
+        return handler->GetExtension();
+    }
+    //  Fallback for resource, embedded data, and legacy platform constants
+    switch (type)
+    {
+        case wxBITMAP_TYPE_BMP_RESOURCE:
+            return "bmp";
+        case wxBITMAP_TYPE_ICO_RESOURCE:
+        case wxBITMAP_TYPE_ICON_RESOURCE:
+            return "ico";
+        case wxBITMAP_TYPE_CUR_RESOURCE:
+        case wxBITMAP_TYPE_MACCURSOR_RESOURCE:
+            return "cur";
+        case wxBITMAP_TYPE_PNG_RESOURCE:
+            return "png";
+        case wxBITMAP_TYPE_JPEG_RESOURCE:
+            return "jpg";
+        case wxBITMAP_TYPE_GIF_RESOURCE:
+            return "gif";
+        case wxBITMAP_TYPE_XBM_DATA:
+            return "xbm";
+        case wxBITMAP_TYPE_XPM_DATA:
+            return "xpm";
+        case wxBITMAP_TYPE_PICT_RESOURCE:
+            return "pict";
+        default:
+            return wxEmptyString;
+    }
+}
+}
 
 json DocumentSettings::ToDict() const
 {
@@ -483,32 +521,102 @@ bool Document::SaveToPath(const wxString& path)
     if (path.IsEmpty())
         return false;
 
-    wxFile file;
-    if (!file.Open(path, wxFile::write)) {
+    wxFFileOutputStream stream(path);
+    if (!stream.IsOk()) {
         wxMessageBox(_("The document could not be opened for writing."),
             _("Save Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
-
     json data = Document::ToDict(m_objects);
     data["settings"] = m_settings.ToDict();
     data["pageSize"] = { m_settings.pageSize.GetWidth(),
         m_settings.pageSize.GetHeight() };
-    const std::string contents = data.dump(0) + "\n";
-    if (file.Write(contents.data(), contents.size()) != contents.size()) {
-        file.Close();
-        wxMessageBox(_("The document could not be written completely."),
-            _("Save Failed"), wxOK | wxICON_ERROR, frame);
-        return false;
+    
+    if (path.EndsWith(".kekdraw")) {
+        //  Plain text format
+        const std::string contents = data.dump(0) + "\n";
+        if (!stream.WriteAll(contents.data(), contents.size()) ||
+            !stream.Close()) {
+            wxMessageBox(_("The document could not be written completely."),
+                _("Save Failed"), wxOK | wxICON_ERROR, frame);
+            return false;
+        }
+    } else {
+        //  Zipped archive
+        //  kekdraw/content.json: JSON text, except for the image binaries
+        //  kekdraw/[0-9]+.EXT: image binaries (number begins with 1; EXT is the standard extension)
+        std::vector<std::vector<uint8_t>> binaries;
+        std::vector<wxString> imagePaths;
+        try {
+            json &objs = data.at("objects");
+            for (int i = 0; i < objs.size(); i++) {
+                json &o = objs[i];
+                if (o["class"] == "Image") {
+                    std::string data = o.at("data").get<std::string>();
+                    int imageType = o.at("imageType").get<int>();
+                    std::vector<uint8_t> encoded;
+                    if (!Image::DecodeBase64(data, &encoded) || encoded.empty())
+                        throw std::runtime_error(_("The Base64 encoding is incorrect."));
+                    binaries.push_back(std::move(encoded));
+                    imagePaths.push_back(
+                        wxString::Format("%d.", binaries.size()) +
+                        ExtensionForBitmapType(static_cast<wxBitmapType>(imageType)));
+                    o["data"] = imagePaths.back().ToStdString();
+                }
+            }
+            wxZipOutputStream zipStream(stream);
+            if (!zipStream.IsOk())
+                throw std::runtime_error(_("The ZIP compression cannot be initialized."));
+            const std::string contents = data.dump(0) + "\n";
+            if (!zipStream.PutNextEntry("kekdraw/contents.json") ||
+                !zipStream.Write(contents.data(), contents.size()).IsOk())
+                throw std::runtime_error(_("The JSON contents cannot be put into the ZIP archive."));
+            for (int i = 0; i < binaries.size(); i++) {
+                if (!zipStream.PutNextEntry("kekdraw/" + imagePaths[i]) ||
+                !zipStream.Write(binaries[i].data(), binaries[i].size()).IsOk())
+                throw std::runtime_error(
+                    wxString::Format(_("The image file %s cannot be put into the ZIP archive."), imagePaths[i]));
+            }
+            zipStream.Close();
+        } catch (const std::exception& e) {
+            wxMessageBox(wxString::Format(_("The document could not be written correctly.\n%s"),
+                wxString::FromUTF8(e.what())),
+                _("Save Failed"), wxOK | wxICON_ERROR, frame);
+            return false;
+        }
     }
-    file.Close();
-
+    stream.Close();
     m_filePath = path;
     m_name = wxFileName(path).GetName().ToUTF8().data();
     GetUndoManager().SetSavedState();
     if (frame)
         frame->SetTitle(wxFileName(path).GetName());
     return true;
+}
+
+static bool HasZipSignature(wxInputStream& stream)
+{
+    // Save current position (usually 0)
+    wxFileOffset startPos = stream.TellI();
+
+    unsigned char header[4] = {0};
+    stream.Read(header, 4);
+    size_t bytesRead = stream.LastRead();
+
+    // Always rewind back to the original position
+    stream.SeekI(startPos);
+
+    if (bytesRead < 4) {
+        return false;
+    }
+
+    // Standard ZIP Local File Header signature: "PK\x03\x04"
+    static const unsigned char zipMagic[4] = { 0x50, 0x4B, 0x03, 0x04 };
+    // Empty ZIP archive signature: "PK\x05\x06"
+    static const unsigned char emptyZipMagic[4] = { 0x50, 0x4B, 0x05, 0x06 };
+
+    return (std::memcmp(header, zipMagic, 4) == 0) ||
+           (std::memcmp(header, emptyZipMagic, 4) == 0);
 }
 
 bool Document::LoadFromPath(const wxString& path)
@@ -518,33 +626,106 @@ bool Document::LoadFromPath(const wxString& path)
     if (path.IsEmpty())
         return false;
 
-    wxFile file;
-    if (!file.Open(path, wxFile::read)) {
+    wxFFileInputStream stream(path);
+    if (!stream.IsOk()) {
         wxMessageBox(_("The document could not be opened for reading."),
             _("Load Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
-    const wxFileOffset length = file.Length();
-    if (length < 0 || static_cast<unsigned long long>(length) > 64ULL * 1024 * 1024) {
-        file.Close();
-        wxMessageBox(_("The document file has an invalid or excessive size."),
-            _("Load Failed"), wxOK | wxICON_ERROR, frame);
+
+    bool loadAsZip = false;
+    std::string contents;
+    std::unordered_map<std::string, std::vector<uint8_t>> binaries;
+    wxString errmsg;
+
+    if (HasZipSignature(stream)) {
+        // Keep wxLogNull in case a file starts with "PK.." but is truncated/corrupted
+        wxLogNull logNo;
+        wxZipInputStream zipStream(stream);
+        std::unique_ptr<wxZipEntry> entry;
+        while ((entry.reset(zipStream.GetNextEntry())),
+            entry != nullptr) {
+            // Normalize path separators in case the zip was created on Windows
+            wxString name = entry->GetName(wxPATH_UNIX);
+            wxString key;
+            if (name == "kekdraw/contents.json") {
+                // Read stream directly into a buffer
+                char buffer[4096];
+                while (!zipStream.Eof()) {
+                    zipStream.Read(buffer, sizeof(buffer));
+                    size_t bytesRead = zipStream.LastRead();
+                    if (bytesRead > 0)
+                        contents.append(buffer, bytesRead);
+                }
+            } else if (name.StartsWith("kekdraw/", &key)) {
+                // Pre-allocate if size is known (GetSize() returns wxInvalidOffset if unknown)
+                wxFileOffset size = entry->GetSize();
+                std::vector<uint8_t> imageData;
+                if (size != wxInvalidOffset && size > 0) {
+                    imageData.resize(static_cast<size_t>(size));
+                    zipStream.Read(imageData.data(), imageData.size());
+                    if (zipStream.LastRead() != imageData.size()) {
+                        errmsg = wxString::Format(_("Bad image data for %s"),
+                            key.utf8_str());
+                        break;
+                    }
+                } else {
+                    // Fallback chunked read if entry size isn't stored in the local header
+                    uint8_t buffer[4096];
+                    while (!zipStream.Eof()) {
+                        zipStream.Read(buffer, sizeof(buffer));
+                        size_t bytesRead = zipStream.LastRead();
+                        if (bytesRead > 0)
+                            imageData.insert(imageData.end(), buffer, buffer + bytesRead);
+                    }
+                }
+                binaries[key.ToStdString()] = std::move(imageData);
+            }
+        }
+        if (zipStream.GetLastError() != wxSTREAM_NO_ERROR
+            && zipStream.GetLastError() != wxSTREAM_EOF)
+            errmsg = _("Invalid zip archive.");
+        if (errmsg.IsEmpty())
+            loadAsZip = true;
+    }
+    if (!loadAsZip) {
+        //  Fallback to plain text
+        stream.SeekI(0);
+        const wxFileOffset length = stream.GetLength();
+        if (length == wxInvalidOffset || length < 0 ||
+            static_cast<unsigned long long>(length) > 64ULL * 1024 * 1024) {
+            errmsg = _("The document file has an invalid or excessive size.");
+        } else {
+            contents.resize(static_cast<size_t>(length), '\0');
+            if (length > 0 &&
+                !stream.ReadAll(contents.data(), static_cast<size_t>(length))) {
+                errmsg = _("The document could not be read completely.");
+            }
+        }
+    }
+    if (!errmsg.IsEmpty()) {
+        wxMessageBox(errmsg, _("Load Failed"), wxOK | wxICON_ERROR, frame);
         return false;
     }
-    std::string contents(static_cast<size_t>(length), '\0');
-    if (length > 0 && file.Read(contents.data(), static_cast<size_t>(length)) != static_cast<size_t>(length)) {
-        file.Close();
-        wxMessageBox(_("The document could not be read completely."),
-            _("Load Failed"), wxOK | wxICON_ERROR, frame);
-        return false;
-    }
-    file.Close();
 
     try {
         json data = json::parse(contents);
         if (!data.is_object() || !data.contains("class") || data.at("class") != "Document")
-            throw std::runtime_error("Not a KekDraw document");
-
+            throw std::runtime_error(_("Not a KekDraw document"));
+        //  Replace Image data tag with binary data
+        if (binaries.size() > 0) {
+            json &objs = data.at("objects");
+            for (int i = 0; i < objs.size(); i++) {
+                json &o = objs[i];
+                if (o["class"] == "Image") {
+                    std::string data = o.at("data").get<std::string>();
+                    if (binaries.count(data) == 0)
+                        throw std::runtime_error(
+                            wxString::Format(_("Image file %s is not found"), data.c_str()));
+                    o["data"] = Image::EncodeBase64(binaries[data]);
+                }
+            }
+        }
         std::vector<CObjSPtr> objects;
         const int objectError = Document::FromDict(data, objects);
         if (objectError != 0)
@@ -574,11 +755,11 @@ bool Document::LoadFromPath(const wxString& path)
         GetUndoManager().SetSavedState();
         return true;
     } catch (const std::exception& e) {
-        wxMessageBox(wxString::Format(_("The document could not be loaded.\n%s"),
-                wxString::FromUTF8(e.what())),
-            _("Load Failed"), wxOK | wxICON_ERROR, frame);
-        return false;
+        errmsg = wxString::Format(_("The document could not be loaded.\n%s"),
+                wxString::FromUTF8(e.what()));
     }
+    wxMessageBox(errmsg, _("Load Failed"), wxOK | wxICON_ERROR, frame);
+    return false;
 }
 
 void Document::ShowModifiedState()

@@ -18,59 +18,6 @@ namespace {
 constexpr char s_base64[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-std::string EncodeBase64(const std::vector<unsigned char>& input)
-{
-    std::string output;
-    output.reserve((input.size() + 2) / 3 * 4);
-    for (size_t i = 0; i < input.size(); i += 3) {
-        const uint32_t a = input[i];
-        const uint32_t b = i + 1 < input.size() ? input[i + 1] : 0;
-        const uint32_t c = i + 2 < input.size() ? input[i + 2] : 0;
-        const uint32_t value = (a << 16) | (b << 8) | c;
-        output.push_back(s_base64[(value >> 18) & 63]);
-        output.push_back(s_base64[(value >> 12) & 63]);
-        output.push_back(i + 1 < input.size() ? s_base64[(value >> 6) & 63] : '=');
-        output.push_back(i + 2 < input.size() ? s_base64[value & 63] : '=');
-    }
-    return output;
-}
-
-bool DecodeBase64(const std::string& input, std::vector<unsigned char>* output)
-{
-    if (!output || input.size() % 4 != 0)
-        return false;
-    std::array<int, 256> values;
-    values.fill(-1);
-    for (int i = 0; i < 64; ++i)
-        values[static_cast<unsigned char>(s_base64[i])] = i;
-    std::vector<unsigned char> result;
-    result.reserve(input.size() / 4 * 3);
-    for (size_t i = 0; i < input.size(); i += 4) {
-        uint32_t block = 0;
-        int padding = 0;
-        for (int j = 0; j < 4; ++j) {
-            const unsigned char ch = static_cast<unsigned char>(input[i + j]);
-            if (ch == '=') {
-                ++padding;
-                block <<= 6;
-            } else {
-                if (padding || values[ch] < 0)
-                    return false;
-                block = (block << 6) | static_cast<uint32_t>(values[ch]);
-            }
-        }
-        if (padding > 2 || (padding && i + 4 != input.size()))
-            return false;
-        result.push_back(static_cast<unsigned char>((block >> 16) & 0xff));
-        if (padding < 2)
-            result.push_back(static_cast<unsigned char>((block >> 8) & 0xff));
-        if (padding == 0)
-            result.push_back(static_cast<unsigned char>(block & 0xff));
-    }
-    *output = std::move(result);
-    return true;
-}
-
 std::vector<unsigned char> PngDataForImage(const wxImage& image)
 {
     wxMemoryOutputStream stream;
@@ -117,6 +64,59 @@ wxImage FlattenToWhite(const wxImage& img) {
     dc.SelectObject(wxNullBitmap); // Release bitmap from DC
     return bgBmp.ConvertToImage();
 }
+}
+
+std::string Image::EncodeBase64(const std::vector<unsigned char>& input)
+{
+    std::string output;
+    output.reserve((input.size() + 2) / 3 * 4);
+    for (size_t i = 0; i < input.size(); i += 3) {
+        const uint32_t a = input[i];
+        const uint32_t b = i + 1 < input.size() ? input[i + 1] : 0;
+        const uint32_t c = i + 2 < input.size() ? input[i + 2] : 0;
+        const uint32_t value = (a << 16) | (b << 8) | c;
+        output.push_back(s_base64[(value >> 18) & 63]);
+        output.push_back(s_base64[(value >> 12) & 63]);
+        output.push_back(i + 1 < input.size() ? s_base64[(value >> 6) & 63] : '=');
+        output.push_back(i + 2 < input.size() ? s_base64[value & 63] : '=');
+    }
+    return output;
+}
+
+bool Image::DecodeBase64(const std::string& input, std::vector<unsigned char>* output)
+{
+    if (!output || input.size() % 4 != 0)
+        return false;
+    std::array<int, 256> values;
+    values.fill(-1);
+    for (int i = 0; i < 64; ++i)
+        values[static_cast<unsigned char>(s_base64[i])] = i;
+    std::vector<unsigned char> result;
+    result.reserve(input.size() / 4 * 3);
+    for (size_t i = 0; i < input.size(); i += 4) {
+        uint32_t block = 0;
+        int padding = 0;
+        for (int j = 0; j < 4; ++j) {
+            const unsigned char ch = static_cast<unsigned char>(input[i + j]);
+            if (ch == '=') {
+                ++padding;
+                block <<= 6;
+            } else {
+                if (padding || values[ch] < 0)
+                    return false;
+                block = (block << 6) | static_cast<uint32_t>(values[ch]);
+            }
+        }
+        if (padding > 2 || (padding && i + 4 != input.size()))
+            return false;
+        result.push_back(static_cast<unsigned char>((block >> 16) & 0xff));
+        if (padding < 2)
+            result.push_back(static_cast<unsigned char>((block >> 8) & 0xff));
+        if (padding == 0)
+            result.push_back(static_cast<unsigned char>(block & 0xff));
+    }
+    *output = std::move(result);
+    return true;
 }
 
 bool Image::SetImageData(const wxImage& image, std::vector<unsigned char> encoded,

@@ -1161,14 +1161,14 @@ void Controller::OnSaveAs(wxCommandEvent& event)
 
     wxString defaultName = wxString::FromUTF8(m_doc->m_name.c_str());
     if (defaultName.IsEmpty())
-        defaultName = _("Untitled") + ".kekdraw";
-    else if (!defaultName.EndsWith(".kekdraw"))
-        defaultName += ".kekdraw";
+        defaultName = _("Untitled") + ".kdrz";
+    else if (!defaultName.EndsWith(".kdrz"))
+        defaultName += ".kdrz";
 
     wxFileDialog dialog(m_frame, _("Save Document As"),
         wxGetApp().GetLastDirectory(),
         defaultName,
-        _("KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files (*.*)|*.*"),
+        _("KekDraw files (*.kdrz)|*.kdrz|JSON files (*.json)|*.json|All files (*.*)|*.*"),
         wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
     if (dialog.ShowModal() == wxID_OK) {
         auto path = dialog.GetPath();

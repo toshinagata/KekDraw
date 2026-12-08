@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 00:04+0900\n"
+"POT-Creation-Date: 2026-12-08 23:09+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: English\n"
@@ -500,7 +500,7 @@ msgstr ""
 msgid "Enter Scale"
 msgstr ""
 
-#: src/Controller.cpp:1164 src/Controller.cpp:2060
+#: src/Controller.cpp:1164 src/Controller.cpp:2068
 msgid "Untitled"
 msgstr ""
 
@@ -508,87 +508,86 @@ msgstr ""
 msgid "Save Document As"
 msgstr ""
 
-#: src/Controller.cpp:1169 src/DocumentManager.cpp:99
+#: src/Controller.cpp:1171 src/DocumentManager.cpp:100
 msgid ""
-"KekDraw files (*.kekdraw)|*.kekdraw|JSON files (*.json)|*.json|All files "
-"(*.*)|*.*"
+"KekDraw files (*.kdrz)|*.kdrz|JSON files (*.json)|*.json|All files (*.*)|*.*"
 msgstr ""
 
-#: src/Controller.cpp:1236
+#: src/Controller.cpp:1241
 msgid "There was a problem preparing the document for printing."
 msgstr ""
 
-#: src/Controller.cpp:1237
+#: src/Controller.cpp:1242
 msgid "Print Error"
 msgstr ""
 
-#: src/Controller.cpp:1532
+#: src/Controller.cpp:1537
 #, fuzzy
 msgid "KekDraw Document"
 msgstr "Open &Online Document"
 
-#: src/Controller.cpp:2040
+#: src/Controller.cpp:2048
 msgid "SVG files (*.svg)"
 msgstr ""
 
-#: src/Controller.cpp:2041
+#: src/Controller.cpp:2049
 msgid "Export SVG"
 msgstr ""
 
-#: src/Controller.cpp:2044
+#: src/Controller.cpp:2052
 msgid "PDF files (*.pdf)"
 msgstr ""
 
-#: src/Controller.cpp:2045
+#: src/Controller.cpp:2053
 msgid "Export PDF"
 msgstr ""
 
-#: src/Controller.cpp:2049
+#: src/Controller.cpp:2057
 msgid "PNG files (*.png)"
 msgstr ""
 
-#: src/Controller.cpp:2050
+#: src/Controller.cpp:2058
 msgid "Export PNG"
 msgstr ""
 
-#: src/Controller.cpp:2053
+#: src/Controller.cpp:2061
 msgid "JPEG files (*.jpg)"
 msgstr ""
 
-#: src/Controller.cpp:2054
+#: src/Controller.cpp:2062
 msgid "Export JPEG"
 msgstr ""
 
-#: src/Controller.cpp:2057
+#: src/Controller.cpp:2065
 msgid "|All files (*.*)|*.*"
 msgstr ""
 
-#: src/Controller.cpp:2074
+#: src/Controller.cpp:2085
 msgid "There are no selected objects to export."
 msgstr ""
 
-#: src/Controller.cpp:2075
+#: src/Controller.cpp:2086
 msgid "Export"
 msgstr ""
 
-#: src/Controller.cpp:2099
+#: src/Controller.cpp:2110
 msgid "The export folder could not be created."
 msgstr ""
 
-#: src/Controller.cpp:2100 src/Controller.cpp:2125 src/Controller.cpp:2133
-#: src/Controller.cpp:2147
+#: src/Controller.cpp:2111 src/Controller.cpp:2136 src/Controller.cpp:2144
+#: src/Controller.cpp:2158
 msgid "Export Failed"
 msgstr ""
 
-#: src/Controller.cpp:2124
+#: src/Controller.cpp:2135
 msgid "The document or its images could not be exported."
 msgstr ""
 
-#: src/Controller.cpp:2132
+#: src/Controller.cpp:2143
 msgid "The destination file could not be opened for writing."
 msgstr ""
 
-#: src/Controller.cpp:2146
+#: src/Controller.cpp:2157
 msgid "The document could not be exported."
 msgstr ""
 
@@ -632,120 +631,162 @@ msgstr ""
 msgid "Finish"
 msgstr ""
 
-#: src/Document.cpp:275
+#: src/Document.cpp:313
 #, c-format
 msgid "Untitled %d"
 msgstr ""
 
-#: src/Document.cpp:488
+#: src/Document.cpp:526
 msgid "The document could not be opened for writing."
 msgstr ""
 
-#: src/Document.cpp:489 src/Document.cpp:501
+#: src/Document.cpp:527 src/Document.cpp:541 src/Document.cpp:584
 msgid "Save Failed"
 msgstr ""
 
-#: src/Document.cpp:500
+#: src/Document.cpp:540
 msgid "The document could not be written completely."
 msgstr ""
 
-#: src/Document.cpp:523
+#: src/Document.cpp:559
+msgid "The Base64 encoding is incorrect."
+msgstr ""
+
+#: src/Document.cpp:569
+msgid "The ZIP compression cannot be initialized."
+msgstr ""
+
+#: src/Document.cpp:573
+msgid "The JSON contents cannot be put into the ZIP archive."
+msgstr ""
+
+#: src/Document.cpp:578
+#, c-format
+msgid "The image file %s cannot be put into the ZIP archive."
+msgstr ""
+
+#: src/Document.cpp:582
+#, c-format
+msgid ""
+"The document could not be written correctly.\n"
+"%s"
+msgstr ""
+
+#: src/Document.cpp:631
 msgid "The document could not be opened for reading."
 msgstr ""
 
-#: src/Document.cpp:524 src/Document.cpp:531 src/Document.cpp:538
-#: src/Document.cpp:579
+#: src/Document.cpp:632 src/Document.cpp:707 src/Document.cpp:761
 msgid "Load Failed"
 msgstr ""
 
-#: src/Document.cpp:530
+#: src/Document.cpp:668
+#, c-format
+msgid "Bad image data for %s"
+msgstr ""
+
+#: src/Document.cpp:687
+msgid "Invalid zip archive."
+msgstr ""
+
+#: src/Document.cpp:697
 msgid "The document file has an invalid or excessive size."
 msgstr ""
 
-#: src/Document.cpp:537
+#: src/Document.cpp:702
 msgid "The document could not be read completely."
 msgstr ""
 
-#: src/Document.cpp:577
+#: src/Document.cpp:714
+#, fuzzy
+msgid "Not a KekDraw document"
+msgstr "Open &Online Document"
+
+#: src/Document.cpp:724
+#, c-format
+msgid "Image file %s is not found"
+msgstr ""
+
+#: src/Document.cpp:758
 #, c-format
 msgid ""
 "The document could not be loaded.\n"
 "%s"
 msgstr ""
 
-#: src/Document.cpp:605
+#: src/Document.cpp:786
 msgid "The document is modified. Do you want to save it?"
 msgstr ""
 
-#: src/Document.cpp:606
+#: src/Document.cpp:787
 msgid "Save Change"
 msgstr ""
 
-#: src/DocumentManager.cpp:98
+#: src/DocumentManager.cpp:99
 msgid "Load Document"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:14
+#: src/ImageExportSettings.cpp:62
 msgid "Export Settings"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:38
+#: src/ImageExportSettings.cpp:88
 msgid "Selection Only"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:50
+#: src/ImageExportSettings.cpp:100
 msgid "Margin width (pixels)"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:61
+#: src/ImageExportSettings.cpp:111
 msgid "Transparent background"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:69
+#: src/ImageExportSettings.cpp:119
 msgid "Resample images"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:76
+#: src/ImageExportSettings.cpp:126
 msgid "Resample format"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:76
+#: src/ImageExportSettings.cpp:126
 msgid "Bitmap format"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:89
+#: src/ImageExportSettings.cpp:139
 msgid "Max resolution (1-9600)"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:101
+#: src/ImageExportSettings.cpp:151
 msgid "Target width"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:108 src/ImageExportSettings.cpp:125
+#: src/ImageExportSettings.cpp:158 src/ImageExportSettings.cpp:175
 msgid "Scale (%)"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:118
+#: src/ImageExportSettings.cpp:168
 msgid "Target height"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:135
+#: src/ImageExportSettings.cpp:185
 msgid "Keep aspect ratio"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:146
+#: src/ImageExportSettings.cpp:196
 msgid "Resolution (1-9600)"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:157
+#: src/ImageExportSettings.cpp:207
 msgid "JPEG Quality (0-100)"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:168
+#: src/ImageExportSettings.cpp:218
 msgid "Convert text to path (curve)"
 msgstr ""
 
-#: src/ImageExportSettings.cpp:175
+#: src/ImageExportSettings.cpp:225
 msgid "Images in separate files"
 msgstr ""
 
