@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:09+0900\n"
+"POT-Creation-Date: 2026-12-09 21:44+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: Japanese\n"
@@ -670,41 +670,41 @@ msgstr ""
 "ドキュメントを最後まで書き込むことができませんでした。\n"
 "%s"
 
-#: src/Document.cpp:631
+#: src/Document.cpp:630
 msgid "The document could not be opened for reading."
 msgstr "ドキュメントを読み込み用にオープンできませんでした。"
 
-#: src/Document.cpp:632 src/Document.cpp:707 src/Document.cpp:761
+#: src/Document.cpp:631 src/Document.cpp:706 src/Document.cpp:760
 msgid "Load Failed"
 msgstr "読み込み失敗"
 
-#: src/Document.cpp:668
+#: src/Document.cpp:667
 #, c-format
 msgid "Bad image data for %s"
 msgstr "%s の画像データが不正です。"
 
-#: src/Document.cpp:687
+#: src/Document.cpp:686
 msgid "Invalid zip archive."
 msgstr "無効なZIPアーカイブです。"
 
-#: src/Document.cpp:697
+#: src/Document.cpp:696
 msgid "The document file has an invalid or excessive size."
 msgstr "ドキュメントファイルが無効か、または大きすぎます。"
 
-#: src/Document.cpp:702
+#: src/Document.cpp:701
 msgid "The document could not be read completely."
 msgstr "ドキュメントを最後まで読み込むことができませんでした。"
 
-#: src/Document.cpp:714
+#: src/Document.cpp:713
 msgid "Not a KekDraw document"
 msgstr "KekDraw 形式の文書ではありません。"
 
-#: src/Document.cpp:724
+#: src/Document.cpp:723
 #, c-format
 msgid "Image file %s is not found"
 msgstr "画像ファイル %s が見つかりませんでした。"
 
-#: src/Document.cpp:758
+#: src/Document.cpp:757
 #, c-format
 msgid ""
 "The document could not be loaded.\n"
@@ -713,11 +713,11 @@ msgstr ""
 "ドキュメントが読み込みできませんでした。\n"
 "%s"
 
-#: src/Document.cpp:786
+#: src/Document.cpp:787
 msgid "The document is modified. Do you want to save it?"
 msgstr "ドキュメントは変更されています。保存しますか？"
 
-#: src/Document.cpp:787
+#: src/Document.cpp:788
 msgid "Save Change"
 msgstr "変更の保存"
 
@@ -901,4 +901,3 @@ msgstr ""
 #: src/MyColorDialog.cpp:767
 msgid "Hex:"
 msgstr "16進:"
-

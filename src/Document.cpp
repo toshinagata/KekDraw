@@ -589,8 +589,7 @@ bool Document::SaveToPath(const wxString& path)
     m_filePath = path;
     m_name = wxFileName(path).GetName().ToUTF8().data();
     GetUndoManager().SetSavedState();
-    if (frame)
-        frame->SetTitle(wxFileName(path).GetName());
+    ShowModifiedState();
     return true;
 }
 
@@ -767,8 +766,10 @@ void Document::ShowModifiedState()
     bool modified = GetUndoManager().IsDirty();
     auto frame = (m_controller ? m_controller->m_frame : nullptr);
 #if defined(__WXOSX__)
-    if (frame)
+    if (frame) {
         frame->OSXSetModified(modified);
+        frame->SetTitle(wxString::FromUTF8(m_name));
+    }
 #else
     auto title = (modified ? m_name + " *" : m_name);
     if (frame)

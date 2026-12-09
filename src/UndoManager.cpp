@@ -13,12 +13,6 @@ void UndoManager::RegisterUndo(Action action)
         BeginUndoGrouping();
     }
     targetGroup.push_back(std::move(action));
-
-    // If a new user action happens outside of Undo/Redo processing, clear Redo history
-    // > this should be done in EndUndoGrouping()
-//    if (m_currentSource == SourceStack::Undo) {
-//        ClearRedo();
-//    }
 }
 
 void UndoManager::BeginUndoGrouping() {
@@ -115,11 +109,6 @@ void UndoManager::Redo() {
         m_onChange();
 }
 
-//void UndoManager::ClearUndoStack()
-//{
-//    EndUndoGrouping();
-//}
-
 void UndoManager::ClearHistory()
 {
     m_currentUndoGroup.clear();
@@ -131,4 +120,6 @@ void UndoManager::ClearHistory()
     m_currentMode = UndoMode::Normal;
     if (m_lastSavedState > 0)
         m_lastSavedState = -1;  //  The saved state is no longer reachable
+    if (m_onChange)
+        m_onChange();
 }

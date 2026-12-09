@@ -42,7 +42,6 @@ public:
 
     void BeginUndoGrouping();
     void EndUndoGrouping();
-    //void ClearUndoStack();
     void ClearHistory();
     void Undo();
     void Redo();
@@ -59,7 +58,10 @@ public:
     bool IsUndoEnabled() { return m_undoEnabled; }
     void SetChangeCallback(std::function<void()> callback) { m_onChange = std::move(callback); }
 
-    void SetSavedState() { m_lastSavedState = static_cast<int>(m_undoStack.size()); }
+    void SetSavedState() {
+        m_lastSavedState = static_cast<int>(m_undoStack.size());
+        if (m_onChange) m_onChange();
+    }
     bool IsDirty() const { return m_lastSavedState != static_cast<int>(m_undoStack.size()); }
 
 private:
