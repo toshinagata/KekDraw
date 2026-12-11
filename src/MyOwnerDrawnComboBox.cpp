@@ -4,7 +4,9 @@
 #include <wx/dcmemory.h>
 #include <wx/dcgraph.h>
 #include <wx/graphics.h>
+#include <wx/dcclient.h>
 #include <algorithm>
+#include <memory>
 
 namespace
 {
@@ -22,8 +24,8 @@ MyOwnerDrawnComboBox::MyOwnerDrawnComboBox(wxWindow* parent, wxWindowID id,
         style | wxCB_READONLY | wxBORDER_NONE)
 {
     m_controlHeight = std::max(1, size.GetHeight());
-    int h = FromDIP(size.GetHeight());
-    int w = FromDIP(16);
+    int h = size.GetHeight();
+    int w = 16;  //  FromDIP(16) does not seem to work (I don't know why...)
     SetButtonPosition(w, h, wxRIGHT, FromDIP(2));
     wxImage transparentImage(w, h);
     transparentImage.InitAlpha();
@@ -31,7 +33,7 @@ MyOwnerDrawnComboBox::MyOwnerDrawnComboBox(wxWindow* parent, wxWindowID id,
     wxBitmap emptyBmp(transparentImage, 32);
     wxMemoryDC memDC(emptyBmp);
     wxGCDC gcDC(memDC);
-    int z = FromDIP(4);
+    int z = 4;
     gcDC.SetPen(*wxBLACK_PEN);
     gcDC.DrawLine(w / 2 - z, h / 2, w / 2, h / 2 + z);
     gcDC.DrawLine(w / 2 + z, h / 2, w / 2, h / 2 + z);
@@ -182,10 +184,22 @@ void MyOwnerDrawnComboBox::OnDrawItem(wxDC &dc, const wxRect &rect,
     dc.GetTextExtent(text, &textWidth, &textHeight);
     if (static_cast<size_t>(item) < m_itemBitmaps.size() &&
         m_itemBitmaps[item].IsOk()) {
-        const wxBitmap& bitmap = m_itemBitmaps[item];
-        const int bitmapY = rect.GetY() + std::max(0,
-            (rect.GetHeight() - bitmap.GetHeight()) / 2);
-        dc.DrawBitmap(bitmap, rect.GetX() + markWidth, bitmapY, true);
+        std::unique_ptr<wxGraphicsContext> gc;
+        if (auto* windowDC = dynamic_cast<wxWindowDC*>(&dc)) {
+            gc.reset(wxGraphicsContext::Create(*windowDC));
+        } else if (auto* memoryDC = dynamic_cast<wxMemoryDC*>(&dc)) {
+            // Needed because wxAutoBufferedPaintDC inherits from wxMemoryDC on non-double-buffered platforms (e.g., GTK)
+            gc.reset(wxGraphicsContext::Create(*memoryDC));
+        }
+        if (gc) {
+            gc->SetInterpolationQuality(wxINTERPOLATION_BEST);
+            const wxBitmap& bitmap = m_itemBitmaps[item];
+            const int bitmapY = rect.GetY() + std::max(0,
+                (rect.GetHeight() - FromDIP(bitmap.GetHeight())) / 2);
+            const wxSize scaledSize = FromDIP(bitmap.GetSize());
+            gc->DrawBitmap(bitmap, rect.GetX() + markWidth, bitmapY,
+                scaledSize.x, scaledSize.y);
+        }
     } else {
         const int textY = rect.GetY() + std::max(0,
             (rect.GetHeight() - textHeight) / 2);
@@ -199,7 +213,8 @@ wxCoord MyOwnerDrawnComboBox::OnMeasureItem(size_t item) const
     if (IsSeparator(static_cast<int>(item)))
         return std::max<wxCoord>(1, m_controlHeight / 2);
     if (item < m_itemBitmaps.size() && m_itemBitmaps[item].IsOk())
-        return std::max<wxCoord>(m_controlHeight, m_itemBitmaps[item].GetHeight());
+        return std::max<wxCoord>(m_controlHeight,
+            FromDIP(m_itemBitmaps[item].GetHeight() + 4));
     return std::max<wxCoord>(m_controlHeight,
         GetCharHeight() + FromDIP(4));
 }

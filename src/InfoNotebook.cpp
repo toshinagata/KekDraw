@@ -85,12 +85,12 @@ InfoNotebook::InfoNotebook(Controller *controller)
     //  Document info page
     m_documentPage = new wxScrolled<wxPanel>(this, wxID_ANY);
     AddPage(m_documentPage, _("Document"));
-    m_documentPage->SetScrollRate(5, 5);
+    m_documentPage->SetScrollRate(FromDIP(5), FromDIP(5));
 
     //  Object info page
     m_objectPage = new wxScrolled<wxPanel>(this, wxID_ANY);
     AddPage(m_objectPage, _("Object"));
-    m_objectPage->SetScrollRate(5, 5);
+    m_objectPage->SetScrollRate(FromDIP(5), FromDIP(5));
 
     Bind(wxEVT_NOTEBOOK_PAGE_CHANGING, &InfoNotebook::OnPageChanging, this);
     Bind(wxEVT_NOTEBOOK_PAGE_CHANGED, &InfoNotebook::OnPageChanged, this);
@@ -100,7 +100,7 @@ InfoNotebook::InfoNotebook(Controller *controller)
         wxDefaultPosition, wxDefaultSize, wxALIGN_CENTER_HORIZONTAL);
     //  Fit this to the parent panel
     auto* sizer = new wxBoxSizer(wxVERTICAL);
-    sizer->Add(text, 0, wxEXPAND | wxALL, 5);
+    sizer->Add(text, 0, wxEXPAND | wxALL, FromDIP(5));
     sizer->Add(this, 1, wxEXPAND);
     m_controller->m_infoPanel->SetSizer(sizer);
     SetSelection(1);  //  Show "Object" page   
@@ -137,7 +137,7 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
         bool alreadyRegistered = false;
         if (info.type == ObjectInfo::DocFontName) {
             auto choice = new MyOwnerDrawnComboBox(page, (int)info.type,
-                wxDefaultPosition, wxSize(110, s_lineHeight));
+                wxDefaultPosition, FromDIP(wxSize(110, s_lineHeight)));
             choice->Append(Controller::g_defaultFontDescriptiveName);
             for (auto n: Controller::g_installedFontNames)
                 choice->Append(n);
@@ -159,7 +159,7 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
         } else if (info.type == ObjectInfo::Type::StartMarker ||
                    info.type == ObjectInfo::Type::EndMarker) {
             auto choice = new MyOwnerDrawnComboBox(page, (int)info.type,
-                wxDefaultPosition, wxSize(80, s_lineHeight));
+                wxDefaultPosition, FromDIP(wxSize(80, s_lineHeight)));
             choice->Append("(none)");
             bool invert = (info.type == ObjectInfo::Type::StartMarker);
             for (int i = 0; i < Document::NumberOfMarkers(); ++i) {
@@ -185,7 +185,7 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
                 color.SetRGBA(*uip);
             }
             auto colorBtn = new MyColorButton(page, (int)info.type, color,
-                wxDefaultPosition, wxSize(80, s_lineHeight));
+                wxDefaultPosition, FromDIP(wxSize(80, s_lineHeight)));
             ctrl = colorBtn;  // Downcast to wxControl*
         } else if (info.type == ObjectInfo::FillColor) {
             ColorDesc colorDesc;
@@ -194,7 +194,7 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
                 colorDesc = *dsp;
             }
             auto colorBtn = new MyColorButton(page, (int)info.type, *wxWHITE,
-                wxDefaultPosition, wxSize(80, s_lineHeight));
+                wxDefaultPosition, FromDIP(wxSize(80, s_lineHeight)));
             SetColorDescToColorButton(colorBtn, colorDesc);
             ctrl = colorBtn;  // Downcast to wxControl*
         } else if (auto ip = std::get_if<int>(&info.value)) {
@@ -216,13 +216,15 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
                 if (info.multiple)
                     strValue = "";
                 ctrl = new wxTextCtrl(page, (int)info.type, strValue.value(),
-                    wxDefaultPosition, wxSize(40, s_lineHeight), wxTE_PROCESS_ENTER);
+                    wxDefaultPosition, FromDIP(wxSize(40, s_lineHeight)),
+                    wxTE_PROCESS_ENTER);
                 ctrl->SetFont(font);
                 ObjectInfo::Type type2 = (ObjectInfo::Type)((int)info.type + 1);
                 wxString title2 = ObjectInfo::NameForType(type2);
                 text2 = new wxStaticText(page, wxID_ANY, title2);
                 ctrl2 = new wxTextCtrl(page, type2, strValue.value(),
-                    wxDefaultPosition, wxSize(40, s_lineHeight), wxTE_PROCESS_ENTER);
+                    wxDefaultPosition, FromDIP(wxSize(40, s_lineHeight)),
+                    wxTE_PROCESS_ENTER);
                 ctrl2->SetFont(font);
             } else if (info.type == ObjectInfo::Type::StartMarkerSY ||
                 info.type == ObjectInfo::Type::EndMarkerSY) {
@@ -241,7 +243,8 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
             if (info.multiple)
                 strValue = "";
             ctrl = new wxTextCtrl(page, (int)info.type, strValue.value(),
-                wxDefaultPosition, wxSize(80, s_lineHeight), wxTE_PROCESS_ENTER);
+                wxDefaultPosition, FromDIP(wxSize(80, s_lineHeight)),
+                wxTE_PROCESS_ENTER);
             ctrl->SetFont(font);
             if (!info.editable)
                 ctrl->Enable(false);
@@ -253,9 +256,9 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
             text = new wxStaticText(page, wxID_ANY, title);
         if (text2 && ctrl2) {
             hsizer->AddStretchSpacer(1);
-            hsizer->Add(text, 0, wxALIGN_CENTRE_VERTICAL | wxRIGHT, 2);
-            hsizer->Add(ctrl, 0, wxEXPAND | wxRIGHT, 4);
-            hsizer->Add(text2, 0, wxALIGN_CENTRE_VERTICAL | wxRIGHT, 2);
+            hsizer->Add(text, 0, wxALIGN_CENTRE_VERTICAL | wxRIGHT, FromDIP(2));
+            hsizer->Add(ctrl, 0, wxEXPAND | wxRIGHT, FromDIP(4));
+            hsizer->Add(text2, 0, wxALIGN_CENTRE_VERTICAL | wxRIGHT, FromDIP(2));
             hsizer->Add(ctrl2, 0, wxEXPAND);
             m_ctrlMap[(int)info.type] = ctrl;
             m_ctrlMap[(int)info.type + 1] = ctrl2;
@@ -281,7 +284,7 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
             ctrl2->Bind(wxEVT_TEXT_ENTER, &InfoNotebook::OnFinalizeTextEdit, this);
             ctrl2->Bind(wxEVT_KILL_FOCUS, &InfoNotebook::OnFinalizeTextEdit, this);
         }
-        sizer->Add(hsizer, 0, wxEXPAND | wxALL, 2);
+        sizer->Add(hsizer, 0, wxEXPAND | wxALL, FromDIP(2));
     }
     page->SetSizer(sizer, true);
     page->FitInside();

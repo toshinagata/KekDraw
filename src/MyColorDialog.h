@@ -65,15 +65,15 @@ public:
 
     wxRect PreviewRect() const {
         wxRect r = GetClientRect();
-        return { r.x + 7, r.y, r.width - r.height - 24, r.height - 20 };
+        return { r.x + 7, r.y, r.width - r.height - FromDIP(24), r.height - FromDIP(20) };
     }
     wxRect MarkerRect() const {
         wxRect r = GetClientRect();
-        return { r.x + 7, r.y + r.height - 19, r.width - r.height - 24, 17 };
+        return { r.x + FromDIP(7), r.y + r.height - FromDIP(19), r.width - r.height - FromDIP(24), FromDIP(17) };
     }
     wxRect DirectionRect() const {
         wxRect r = GetClientRect();
-        return { r.x + r.width - r.height, r.y, r.height - 1, r.height - 1 };
+        return { r.x + r.width - r.height, r.y, r.height - FromDIP(1), r.height - FromDIP(1) };
     }
     void SetTargetColorFromDialog(uint32_t rgba);
     void SetTargetColorToDialog() const;

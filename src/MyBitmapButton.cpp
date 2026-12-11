@@ -44,10 +44,11 @@ public:
                 m_cellHeight = std::max(m_cellHeight, bitmap.GetHeight());
             }
         }
-        m_cellWidth += 8;
-        m_cellHeight += 8;
+        m_cellWidth = FromDIP(m_cellWidth + 8);
+        m_cellHeight = FromDIP(m_cellHeight + 8);
         SetBackgroundStyle(wxBG_STYLE_PAINT);
-        SetSize(m_cols * m_cellWidth + 2, m_rows * m_cellHeight + 2);
+        SetSize(m_cols * m_cellWidth + FromDIP(2),
+            m_rows * m_cellHeight + FromDIP(2));
 
         Bind(wxEVT_PAINT, &BitmapPopupWindow::OnPaint, this);
         Bind(wxEVT_MOTION, &BitmapPopupWindow::OnMouseMove, this);
@@ -86,6 +87,9 @@ private:
         dc.SetBackground(wxBrush(wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW)));
         dc.Clear();
 
+        std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+        if (!gc) return;
+
         const wxSize clientSize = GetClientSize();
         dc.SetPen(*wxLIGHT_GREY_PEN);
         dc.SetBrush(*wxTRANSPARENT_BRUSH);
@@ -106,9 +110,14 @@ private:
 
             const wxBitmap& bitmap = m_bitmaps[index];
             if (bitmap.IsOk()) {
-                const int x = cell.x + (cell.width - bitmap.GetWidth()) / 2;
-                const int y = cell.y + (cell.height - bitmap.GetHeight()) / 2;
-                dc.DrawBitmap(bitmap, x, y, true);
+                // Calculate the DPI-scaled target size
+                const wxSize targetSize = FromDIP(bitmap.GetSize());
+                const double x = cell.x + (cell.width - targetSize.x) / 2.0;
+                const double y = cell.y + (cell.height - targetSize.y) / 2.0;
+                // Optional: Set interpolation quality (e.g., wxINTERPOLATION_BEST or wxINTERPOLATION_NONE for crisp pixel art)
+                gc->SetInterpolationQuality(wxINTERPOLATION_BEST);
+                // DrawBitmap scales the image directly to targetSize
+                gc->DrawBitmap(bitmap, x, y, targetSize.x, targetSize.y);
             }
         }
         dc.SetPen(*wxLIGHT_GREY_PEN);
@@ -217,9 +226,15 @@ void MyBitmapButton::OnPaint(wxPaintEvent& event) {
     int bmpWidth = m_bitmap.GetWidth();
     int bmpHeight = m_bitmap.GetHeight();
 
+    std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+    if (!gc) return;
+    gc->SetInterpolationQuality(wxINTERPOLATION_BEST);
+
     // Center the bitmap perfectly inside the client area
-    int x = (clientSize.GetWidth() - bmpWidth) / 2;
-    int y = (clientSize.GetHeight() - bmpHeight) / 2;
+    double scaledWidth = FromDIP(bmpWidth);
+    double scaledHeight = FromDIP(bmpHeight);
+    double x = (clientSize.GetWidth() - scaledWidth) / 2.0;
+    double y = (clientSize.GetHeight() - scaledHeight) / 2.0;
 
     bool enabled = IsEnabled();
 
@@ -234,7 +249,7 @@ void MyBitmapButton::OnPaint(wxPaintEvent& event) {
     // 2. Draw the bitmap
     if (m_bitmap.IsOk()) {
         if (enabled) {
-            dc.DrawBitmap(m_bitmap, x, y, true);
+            gc->DrawBitmap(m_bitmap, x, y, scaledWidth, scaledHeight);
         } else {
             // Lazily generate and cache the disabled image
             if (!m_disabledBitmap.IsOk() || 
@@ -244,7 +259,7 @@ void MyBitmapButton::OnPaint(wxPaintEvent& event) {
                 wxImage img = m_bitmap.ConvertToImage();
                 const_cast<MyBitmapButton*>(this)->m_disabledBitmap = wxBitmap(img.ConvertToDisabled());
             }
-            dc.DrawBitmap(m_disabledBitmap, x, y, true);
+            gc->DrawBitmap(m_disabledBitmap, x, y, scaledWidth, scaledHeight);
         }
     }
     DrawDecoration(dc);

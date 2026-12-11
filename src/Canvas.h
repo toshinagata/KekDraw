@@ -49,7 +49,14 @@ public:
     void AdjustSize();
     void SetScale(double scale);
 
+    //  The scaling factor. This factor takes care of the DIP/logical pixel
+    //  difference, so FromDIP() should not be used after applying this factor.
     double m_scale;
+    //  m_scaleDIP is the scale factor that is visible from the user.
+    //  (i.e. m_scale = m_scaleDIP * FromDIP(96)/96.0)
+    //  Store this value for reference to avoid rounding errors.
+    double m_scaleDIP;
+
     //  The page and canvas rectangles are represented by integer coordinates
     wxRect m_pageRect;
     wxRect m_canvasRect;

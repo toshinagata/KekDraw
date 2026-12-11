@@ -62,7 +62,7 @@ using ExportDataType = std::variant<
 
 class Document {
 public:
-    Document(std::string name = "");
+    Document(wxString name = "");
 
     void MakeTop();
     UndoManager &GetUndoManager() { return m_undoManager; }
@@ -160,7 +160,7 @@ public:
     static const ModifierDef *ModifierForIndex(int index);
     static int NumberOfModifiers() { return s_modifierList.size(); }
 
-    std::string m_name;
+    wxString m_name;
     wxString m_filePath;
     bool m_isDirty = false;
     UndoManager m_undoManager;

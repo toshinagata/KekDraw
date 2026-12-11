@@ -69,7 +69,7 @@ using FindResult = std::pair<CObjSPtr, int>;
 class Controller : public wxEvtHandler
 {
 public:
-    Controller(std::string title, Document* doc);
+    Controller(wxString title, Document* doc);
     virtual ~Controller();
     wxMenuBar* CreateMenuBar();
 

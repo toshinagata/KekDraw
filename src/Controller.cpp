@@ -155,7 +155,7 @@ void Controller::UpdateInstalledFontList()
     g_installedFontNames = std::move(list);
 }
 
-Controller::Controller(std::string title, Document* doc)
+Controller::Controller(wxString title, Document* doc)
     : m_doc(doc), m_frame(nullptr), m_canvas(nullptr), m_fontSizeCurrentChoice(-1)
 {
     if (s_images.size() == 0) {
@@ -170,10 +170,10 @@ Controller::Controller(std::string title, Document* doc)
     DocumentSettings &settings = doc->GetSettings();
 
     // Create the main frame
-    wxString wtitle = wxString::FromUTF8(title.c_str());
     wxSize frameSize{700, 756};
-    m_frame = new wxFrame(nullptr, wxID_ANY, wtitle, wxDefaultPosition, frameSize, 
+    m_frame = new wxFrame(nullptr, wxID_ANY, title, wxDefaultPosition, frameSize, 
                           wxDEFAULT_FRAME_STYLE | wxFULL_REPAINT_ON_RESIZE);
+    m_frame->SetSize(m_frame->FromDIP(frameSize));
 
     // Sizers
     auto* sizer0 = new wxBoxSizer(wxVERTICAL);   // top_toolbar + bottom_panel
@@ -220,7 +220,7 @@ Controller::Controller(std::string title, Document* doc)
     
     for (int id : leftButtonIds) {
         if (id == ID_NONE) {
-            sizer2->AddSpacer(14);
+            sizer2->AddSpacer(m_frame->FromDIP(14));
         } else {
             //  Buttons with popup tools
             MyBitmapToggleButton *btn = nullptr;
@@ -230,7 +230,7 @@ Controller::Controller(std::string title, Document* doc)
                     s_images[ANION_ID], s_images[CATION_ID],
                     s_images[RANION_ID], s_images[RCATION_ID] };
                 btn = new MyBitmapPopupButton(leftPanel, id, images,
-                    wxDefaultPosition, wxSize(28, 28),
+                    wxDefaultPosition, m_frame->FromDIP(wxSize(28, 28)),
                     MyBitmapPopupButton::PopupSide::Right,
                     TOGGLEBUTTON_STYLE);
                 static_cast<MyBitmapPopupButton *>(btn)->SetRowsAndColumns(3, 2);
@@ -240,7 +240,7 @@ Controller::Controller(std::string title, Document* doc)
                     s_images[RING5_ID], s_images[RING6_ID],
                     s_images[RING7_ID], s_images[RING8_ID] };
                 btn = new MyBitmapPopupButton(leftPanel, id, images,
-                    wxDefaultPosition, wxSize(28, 28),
+                    wxDefaultPosition, m_frame->FromDIP(wxSize(28, 28)),
                     MyBitmapPopupButton::PopupSide::Right,
                     TOGGLEBUTTON_STYLE);
                 static_cast<MyBitmapPopupButton *>(btn)->SetRowsAndColumns(3, 2);
@@ -252,7 +252,7 @@ Controller::Controller(std::string title, Document* doc)
                     s_images[ARROW_RIGHT_ID], s_images[ARROW_2WAY_ID]
                  };
                 btn = new MyBitmapPopupButton(leftPanel, id, images,
-                    wxDefaultPosition, wxSize(28, 28),
+                    wxDefaultPosition, m_frame->FromDIP(wxSize(28, 28)),
                     MyBitmapPopupButton::PopupSide::Right,
                     TOGGLEBUTTON_STYLE);
                 static_cast<MyBitmapPopupButton *>(btn)->SetIndexValue(0);
@@ -269,7 +269,7 @@ Controller::Controller(std::string title, Document* doc)
                     s_images[ARCH180_ID], s_images[ARCHD180_ID]
                  };
                 btn = new MyBitmapPopupButton(leftPanel, id, images,
-                    wxDefaultPosition, wxSize(28, 28),
+                    wxDefaultPosition, m_frame->FromDIP(wxSize(28, 28)),
                     MyBitmapPopupButton::PopupSide::Right,
                     TOGGLEBUTTON_STYLE);
                 static_cast<MyBitmapPopupButton *>(btn)->SetRowsAndColumns(4, 4);
@@ -280,14 +280,14 @@ Controller::Controller(std::string title, Document* doc)
                     s_images[RECTANGLE_IMAGE_ID], s_images[ELLIPSE_IMAGE_ID]
                 };
                 btn = new MyBitmapPopupButton(leftPanel, id, images,
-                    wxDefaultPosition, wxSize(28, 28),
+                    wxDefaultPosition, m_frame->FromDIP(wxSize(28, 28)),
                     MyBitmapPopupButton::PopupSide::Right,
                     TOGGLEBUTTON_STYLE);
                 static_cast<MyBitmapPopupButton *>(btn)->SetRowsAndColumns(1, 2);
                 m_toolSetTable[RECTSHAPE_ID]->SetIndexValueFromPopup(0);
             } else {
                 btn = new MyBitmapToggleButton(leftPanel, id, s_images[id],
-                    wxDefaultPosition, wxSize(28, 28), TOGGLEBUTTON_STYLE);
+                    wxDefaultPosition, m_frame->FromDIP(wxSize(28, 28)), TOGGLEBUTTON_STYLE);
             }
             
             btn->Bind(wxEVT_TOGGLEBUTTON, &Controller::OnButtonPressed, this, id);
@@ -311,7 +311,7 @@ Controller::Controller(std::string title, Document* doc)
     sizer1->Add(m_canvas, wxSizerFlags(1).Expand());
 
     //  Create the information panel
-    m_infoPanel = new wxPanel(m_frame, wxID_ANY, wxDefaultPosition, wxSize(200, -1));
+    m_infoPanel = new wxPanel(m_frame, wxID_ANY, wxDefaultPosition, wxSize(m_frame->FromDIP(200), -1));
     m_infoNotebook = new InfoNotebook(this);
     m_infoPanel->Bind(wxEVT_PAINT, [this](wxPaintEvent&){
         wxPaintDC dc(this->m_infoPanel);
@@ -331,10 +331,11 @@ Controller::Controller(std::string title, Document* doc)
     
     for (int id : toolbarIds) {
         if (id == ID_NONE) {
-            sizer3->AddSpacer(24);
+            sizer3->AddSpacer(m_frame->FromDIP(24));
         } else if (id == FONTNAME_ID) {
             auto& flist = g_installedFontNames;
-            auto* choice = new MyOwnerDrawnComboBox(topPanel, id, wxDefaultPosition, wxSize(160, 28));
+            auto* choice = new MyOwnerDrawnComboBox(topPanel, id, wxDefaultPosition, 
+                m_frame->FromDIP(wxSize(160, 28)));
             choice->Bind(wxEVT_COMBOBOX, &Controller::OnChooseFontName, this);
             choice->Enable(false);
             sizer3->Add(choice, wxSizerFlags(0).Expand().Border(wxALL, 0));
@@ -354,7 +355,8 @@ Controller::Controller(std::string title, Document* doc)
                     break;
                 wxChoices.Add(s);
             }
-            auto* choice = new MyOwnerDrawnComboBox(topPanel, id, wxDefaultPosition, wxSize(80, 28), wxChoices);
+            auto* choice = new MyOwnerDrawnComboBox(topPanel, id, wxDefaultPosition,
+                m_frame->FromDIP(wxSize(80, 28)), wxChoices);
             choice->AppendSeparator();
             choice->Append(*(m_fontSizeChoices.end() - 2));  //  Others
             choice->Append(*(m_fontSizeChoices.end() - 1));  //  Current size
@@ -365,7 +367,8 @@ Controller::Controller(std::string title, Document* doc)
             m_tools[id] = choice;
 
         } else if (id == TEXTCOLOR_ID) {
-            auto btn = new MyColorButton(topPanel, id, *wxBLACK, wxDefaultPosition, wxSize(28, 28));
+            auto btn = new MyColorButton(topPanel, id, *wxBLACK, wxDefaultPosition,
+                m_frame->FromDIP(wxSize(28, 28)));
             btn->Bind(wxEVT_BUTTON, &Controller::OnTextColorButton, this, id);
             btn->Enable(false);
             sizer3->Add(btn, wxSizerFlags(0).Expand().Border(wxALL, 0));
@@ -380,7 +383,8 @@ Controller::Controller(std::string title, Document* doc)
                 //  Add items before separators
                 choices.Add(wxString::Format("%d%%", s));
             }
-            auto* choice = new MyOwnerDrawnComboBox(topPanel, id, wxDefaultPosition, wxSize(80, 28), choices);
+            auto* choice = new MyOwnerDrawnComboBox(topPanel, id, wxDefaultPosition,
+                m_frame->FromDIP(wxSize(80, 28)), choices);
             choice->AppendSeparator();
             choice->Append("Others...");
             wxString current = wxString::Format("%d%%", (int)(settings.scale * 100));
@@ -392,7 +396,8 @@ Controller::Controller(std::string title, Document* doc)
             m_tools[id] = choice;
 
         } else {
-            auto* btn = new MyBitmapToggleButton(topPanel, id, s_images[id], wxDefaultPosition, wxSize(28, 28), TOGGLEBUTTON_STYLE);
+            auto* btn = new MyBitmapToggleButton(topPanel, id, s_images[id], wxDefaultPosition,
+                m_frame->FromDIP(wxSize(28, 28)), TOGGLEBUTTON_STYLE);
             btn->Bind(wxEVT_TOGGLEBUTTON, &Controller::OnButtonPressed, this, id);
             btn->Enable(false);
             sizer3->Add(btn, wxSizerFlags(0).Expand().Border(wxALL, 0));
@@ -1036,8 +1041,8 @@ void Controller::OnChooseScale(wxCommandEvent& event)
     if (!m_canvas)
         return;
     wxString s;
-    double currentScale = m_canvas->m_scale;
-    wxString currentScaleStr = wxString::Format("%d", (int)(currentScale * 100));
+    double currentScaleDIP = m_canvas->m_scaleDIP;
+    wxString currentScaleStr = wxString::Format("%d", (int)(currentScaleDIP * 100));
     double newScale;
     //  "Other..." was selected: prompt user input
     if (c != wxNOT_FOUND && c == menu->GetCount() - 2) {
@@ -1125,7 +1130,7 @@ void Controller::ZoomByStep(bool zoomIn)
     if (!m_canvas)
         return;
 
-    const double currentPercent = m_canvas->m_scale * 100.0;
+    const double currentPercent = m_canvas->m_scaleDIP * 100.0;
     const double step = currentPercent < 50.0
         ? 5.0
         : currentPercent < 200.0
@@ -1159,7 +1164,7 @@ void Controller::OnSaveAs(wxCommandEvent& event)
     if (!m_doc)
         return;
 
-    wxString defaultName = wxString::FromUTF8(m_doc->m_name.c_str());
+    wxString defaultName = m_doc->m_name;
     if (defaultName.IsEmpty())
         defaultName = _("Untitled") + ".kdrz";
     else if (!defaultName.EndsWith(".kdrz"))
@@ -2063,7 +2068,7 @@ void Controller::ExportToFile(int formatId)
         }
     }
     wxString wildcard = description + wxT("|*.") + extension + _("|All files (*.*)|*.*");
-    wxString baseName = wxString::FromUTF8(m_doc->m_name.c_str());
+    wxString baseName = m_doc->m_name;
     if (baseName.IsEmpty())
         baseName = _("Untitled");
     wxFileName defaultName(baseName);

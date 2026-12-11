@@ -83,7 +83,8 @@ json DocumentSettings::ToDict() const
         {"paperId", paperId},
         {"orientation", orientation},
         {"pageMargin", pageMargin},
-        {"paperSize", { paperSize.GetWidth(), paperSize.GetHeight() }}
+        {"paperSize", { paperSize.GetWidth(), paperSize.GetHeight() }},
+        {"scale", scale}
     };
     return dict;
 }
@@ -117,6 +118,7 @@ int DocumentSettings::FromDict(const json& dict)
                 return 1;
             paperSize = wxSize(width, height);
         }
+        if (dict.contains("scale")) scale = dict.at("scale").get<double>();
     } catch (const json::exception&) {
         return 1;
     }
@@ -298,7 +300,7 @@ void Document::InitializeModifierList()
     });
 }
 
-Document::Document(std::string name)
+Document::Document(wxString name)
 {
     //  Initialize application-wide data (if necessary)
     if (s_markerList.size() == 0) {
@@ -310,7 +312,7 @@ Document::Document(std::string name)
     m_undoManager.SetChangeCallback([this]() { ShowModifiedState(); });
     if (name == "") {
         s_untitledCount++;
-        name = wxString::Format(_("Untitled %d"), s_untitledCount).ToStdString();
+        name = wxString::Format(_("Untitled %d"), s_untitledCount);
     }
     m_name = name;
     GetUndoManager().SetSavedState();
@@ -587,7 +589,7 @@ bool Document::SaveToPath(const wxString& path)
     }
     stream.Close();
     m_filePath = path;
-    m_name = wxFileName(path).GetName().ToUTF8().data();
+    m_name = wxFileName(path).GetName();
     GetUndoManager().SetSavedState();
     ShowModifiedState();
     return true;
@@ -750,7 +752,7 @@ bool Document::LoadFromPath(const wxString& path)
         m_selectionBoundRect = {};
         m_undoManager.ClearHistory();
         m_filePath = path;
-        m_name = wxFileName(path).GetName().ToUTF8().data();
+        m_name = wxFileName(path).GetName();
         GetUndoManager().SetSavedState();
         return true;
     } catch (const std::exception& e) {
@@ -768,12 +770,12 @@ void Document::ShowModifiedState()
 #if defined(__WXOSX__)
     if (frame) {
         frame->OSXSetModified(modified);
-        frame->SetTitle(wxString::FromUTF8(m_name));
+        frame->SetTitle(m_name);
     }
 #else
     auto title = (modified ? m_name + " *" : m_name);
     if (frame)
-        frame->SetTitle(wxString::FromUTF8(title));
+        frame->SetTitle(title);
 #endif
 }
 

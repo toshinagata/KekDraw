@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:44+0900\n"
+"POT-Creation-Date: 2026-12-12 00:01+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: English\n"
@@ -179,415 +179,415 @@ msgstr ""
 msgid "Font size"
 msgstr ""
 
-#: src/Controller.cpp:494
+#: src/Controller.cpp:499
 msgid "&New\tCTRL+N"
 msgstr ""
 
-#: src/Controller.cpp:494
+#: src/Controller.cpp:499
 msgid "Create a new document"
 msgstr ""
 
-#: src/Controller.cpp:495
+#: src/Controller.cpp:500
 msgid "&Open...\tCTRL+O"
 msgstr ""
 
-#: src/Controller.cpp:495
+#: src/Controller.cpp:500
 #, fuzzy
 msgid "Open a document"
 msgstr "Open &Online Document"
 
-#: src/Controller.cpp:496
+#: src/Controller.cpp:501
 msgid "&Save\tCTRL+S"
 msgstr ""
 
-#: src/Controller.cpp:496
+#: src/Controller.cpp:501
 msgid "Save this document"
 msgstr ""
 
-#: src/Controller.cpp:497
+#: src/Controller.cpp:502
 msgid "Save &As..."
 msgstr ""
 
-#: src/Controller.cpp:497
+#: src/Controller.cpp:502
 msgid "Save this document under a new name"
 msgstr ""
 
-#: src/Controller.cpp:500 src/Controller.cpp:521
+#: src/Controller.cpp:505 src/Controller.cpp:526
 msgid "PNG/JPEG..."
 msgstr ""
 
-#: src/Controller.cpp:500
+#: src/Controller.cpp:505
 msgid "Export the document as PNG or JPEG"
 msgstr ""
 
-#: src/Controller.cpp:501
+#: src/Controller.cpp:506
 msgid "PDF..."
 msgstr ""
 
-#: src/Controller.cpp:501
+#: src/Controller.cpp:506
 msgid "Export the document as PDF"
 msgstr ""
 
-#: src/Controller.cpp:502
+#: src/Controller.cpp:507
 msgid "SVG..."
 msgstr ""
 
-#: src/Controller.cpp:502
+#: src/Controller.cpp:507
 msgid "Export the document as SVG"
 msgstr ""
 
-#: src/Controller.cpp:503
+#: src/Controller.cpp:508
 msgid "E&xport"
 msgstr ""
 
-#: src/Controller.cpp:503
+#: src/Controller.cpp:508
 msgid "Export the document"
 msgstr ""
 
-#: src/Controller.cpp:505
+#: src/Controller.cpp:510
 msgid "Page Set&up..."
 msgstr ""
 
-#: src/Controller.cpp:505
+#: src/Controller.cpp:510
 msgid "Set paper size, orientation and margins"
 msgstr ""
 
-#: src/Controller.cpp:506
+#: src/Controller.cpp:511
 msgid "&Print...\tCTRL+P"
 msgstr ""
 
-#: src/Controller.cpp:506
+#: src/Controller.cpp:511
 msgid "Print this document"
 msgstr ""
 
-#: src/Controller.cpp:508
+#: src/Controller.cpp:513
 msgid "&Close\tCTRL+W"
 msgstr ""
 
-#: src/Controller.cpp:508
+#: src/Controller.cpp:513
 msgid "Close this window"
 msgstr ""
 
-#: src/Controller.cpp:509
+#: src/Controller.cpp:514
 msgid "E&xit"
 msgstr ""
 
-#: src/Controller.cpp:509
+#: src/Controller.cpp:514
 #, fuzzy
 msgid "Terminate this program"
 msgstr "About This Program"
 
-#: src/Controller.cpp:512
+#: src/Controller.cpp:517
 msgid "&File"
 msgstr ""
 
-#: src/Controller.cpp:515
+#: src/Controller.cpp:520
 msgid "&Undo\tCTRL+Z"
 msgstr ""
 
-#: src/Controller.cpp:515
+#: src/Controller.cpp:520
 msgid "Undo last action"
 msgstr ""
 
-#: src/Controller.cpp:516
+#: src/Controller.cpp:521
 msgid "&Redo\tCTRL+Y"
 msgstr ""
 
-#: src/Controller.cpp:516
+#: src/Controller.cpp:521
 msgid "Redo last undone action"
 msgstr ""
 
-#: src/Controller.cpp:518
+#: src/Controller.cpp:523
 msgid "Cut\tCTRL+X"
 msgstr ""
 
-#: src/Controller.cpp:518
+#: src/Controller.cpp:523
 msgid "Cut selection and move to clipboard"
 msgstr ""
 
-#: src/Controller.cpp:519
+#: src/Controller.cpp:524
 msgid "Copy\tCTRL+C"
 msgstr ""
 
-#: src/Controller.cpp:519
+#: src/Controller.cpp:524
 msgid "Copy selection to clipboard"
 msgstr ""
 
-#: src/Controller.cpp:521
+#: src/Controller.cpp:526
 msgid "Copy selection as PNG or JPEG"
 msgstr ""
 
-#: src/Controller.cpp:522
+#: src/Controller.cpp:527
 msgid "PDF"
 msgstr ""
 
-#: src/Controller.cpp:522
+#: src/Controller.cpp:527
 msgid "Copy selection as PDF"
 msgstr ""
 
-#: src/Controller.cpp:523
+#: src/Controller.cpp:528
 msgid "SVG"
 msgstr ""
 
-#: src/Controller.cpp:523
+#: src/Controller.cpp:528
 msgid "Copy selection as SVG"
 msgstr ""
 
-#: src/Controller.cpp:525
+#: src/Controller.cpp:530
 msgid "Copy &As"
 msgstr ""
 
-#: src/Controller.cpp:525
+#: src/Controller.cpp:530
 msgid "Copy selection in another format"
 msgstr ""
 
-#: src/Controller.cpp:528
+#: src/Controller.cpp:533
 msgid "Paste\tCTRL+V"
 msgstr ""
 
-#: src/Controller.cpp:528
+#: src/Controller.cpp:533
 msgid "Paste clipboard content"
 msgstr ""
 
-#: src/Controller.cpp:529
+#: src/Controller.cpp:534
 msgid "Clear"
 msgstr ""
 
-#: src/Controller.cpp:529
+#: src/Controller.cpp:534
 msgid "Clear selection"
 msgstr ""
 
-#: src/Controller.cpp:531
+#: src/Controller.cpp:536
 msgid "Select All\tCtrl+A"
 msgstr ""
 
-#: src/Controller.cpp:531
+#: src/Controller.cpp:536
 msgid "Select all"
 msgstr ""
 
-#: src/Controller.cpp:533
+#: src/Controller.cpp:538
 msgid "&Edit"
 msgstr ""
 
-#: src/Controller.cpp:536
+#: src/Controller.cpp:541
 msgid "Insert image..."
 msgstr ""
 
-#: src/Controller.cpp:536
+#: src/Controller.cpp:541
 msgid "Insert an image file"
 msgstr ""
 
-#: src/Controller.cpp:537
+#: src/Controller.cpp:542
 msgid "Trim image..."
 msgstr ""
 
-#: src/Controller.cpp:537
+#: src/Controller.cpp:542
 msgid "Adjust the visible crop of the selected image"
 msgstr ""
 
-#: src/Controller.cpp:539
+#: src/Controller.cpp:544
 msgid "Bring to Front\tShift+Ctrl+F"
 msgstr ""
 
-#: src/Controller.cpp:539
+#: src/Controller.cpp:544
 msgid "Bring selected objects to front"
 msgstr ""
 
-#: src/Controller.cpp:540
+#: src/Controller.cpp:545
 msgid "Send to Back\tShift+Ctrl+B"
 msgstr ""
 
-#: src/Controller.cpp:540
+#: src/Controller.cpp:545
 msgid "Send selected objects to back"
 msgstr ""
 
-#: src/Controller.cpp:542
+#: src/Controller.cpp:547
 msgid "&Object"
 msgstr ""
 
-#: src/Controller.cpp:545
+#: src/Controller.cpp:550
 msgid "Align Left"
 msgstr ""
 
-#: src/Controller.cpp:545
+#: src/Controller.cpp:550
 msgid "Align label/text to left"
 msgstr ""
 
-#: src/Controller.cpp:546
+#: src/Controller.cpp:551
 msgid "Align Right"
 msgstr ""
 
-#: src/Controller.cpp:546
+#: src/Controller.cpp:551
 msgid "Align label/text to right"
 msgstr ""
 
-#: src/Controller.cpp:547
+#: src/Controller.cpp:552
 msgid "Align Center"
 msgstr ""
 
-#: src/Controller.cpp:547
+#: src/Controller.cpp:552
 msgid "Align label/text to center"
 msgstr ""
 
-#: src/Controller.cpp:548
+#: src/Controller.cpp:553
 msgid "Stack Above"
 msgstr ""
 
-#: src/Controller.cpp:548
+#: src/Controller.cpp:553
 msgid "Stack label to above"
 msgstr ""
 
-#: src/Controller.cpp:549
+#: src/Controller.cpp:554
 msgid "Stack Below"
 msgstr ""
 
-#: src/Controller.cpp:549
+#: src/Controller.cpp:554
 msgid "Stack label to below"
 msgstr ""
 
-#: src/Controller.cpp:551
+#: src/Controller.cpp:556
 msgid "&Text"
 msgstr ""
 
-#: src/Controller.cpp:554
+#: src/Controller.cpp:559
 msgid "Zoom In"
 msgstr ""
 
-#: src/Controller.cpp:556
+#: src/Controller.cpp:561
 msgid "Zoom Out"
 msgstr ""
 
-#: src/Controller.cpp:558
+#: src/Controller.cpp:563
 msgid "&View"
 msgstr ""
 
-#: src/Controller.cpp:561
+#: src/Controller.cpp:566
 msgid "Open &Online Document"
 msgstr "Open &Online Document"
 
-#: src/Controller.cpp:561
+#: src/Controller.cpp:566
 #, fuzzy
 msgid "Open the KekDraw online document"
 msgstr "Open &Online Document"
 
-#: src/Controller.cpp:563
+#: src/Controller.cpp:568
 #, fuzzy
 msgid "&About This Program"
 msgstr "About This Program"
 
-#: src/Controller.cpp:563
+#: src/Controller.cpp:568
 #, fuzzy
 msgid "About this program"
 msgstr "About This Program"
 
-#: src/Controller.cpp:564
+#: src/Controller.cpp:569
 msgid "&Help"
 msgstr ""
 
-#: src/Controller.cpp:924
+#: src/Controller.cpp:929
 msgid "Enter font size (1.0-128.0):"
 msgstr ""
 
-#: src/Controller.cpp:925
+#: src/Controller.cpp:930
 msgid "Enter Font Size"
 msgstr ""
 
-#: src/Controller.cpp:1045
+#: src/Controller.cpp:1050
 msgid "Enter scale (10-5000):"
 msgstr ""
 
-#: src/Controller.cpp:1046
+#: src/Controller.cpp:1051
 msgid "Enter Scale"
 msgstr ""
 
-#: src/Controller.cpp:1164 src/Controller.cpp:2068
+#: src/Controller.cpp:1169 src/Controller.cpp:2073
 msgid "Untitled"
 msgstr ""
 
-#: src/Controller.cpp:1168
+#: src/Controller.cpp:1173
 msgid "Save Document As"
 msgstr ""
 
-#: src/Controller.cpp:1171 src/DocumentManager.cpp:100
+#: src/Controller.cpp:1176 src/DocumentManager.cpp:100
 msgid ""
 "KekDraw files (*.kdrz)|*.kdrz|JSON files (*.json)|*.json|All files (*.*)|*.*"
 msgstr ""
 
-#: src/Controller.cpp:1241
+#: src/Controller.cpp:1246
 msgid "There was a problem preparing the document for printing."
 msgstr ""
 
-#: src/Controller.cpp:1242
+#: src/Controller.cpp:1247
 msgid "Print Error"
 msgstr ""
 
-#: src/Controller.cpp:1537
+#: src/Controller.cpp:1542
 #, fuzzy
 msgid "KekDraw Document"
 msgstr "Open &Online Document"
 
-#: src/Controller.cpp:2048
+#: src/Controller.cpp:2053
 msgid "SVG files (*.svg)"
 msgstr ""
 
-#: src/Controller.cpp:2049
+#: src/Controller.cpp:2054
 msgid "Export SVG"
 msgstr ""
 
-#: src/Controller.cpp:2052
+#: src/Controller.cpp:2057
 msgid "PDF files (*.pdf)"
 msgstr ""
 
-#: src/Controller.cpp:2053
+#: src/Controller.cpp:2058
 msgid "Export PDF"
 msgstr ""
 
-#: src/Controller.cpp:2057
+#: src/Controller.cpp:2062
 msgid "PNG files (*.png)"
 msgstr ""
 
-#: src/Controller.cpp:2058
+#: src/Controller.cpp:2063
 msgid "Export PNG"
 msgstr ""
 
-#: src/Controller.cpp:2061
+#: src/Controller.cpp:2066
 msgid "JPEG files (*.jpg)"
 msgstr ""
 
-#: src/Controller.cpp:2062
+#: src/Controller.cpp:2067
 msgid "Export JPEG"
 msgstr ""
 
-#: src/Controller.cpp:2065
+#: src/Controller.cpp:2070
 msgid "|All files (*.*)|*.*"
 msgstr ""
 
-#: src/Controller.cpp:2085
+#: src/Controller.cpp:2090
 msgid "There are no selected objects to export."
 msgstr ""
 
-#: src/Controller.cpp:2086
+#: src/Controller.cpp:2091
 msgid "Export"
 msgstr ""
 
-#: src/Controller.cpp:2110
+#: src/Controller.cpp:2115
 msgid "The export folder could not be created."
 msgstr ""
 
-#: src/Controller.cpp:2111 src/Controller.cpp:2136 src/Controller.cpp:2144
-#: src/Controller.cpp:2158
+#: src/Controller.cpp:2116 src/Controller.cpp:2141 src/Controller.cpp:2149
+#: src/Controller.cpp:2163
 msgid "Export Failed"
 msgstr ""
 
-#: src/Controller.cpp:2135
+#: src/Controller.cpp:2140
 msgid "The document or its images could not be exported."
 msgstr ""
 
-#: src/Controller.cpp:2143
+#: src/Controller.cpp:2148
 msgid "The destination file could not be opened for writing."
 msgstr ""
 
-#: src/Controller.cpp:2157
+#: src/Controller.cpp:2162
 msgid "The document could not be exported."
 msgstr ""
 
@@ -631,94 +631,94 @@ msgstr ""
 msgid "Finish"
 msgstr ""
 
-#: src/Document.cpp:313
+#: src/Document.cpp:315
 #, c-format
 msgid "Untitled %d"
 msgstr ""
 
-#: src/Document.cpp:526
+#: src/Document.cpp:528
 msgid "The document could not be opened for writing."
 msgstr ""
 
-#: src/Document.cpp:527 src/Document.cpp:541 src/Document.cpp:584
+#: src/Document.cpp:529 src/Document.cpp:543 src/Document.cpp:586
 msgid "Save Failed"
 msgstr ""
 
-#: src/Document.cpp:540
+#: src/Document.cpp:542
 msgid "The document could not be written completely."
 msgstr ""
 
-#: src/Document.cpp:559
+#: src/Document.cpp:561
 msgid "The Base64 encoding is incorrect."
 msgstr ""
 
-#: src/Document.cpp:569
+#: src/Document.cpp:571
 msgid "The ZIP compression cannot be initialized."
 msgstr ""
 
-#: src/Document.cpp:573
+#: src/Document.cpp:575
 msgid "The JSON contents cannot be put into the ZIP archive."
 msgstr ""
 
-#: src/Document.cpp:578
+#: src/Document.cpp:580
 #, c-format
 msgid "The image file %s cannot be put into the ZIP archive."
 msgstr ""
 
-#: src/Document.cpp:582
+#: src/Document.cpp:584
 #, c-format
 msgid ""
 "The document could not be written correctly.\n"
 "%s"
 msgstr ""
 
-#: src/Document.cpp:630
+#: src/Document.cpp:632
 msgid "The document could not be opened for reading."
 msgstr ""
 
-#: src/Document.cpp:631 src/Document.cpp:706 src/Document.cpp:760
+#: src/Document.cpp:633 src/Document.cpp:708 src/Document.cpp:762
 msgid "Load Failed"
 msgstr ""
 
-#: src/Document.cpp:667
+#: src/Document.cpp:669
 #, c-format
 msgid "Bad image data for %s"
 msgstr ""
 
-#: src/Document.cpp:686
+#: src/Document.cpp:688
 msgid "Invalid zip archive."
 msgstr ""
 
-#: src/Document.cpp:696
+#: src/Document.cpp:698
 msgid "The document file has an invalid or excessive size."
 msgstr ""
 
-#: src/Document.cpp:701
+#: src/Document.cpp:703
 msgid "The document could not be read completely."
 msgstr ""
 
-#: src/Document.cpp:713
+#: src/Document.cpp:715
 #, fuzzy
 msgid "Not a KekDraw document"
 msgstr "Open &Online Document"
 
-#: src/Document.cpp:723
+#: src/Document.cpp:725
 #, c-format
 msgid "Image file %s is not found"
 msgstr ""
 
-#: src/Document.cpp:757
+#: src/Document.cpp:759
 #, c-format
 msgid ""
 "The document could not be loaded.\n"
 "%s"
 msgstr ""
 
-#: src/Document.cpp:787
+#: src/Document.cpp:789
 msgid "The document is modified. Do you want to save it?"
 msgstr ""
 
-#: src/Document.cpp:788
+#: src/Document.cpp:790
 msgid "Save Change"
 msgstr ""
 
@@ -853,50 +853,50 @@ msgstr ""
 msgid "(MIT License)"
 msgstr ""
 
-#: src/MyColorDialog.cpp:583
+#: src/MyColorDialog.cpp:585
 msgid "Color"
 msgstr ""
 
-#: src/MyColorDialog.cpp:612
+#: src/MyColorDialog.cpp:614
 msgid "None"
 msgstr ""
 
-#: src/MyColorDialog.cpp:612
+#: src/MyColorDialog.cpp:614
 msgid "Single"
 msgstr ""
 
-#: src/MyColorDialog.cpp:613
+#: src/MyColorDialog.cpp:615
 msgid "Linear Gradient"
 msgstr ""
 
-#: src/MyColorDialog.cpp:613
+#: src/MyColorDialog.cpp:615
 msgid "Radial Gradient"
 msgstr ""
 
-#: src/MyColorDialog.cpp:675
+#: src/MyColorDialog.cpp:677
 msgid "RGB"
 msgstr ""
 
-#: src/MyColorDialog.cpp:676
+#: src/MyColorDialog.cpp:678
 msgid "2D Picker"
 msgstr ""
 
-#: src/MyColorDialog.cpp:681
+#: src/MyColorDialog.cpp:683
 msgid "Alpha:"
 msgstr ""
 
-#: src/MyColorDialog.cpp:735
+#: src/MyColorDialog.cpp:737
 msgid "R:"
 msgstr ""
 
-#: src/MyColorDialog.cpp:735
+#: src/MyColorDialog.cpp:737
 msgid "G:"
 msgstr ""
 
-#: src/MyColorDialog.cpp:735
+#: src/MyColorDialog.cpp:737
 msgid "B:"
 msgstr ""
 
-#: src/MyColorDialog.cpp:767
+#: src/MyColorDialog.cpp:769
 msgid "Hex:"
 msgstr ""

@@ -109,6 +109,7 @@ GradientPanel::GradientPanel(wxWindow *parent, ColorDesc *colorDescPtr)
     : wxPanel(parent, wxID_ANY, wxDefaultPosition, wxSize(-1, 60)),
     m_colorDescPtr(colorDescPtr)
 {
+    SetSize(wxSize(-1, FromDIP(60)));
     Bind(wxEVT_PAINT, &GradientPanel::OnPaint, this);
     Bind(wxEVT_LEFT_DOWN, &GradientPanel::OnMouseDown, this);
     Bind(wxEVT_LEFT_UP, &GradientPanel::OnMouseUp, this);
@@ -169,12 +170,12 @@ void GradientPanel::OnPaint(wxPaintEvent &event)
     //  Draw direction panel
     //  Linear: draw center point, direction point, and line
     //  Radial: draw center point
-    auto drawPoint = [&gc](double x, double y) {
+    auto drawPoint = [this, &gc](double x, double y) {
         gc->SetPen(*wxTRANSPARENT_PEN);
         gc->SetBrush(*wxWHITE);
-        gc->DrawEllipse(x - 4, y - 4, 8, 8);
+        gc->DrawEllipse(x - FromDIP(4), y - FromDIP(4), FromDIP(8), FromDIP(8));
         gc->SetBrush(wxColour(50, 50, 50));
-        gc->DrawEllipse(x - 3, y - 3, 6, 6);
+        gc->DrawEllipse(x - FromDIP(3), y - FromDIP(3), FromDIP(6), FromDIP(6));
     };
     if (m_colorDescPtr->type == ColorDesc::Type::LinearGradient) {
         //  Calculate the farthest point along the direction
@@ -194,9 +195,9 @@ void GradientPanel::OnPaint(wxPaintEvent &event)
         double y3 = dr.y + dr.height * 0.5;
         double x4 = x3 + (dr.width - 6) * cs * 0.5;
         double y4 = y3 + (dr.height - 6) * sn * 0.5;
-        gc->SetPen(wxPen(wxColour(255, 255, 255, 200), 3));
+        gc->SetPen(wxPen(wxColour(255, 255, 255, 200), FromDIP(3)));
         gc->StrokeLine(x3, y3, x4, y4);
-        gc->SetPen(*wxBLACK);
+        gc->SetPen(wxPen(*wxBLACK, FromDIP(1)));
         gc->StrokeLine(x3, y3, x4, y4);
         drawPoint(x3, y3);
         drawPoint(x4, y4);        
@@ -222,7 +223,7 @@ void GradientPanel::OnPaint(wxPaintEvent &event)
     const int HIT = 1;
     const int SELECT = 2;
     const int REMOVING = 4;
-    auto drawMarker = [&gc, &p, &mr](double pos, int flags, const wxColour &colour) {
+    auto drawMarker = [this, &gc, &p, &mr](double pos, int flags, const wxColour &colour) {
         double x = mr.x + mr.width * pos;
         double y = mr.y + mr.height;
         if (flags & (SELECT | HIT)) {
@@ -230,10 +231,10 @@ void GradientPanel::OnPaint(wxPaintEvent &event)
                 gc->SetPen(wxPen(wxColour(255,100,100), 3, wxPENSTYLE_SOLID));
             else
                 gc->SetPen(wxPen(wxColour(100,100,255), 3, wxPENSTYLE_SOLID));
-            p[0] = { x - 3.0, mr.y + 1.0 };
-            p[1] = { x - 6.0, y };
-            p[2] = { x + 6.0, y };
-            p[3] = { x + 3.0, mr.y + 1.0 };
+            p[0] = { x - FromDIP(3), mr.y + static_cast<double>(FromDIP(1)) };
+            p[1] = { x - FromDIP(6), y };
+            p[2] = { x + FromDIP(6), y };
+            p[3] = { x + FromDIP(3), mr.y + static_cast<double>(FromDIP(1)) };
             gc->DrawLines(4, p);
         }
         if (flags & REMOVING)
@@ -242,8 +243,8 @@ void GradientPanel::OnPaint(wxPaintEvent &event)
             gc->SetPen(*wxBLACK_PEN);
         gc->SetBrush(colour);
         p[0] = { x, (wxDouble)mr.y };
-        p[1] = { x - 5.0, y };
-        p[2] = { x + 5.0, y };
+        p[1] = { x - FromDIP(5), y };
+        p[2] = { x + FromDIP(5), y };
         gc->DrawLines(3, p);
     };
     for (int i = 0; i < nstops; i++) {
@@ -267,7 +268,7 @@ int GradientPanel::HitTestMarker(const wxPoint &pos) const
     if (!MarkerRect().Contains(pos)) {
         //  Allow a little vertical reach for the triangular marker.
         wxRect r = MarkerRect();
-        r.Inflate(8, 8);
+        r.Inflate(FromDIP(8), FromDIP(8));
         if (!r.Contains(pos)) return -1;
     }
     wxRect mr = MarkerRect();
@@ -276,7 +277,8 @@ int GradientPanel::HitTestMarker(const wxPoint &pos) const
     for (int i = 0; i < (int)m_colorDescPtr->gradientStops.size(); ++i) {
         double x = mr.x + mr.width * m_colorDescPtr->gradientStops[i].pos;
         double dx = std::abs(pos.x - x);
-        if (dx <= 7.0 && pos.y >= mr.y - 2 && pos.y <= mr.y + mr.height + 2) {
+        if (dx <= FromDIP(7) && pos.y >= mr.y - FromDIP(2) &&
+            pos.y <= mr.y + mr.height + FromDIP(2)) {
             best = i;
         }
         //  For the right-most stops, only the first one is checked
@@ -291,8 +293,8 @@ wxPoint GradientPanel::LinearDirectionAnchor() const
     wxRect dr = DirectionRect();
     double sn = std::sin(m_colorDescPtr->direction * 2.0 * 3.14159265358979);
     double cs = std::cos(m_colorDescPtr->direction * 2.0 * 3.14159265358979);
-    return wxPoint(static_cast<int>(std::round(dr.x + dr.width * 0.5 + (dr.width - 6.0) * cs * 0.5)),
-                   static_cast<int>(std::round(dr.y + dr.height * 0.5 + (dr.height - 6.0) * sn * 0.5)));
+    return wxPoint(static_cast<int>(std::round(dr.x + dr.width * 0.5 + (dr.width - FromDIP(6)) * cs * 0.5)),
+                   static_cast<int>(std::round(dr.y + dr.height * 0.5 + (dr.height - FromDIP(6)) * sn * 0.5)));
 }
 
 wxPoint GradientPanel::RadialCenterAnchor() const
@@ -400,14 +402,14 @@ void GradientPanel::OnMouseDown(wxMouseEvent &event)
     if (dr.Contains(pos)) {
         if (m_colorDescPtr->type == ColorDesc::Type::LinearGradient) {
             wxPoint anchor = LinearDirectionAnchor();
-            if (std::abs(pos.x - anchor.x) <= 8 && std::abs(pos.y - anchor.y) <= 8) {
+            if (std::abs(pos.x - anchor.x) <= FromDIP(8) && std::abs(pos.y - anchor.y) <= FromDIP(8)) {
                 m_draggingDirection = true;
                 m_dragDirectionAnchor = 1;
                 CaptureMouse();
             }
         } else if (m_colorDescPtr->type == ColorDesc::Type::RadialGradient) {
             wxPoint anchor = RadialCenterAnchor();
-            if (std::abs(pos.x - anchor.x) <= 8 && std::abs(pos.y - anchor.y) <= 8) {
+            if (std::abs(pos.x - anchor.x) <= FromDIP(8) && std::abs(pos.y - anchor.y) <= FromDIP(8)) {
                 m_draggingDirection = true;
                 m_dragDirectionAnchor = 0;
                 CaptureMouse();
@@ -430,7 +432,7 @@ void GradientPanel::OnMouseDragging(wxMouseEvent &event)
                 GradientStop clone{stops[m_selectedMarkerIndex].rgba, m_dragMarkerIdentityPos};
                 clone.pos = std::clamp((double)(pos.x - mr.x) / mr.width, 0.0, 1.0);
                 // Keep the original endpoint and add a separate stop when the mouse moved more than 3.0 pixels
-                if (std::abs(clone.pos - m_dragMarkerIdentityPos) > 3.0 / mr.width) {
+                if (std::abs(clone.pos - m_dragMarkerIdentityPos) > FromDIP(3) / mr.width) {
                     if (m_dragMarkerIdentityPos == 0.0 || m_dragMarkerIdentityPos == 1.0) {
                         clone.rgba = m_dragMarkerIdentityRgba;
                         auto it = std::lower_bound(stops.begin(), stops.end(), clone.pos,
@@ -626,11 +628,11 @@ void MyColorDialog::BuildUI() {
             Refresh();
         }
     });
-    mainSizer->Add(m_typeChoice, 0, wxEXPAND | wxALL, 10);
+    mainSizer->Add(m_typeChoice, 0, wxEXPAND | wxALL, FromDIP(10));
 
     //  Gradient panel (will be hidden when single color is edited)
     m_gradientPanel = new GradientPanel(this, &m_currentColorDesc);
-    mainSizer->Add(m_gradientPanel, 0, wxEXPAND | wxLEFT | wxRIGHT, 10);
+    mainSizer->Add(m_gradientPanel, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(10));
 
     if (m_singleColorOnly) {
         //  Hide type select menu and gradient panel
@@ -639,7 +641,7 @@ void MyColorDialog::BuildUI() {
     }
 
     //  Shared Live Color Swatch Preview with Checkerboard
-    m_previewPanel = new wxPanel(this, wxID_ANY, wxDefaultPosition, wxSize(-1, 40), wxBORDER_SIMPLE);
+    m_previewPanel = new wxPanel(this, wxID_ANY, wxDefaultPosition, wxSize(-1, FromDIP(40)), wxBORDER_SIMPLE);
     m_previewPanel->SetBackgroundStyle(wxBG_STYLE_PAINT);
     m_previewPanel->Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
         wxAutoBufferedPaintDC dc(m_previewPanel);
@@ -668,23 +670,23 @@ void MyColorDialog::BuildUI() {
             }
         }
     });
-    mainSizer->Add(m_previewPanel, 0, wxEXPAND | wxALL, 10);
+    mainSizer->Add(m_previewPanel, 0, wxEXPAND | wxALL, FromDIP(10));
 
     //  Notebook with RGB and Windows-style 2D Picker Tabs
     m_notebook = new wxNotebook(this, wxID_ANY);
     m_notebook->AddPage(CreateRgbTab(m_notebook), _("RGB"), true);
     m_notebook->AddPage(Create2DPickerTab(m_notebook), _("2D Picker"), false);
-    mainSizer->Add(m_notebook, 1, wxEXPAND | wxLEFT | wxRIGHT, 10);
+    mainSizer->Add(m_notebook, 1, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(10));
 
     //  Shared Alpha Slider
     auto* alphaSizer = new wxBoxSizer(wxHORIZONTAL);
     m_alphaLabel = new wxStaticText(this, wxID_ANY, _("Alpha:"));
-    alphaSizer->Add(m_alphaLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    alphaSizer->Add(m_alphaLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
 
-    m_alphaSlider = new wxSlider(this, wxID_ANY, 255, 0, 255, wxDefaultPosition, wxSize(160, -1));
-    alphaSizer->Add(m_alphaSlider, 1, wxEXPAND | wxRIGHT, 8);
+    m_alphaSlider = new wxSlider(this, wxID_ANY, 255, 0, 255, wxDefaultPosition, wxSize(FromDIP(160), -1));
+    alphaSizer->Add(m_alphaSlider, 1, wxEXPAND | wxRIGHT, FromDIP(8));
 
-    m_alphaSpin = new wxSpinCtrl(this, wxID_ANY, "255", wxDefaultPosition, wxSize(65, -1),
+    m_alphaSpin = new wxSpinCtrl(this, wxID_ANY, "255", wxDefaultPosition, wxSize(FromDIP(65), -1),
                                  wxSP_ARROW_KEYS, 0, 255, 255);
     alphaSizer->Add(m_alphaSpin, 0, wxALIGN_CENTER_VERTICAL);
 
@@ -695,7 +697,7 @@ void MyColorDialog::BuildUI() {
         if (!m_isUpdating) UpdateAlpha(static_cast<unsigned char>(m_alphaSpin->GetValue()), true);
     });
 
-    mainSizer->Add(alphaSizer, 0, wxEXPAND | wxALL, 10);
+    mainSizer->Add(alphaSizer, 0, wxEXPAND | wxALL, FromDIP(10));
 
     //  OK/Cancel Button, using the standard sizer
     wxStdDialogButtonSizer* buttonSizer = new wxStdDialogButtonSizer();
@@ -705,7 +707,7 @@ void MyColorDialog::BuildUI() {
     wxButton* cancelButton = new wxButton(this, wxID_CANCEL);
     buttonSizer->AddButton(cancelButton);
     buttonSizer->Realize();
-    mainSizer->Add(buttonSizer, 0, wxEXPAND | wxALL, 10);
+    mainSizer->Add(buttonSizer, 0, wxEXPAND | wxALL, FromDIP(10));
 
     okButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event) {
         EndDialog(wxID_OK);
@@ -736,10 +738,10 @@ wxPanel* MyColorDialog::CreateRgbTab(wxWindow* parent) {
     for (size_t i = 0; i < 3; ++i) {
         gridSizer->Add(new wxStaticText(tabPanel, wxID_ANY, labels[i]), 0, wxALIGN_CENTER_VERTICAL);
 
-        m_rgbSliders[i] = new wxSlider(tabPanel, wxID_ANY, 0, 0, 255, wxDefaultPosition, wxSize(160, -1));
+        m_rgbSliders[i] = new wxSlider(tabPanel, wxID_ANY, 0, 0, 255, wxDefaultPosition, wxSize(FromDIP(160), -1));
         gridSizer->Add(m_rgbSliders[i], 1, wxEXPAND);
 
-        m_rgbSpins[i] = new wxSpinCtrl(tabPanel, wxID_ANY, "0", wxDefaultPosition, wxSize(65, -1),
+        m_rgbSpins[i] = new wxSpinCtrl(tabPanel, wxID_ANY, "0", wxDefaultPosition, wxSize(FromDIP(65), -1),
                                        wxSP_ARROW_KEYS, 0, 255, 0);
         gridSizer->Add(m_rgbSpins[i], 0, wxALIGN_CENTER_VERTICAL);
 
@@ -764,8 +766,8 @@ wxPanel* MyColorDialog::CreateRgbTab(wxWindow* parent) {
     tabSizer->Add(gridSizer, 0, wxEXPAND | wxALL, 10);
 
     auto* hexSizer = new wxBoxSizer(wxHORIZONTAL);
-    hexSizer->Add(new wxStaticText(tabPanel, wxID_ANY, _("Hex:")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
-    m_hexInput = new wxTextCtrl(tabPanel, wxID_ANY, "#0000FFFF", wxDefaultPosition, wxSize(105, -1));
+    hexSizer->Add(new wxStaticText(tabPanel, wxID_ANY, _("Hex:")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
+    m_hexInput = new wxTextCtrl(tabPanel, wxID_ANY, "#0000FFFF", wxDefaultPosition, wxSize(FromDIP(105), -1));
     hexSizer->Add(m_hexInput, 0, wxALIGN_CENTER_VERTICAL);
 
     m_hexInput->Bind(wxEVT_TEXT, [this](wxCommandEvent&) {
@@ -776,7 +778,7 @@ wxPanel* MyColorDialog::CreateRgbTab(wxWindow* parent) {
         }
     });
 
-    tabSizer->Add(hexSizer, 0, wxLEFT | wxRIGHT | wxBOTTOM, 10);
+    tabSizer->Add(hexSizer, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
     tabPanel->SetSizer(tabSizer);
     return tabPanel;
 }
@@ -786,7 +788,7 @@ wxPanel* MyColorDialog::Create2DPickerTab(wxWindow* parent) {
     auto* tabSizer = new wxBoxSizer(wxHORIZONTAL);
 
     // 1. 2D Hue (horizontal) x Saturation (vertical) Square
-    m_hsSquare = new wxPanel(tabPanel, wxID_ANY, wxDefaultPosition, wxSize(200, 160), wxBORDER_SIMPLE);
+    m_hsSquare = new wxPanel(tabPanel, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(200, 160)), wxBORDER_SIMPLE);
     m_hsSquare->SetBackgroundStyle(wxBG_STYLE_PAINT);
 
     m_hsSquare->Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
@@ -825,10 +827,10 @@ wxPanel* MyColorDialog::Create2DPickerTab(wxWindow* parent) {
         m_draggingHS = false;
     });
 
-    tabSizer->Add(m_hsSquare, 1, wxEXPAND | wxALL, 10);
+    tabSizer->Add(m_hsSquare, 1, wxEXPAND | wxALL, FromDIP(10));
 
     // 2. Vertical Lightness / Brightness Bar (White at top -> Hue in middle -> Black at bottom)
-    m_lightnessBar = new wxPanel(tabPanel, wxID_ANY, wxDefaultPosition, wxSize(24, 160), wxBORDER_SIMPLE);
+    m_lightnessBar = new wxPanel(tabPanel, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(24, 160)), wxBORDER_SIMPLE);
     m_lightnessBar->SetBackgroundStyle(wxBG_STYLE_PAINT);
 
     m_lightnessBar->Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
@@ -865,7 +867,7 @@ wxPanel* MyColorDialog::Create2DPickerTab(wxWindow* parent) {
         m_draggingLightness = false;
     });
 
-    tabSizer->Add(m_lightnessBar, 0, wxEXPAND | wxTOP | wxRIGHT | wxBOTTOM, 10);
+    tabSizer->Add(m_lightnessBar, 0, wxEXPAND | wxTOP | wxRIGHT | wxBOTTOM, FromDIP(10));
     tabPanel->SetSizer(tabSizer);
     return tabPanel;
 }

@@ -42,7 +42,8 @@ Canvas::Canvas(wxWindow* parent, const wxSize& size, Controller* controller)
     if (!s_lassoBorderColor.IsOk()) {
         s_lassoBorderColor = wxColour(128, 128, 128);
     }
-    m_scale = 2.0;
+    m_scaleDIP = 2.0;
+    m_scale = m_scaleDIP * FromDIP(96) / 96.0;
     m_pageRect = wxRect(0, 0, size.GetWidth(), size.GetHeight());
     m_canvasRect = wxRect(0, 0, size.GetWidth() * m_scale, size.GetHeight() * m_scale);
     SetBackgroundColour(*wxLIGHT_GREY);
@@ -93,7 +94,8 @@ void Canvas::SetScale(double scale)
         clientSize.GetWidth() / 2.0, clientSize.GetHeight() / 2.0);
     const wxPoint2DDouble documentCenter = ConvertPointFromFrame(viewportCenter);
 
-    m_scale = scale;
+    m_scaleDIP = scale;
+    m_scale = m_scaleDIP * FromDIP(96) / 96.0;
     m_canvasRect.width = (int)(m_pageRect.width * scale);
     m_canvasRect.height = (int)(m_pageRect.height * scale);
     SetVirtualSize(m_canvasRect.width, m_canvasRect.height);
