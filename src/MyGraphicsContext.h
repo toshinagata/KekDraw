@@ -39,6 +39,10 @@ public:
     void Transform(const wxAffineMatrix2D &tr);
     
     wxRect2DDouble CalcBox(double rotation = 0.0) const;
+    double CrossLineSegmentWithStartPoint(const wxPoint2DDouble &spoint,
+        const wxPoint2DDouble &epoint, wxPoint2DDouble **crossPoints = nullptr,
+        int *count = nullptr) const;
+    bool PointInPath(const wxPoint2DDouble &pt) const;
     bool HitTest(MyPoint2D point, double w, int *outIndex, double *t) const;
     MyPoint2D CalcPointFromIndexAndT(int index, double t) const;
     double FindFarthestPoint(MyPoint2D point, int *outIndex, double *t) const;

@@ -1,6 +1,8 @@
 #include "MyGraphicsContext.h"
 
 #include <algorithm>
+#include <cmath>
+#include <vector>
 #include <wx/fontutil.h>
 
 // Platform-specific headers, for tight-bounding rectangle for text
@@ -1417,4 +1419,265 @@ wxString MyGraphicsContext::GetNativeFontFilePath(const wxFont& font)
 #endif
 
     return path;
+}
+
+//  Solve ax^3 + bx^2 + cx + d = 0.  Three real roots are returned in roots;
+//  for one real root, roots[0] is the real root and roots[1]/[2] are the real
+//  and imaginary parts of a conjugate pair.
+static int SolveCubicEquation(double a, double b, double c, double d, double roots[3])
+{
+    if (std::abs(a) < 1e-14)
+        return 0;
+
+    const double p = c / (a * 3.0) - b * b / (a * a * 9.0);
+    const double h = -d / (a * 2.0) - b * b * b / (a * a * a * 27.0)
+        + b * c / (a * a * 6.0);
+    const double k = h * h + p * p * p;
+    const double w = b / (-3.0 * a);
+
+    if (k > 1e-14) {
+        const double m = std::cbrt(h + std::sqrt(k));
+        const double n = std::cbrt(h - std::sqrt(k));
+        roots[0] = w + m + n;
+        roots[1] = w - (m + n) * 0.5;
+        roots[2] = 0.86602540378443859659 * (m - n);
+        return 1;
+    }
+
+    const double r = std::pow(std::abs(h * h - k), 1.0 / 6.0);
+    const double th = std::atan2(std::sqrt(std::max(0.0, -k)), h) / 3.0;
+    const double cs = std::cos(th);
+    const double sn = std::sqrt(3.0) * std::sin(th);
+    roots[0] = w + 2.0 * r * cs;
+    roots[1] = w + r * (-cs + sn);
+    roots[2] = w + r * (-cs - sn);
+    return 3;
+}
+
+//  Get the crossing points of a path and a line segment.
+//  The return value is n+t, where n is the path command index and t is the
+//  parameter position within that element.  -1 is returned when no crossing exists.
+double MyGraphicsPath::CrossLineSegmentWithStartPoint(const wxPoint2DDouble &spoint,
+    const wxPoint2DDouble &epoint, wxPoint2DDouble **crossPoints, int *count) const
+{
+    if (count)
+        *count = 0;
+
+    const MyPathCommandList *clist = std::get_if<MyPathCommandList>(&content);
+    if (!clist)
+        return -1.0;
+
+    std::vector<wxPoint2DDouble> crossings;
+    double retval = -1.0;
+    wxPoint2DDouble p0(0.0, 0.0);
+    wxPoint2DDouble moveToPoint(0.0, 0.0);
+    bool haveP0 = false;
+    bool haveMove = false;
+
+    auto addCrossing = [&](double segmentT, double lineT,
+                           const wxPoint2DDouble &point, int index) {
+        if (lineT < -1e-12 || lineT > 1.0 + 1e-12)
+            return;
+        if (segmentT < -1e-12 || segmentT > 1.0 + 1e-12)
+            return;
+        if (retval < 0.0)
+            retval = static_cast<double>(index) + std::clamp(segmentT, 0.0, 1.0);
+        crossings.push_back(point);
+    };
+
+    for (int i = 0; i < static_cast<int>(clist->size()); ++i) {
+        const MyPathCommand &c = (*clist)[i];
+
+        if (c.type == MyPathCommand::Type::MoveTo) {
+            p0 = c.point;
+            moveToPoint = c.point;
+            haveP0 = true;
+            haveMove = true;
+        } else if (c.type == MyPathCommand::Type::Close) {
+            if (haveP0 && haveMove) {
+                const wxPoint2DDouble p1 = moveToPoint;
+                const double dx = p1.m_x - p0.m_x;
+                const double dy = p1.m_y - p0.m_y;
+                const double d1x = spoint.m_x - p0.m_x;
+                const double d1y = spoint.m_y - p0.m_y;
+                const double a12 = spoint.m_x - epoint.m_x;
+                const double a22 = spoint.m_y - epoint.m_y;
+                const double det = dx * a22 - a12 * dy;
+                if (std::abs(det) > 1e-14) {
+                    const double s = (a22 * d1x - a12 * d1y) / det;
+                    const double t = (-dy * d1x + dx * d1y) / det;
+                    if (s >= -1e-12 && s <= 1.0 + 1e-12 &&
+                        t >= -1e-12 && t <= 1.0 + 1e-12) {
+                        addCrossing(s, t, wxPoint2DDouble(
+                            spoint.m_x + t * (epoint.m_x - spoint.m_x),
+                            spoint.m_y + t * (epoint.m_y - spoint.m_y)), i);
+                    }
+                }
+            }
+            p0 = wxPoint2DDouble(0.0, 0.0);
+            moveToPoint = wxPoint2DDouble(0.0, 0.0);
+            haveP0 = false;
+            haveMove = false;
+        } else if (c.type == MyPathCommand::Type::LineTo) {
+            if (haveP0) {
+                const wxPoint2DDouble p1 = c.point;
+                const double dx = p1.m_x - p0.m_x;
+                const double dy = p1.m_y - p0.m_y;
+                const double d1x = spoint.m_x - p0.m_x;
+                const double d1y = spoint.m_y - p0.m_y;
+                const double a12 = spoint.m_x - epoint.m_x;
+                const double a22 = spoint.m_y - epoint.m_y;
+                const double det = dx * a22 - a12 * dy;
+                if (std::abs(det) > 1e-14) {
+                    const double s = (a22 * d1x - a12 * d1y) / det;
+                    const double t = (-dy * d1x + dx * d1y) / det;
+                    if (s >= -1e-12 && s <= 1.0 + 1e-12 &&
+                        t >= -1e-12 && t <= 1.0 + 1e-12) {
+                        addCrossing(s, t, wxPoint2DDouble(
+                            spoint.m_x + t * (epoint.m_x - spoint.m_x),
+                            spoint.m_y + t * (epoint.m_y - spoint.m_y)), i);
+                    }
+                }
+                p0 = p1;
+            }
+        } else if (c.type == MyPathCommand::Type::CurveTo) {
+            if (haveP0) {
+                const wxPoint2DDouble p1 = c.cpoint1;
+                const wxPoint2DDouble p2 = c.cpoint2;
+                const wxPoint2DDouble p3 = c.point;
+
+                const double a = epoint.m_y - spoint.m_y;
+                const double b = spoint.m_x - epoint.m_x;
+                const double cc = spoint.m_y * epoint.m_x - spoint.m_x * epoint.m_y;
+                const double a3 = a * (-p0.m_x + 3 * p1.m_x - 3 * p2.m_x + p3.m_x)
+                    + b * (-p0.m_y + 3 * p1.m_y - 3 * p2.m_y + p3.m_y);
+                const double b3 = 3 * a * (p0.m_x - 2 * p1.m_x + p2.m_x)
+                    + 3 * b * (p0.m_y - 2 * p1.m_y + p2.m_y);
+                const double c3 = 3 * a * (-p0.m_x + p1.m_x)
+                    + 3 * b * (-p0.m_y + p1.m_y);
+                const double d3 = cc + a * p0.m_x + b * p0.m_y;
+
+                double roots[3];
+                int n = 0;
+                if (std::abs(a3) > 1e-10) {
+                    const int result = SolveCubicEquation(a3, b3, c3, d3, roots);
+                    n = (result == 3 ? 3 : 1);
+                    if (result == 1) n = 1;
+                } else if (std::abs(b3) > 1e-10) {
+                    const double discriminant = c3 * c3 - 4.0 * b3 * d3;
+                    if (discriminant >= 0.0) {
+                        const double s = std::sqrt(discriminant);
+                        roots[n++] = (-c3 + s) / (2.0 * b3);
+                        roots[n++] = (-c3 - s) / (2.0 * b3);
+                    }
+                } else if (std::abs(c3) > 1e-10) {
+                    roots[n++] = -d3 / c3;
+                }
+
+                const bool useY = std::abs(epoint.m_y - spoint.m_y) >=
+                                  std::abs(epoint.m_x - spoint.m_x);
+                for (int j = 0; j < n; ++j) {
+                    const double t = roots[j];
+                    if (t < -1e-12 || t > 1.0 + 1e-12)
+                        continue;
+
+                    wxPoint2DDouble point;
+                    double lineT;
+                    const double s = 1.0 - t;
+                    if (useY) {
+                        point.m_y = p0.m_y * s * s * s + 3 * p1.m_y * s * s * t
+                            + 3 * p2.m_y * s * t * t + p3.m_y * t * t * t;
+                        if (std::abs(epoint.m_y - spoint.m_y) > 1e-14)
+                            lineT = (point.m_y - spoint.m_y) /
+                                    (epoint.m_y - spoint.m_y);
+                        else
+                            continue;
+                        point.m_x = spoint.m_x + lineT * (epoint.m_x - spoint.m_x);
+                    } else {
+                        point.m_x = p0.m_x * s * s * s + 3 * p1.m_x * s * s * t
+                            + 3 * p2.m_x * s * t * t + p3.m_x * t * t * t;
+                        if (std::abs(epoint.m_x - spoint.m_x) > 1e-14)
+                            lineT = (point.m_x - spoint.m_x) /
+                                    (epoint.m_x - spoint.m_x);
+                        else
+                            continue;
+                        point.m_y = spoint.m_y + lineT * (epoint.m_y - spoint.m_y);
+                    }
+                    addCrossing(t, lineT, point, i);
+                }
+                p0 = p3;
+            }
+        }
+    }
+
+    //  The path is implicitly closed by a final segment back to its subpath start.
+    if (haveP0 && haveMove) {
+        const wxPoint2DDouble p1 = moveToPoint;
+        const double dx = p1.m_x - p0.m_x;
+        const double dy = p1.m_y - p0.m_y;
+        const double d1x = spoint.m_x - p0.m_x;
+        const double d1y = spoint.m_y - p0.m_y;
+        const double a12 = spoint.m_x - epoint.m_x;
+        const double a22 = spoint.m_y - epoint.m_y;
+        const double det = dx * a22 - a12 * dy;
+        if (std::abs(det) > 1e-14) {
+            const double s = (a22 * d1x - a12 * d1y) / det;
+            const double t = (-dy * d1x + dx * d1y) / det;
+            if (s >= -1e-12 && s <= 1.0 + 1e-12 &&
+                t >= -1e-12 && t <= 1.0 + 1e-12) {
+                addCrossing(s, t, wxPoint2DDouble(
+                    spoint.m_x + t * (epoint.m_x - spoint.m_x),
+                    spoint.m_y + t * (epoint.m_y - spoint.m_y)),
+                    static_cast<int>(clist->size()));
+            }
+        }
+    }
+
+    if (crossPoints && count) {
+        *count = static_cast<int>(crossings.size());
+        if (crossings.empty()) {
+            *crossPoints = nullptr;
+        } else {
+            *crossPoints = new wxPoint2DDouble[crossings.size()];
+            std::copy(crossings.begin(), crossings.end(), *crossPoints);
+        }
+    }
+    return retval;
+}
+
+bool MyGraphicsPath::PointInPath(const wxPoint2DDouble &pt) const
+{
+    if (const wxGraphicsPath *path = std::get_if<wxGraphicsPath>(&content))
+        return path->Contains(pt);
+
+    const MyPathCommandList *clist = std::get_if<MyPathCommandList>(&content);
+    if (!clist || clist->empty())
+        return false;
+
+    const wxRect2DDouble box = CalcBox();
+    if (!box.Contains(pt))
+        return false;
+
+    const wxPoint2DDouble endpoint(box.m_x + box.m_width + 1.0,
+                                   pt.m_y);
+    wxPoint2DDouble *crossings = nullptr;
+    int crossingCount = 0;
+    CrossLineSegmentWithStartPoint(pt, endpoint, &crossings, &crossingCount);
+
+    //  Remove duplicate intersections at shared vertices.
+    int uniqueCount = 0;
+    for (int i = 0; i < crossingCount; ++i) {
+        bool duplicate = false;
+        for (int j = 0; j < i; ++j) {
+            if (std::abs(crossings[i].m_x - crossings[j].m_x) < 1e-7 &&
+                std::abs(crossings[i].m_y - crossings[j].m_y) < 1e-7) {
+                duplicate = true;
+                break;
+            }
+        }
+        if (!duplicate)
+            ++uniqueCount;
+    }
+    delete[] crossings;
+    return (uniqueCount & 1) != 0;
 }

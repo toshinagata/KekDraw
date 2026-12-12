@@ -606,7 +606,8 @@ int Curve::HitTestInDoc(MyPoint2D pos, Document* doc)
         return HIT_SEGMENT;
 
     if (m_fillColor.type != ColorDesc::Type::None) {
-        //  TODO: hit test of curve interior (odd-even rule)
+        if (m_path.PointInPath(pos))
+            return HIT_INSIDE;
     }
     return 0;
 }
