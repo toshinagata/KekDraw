@@ -312,6 +312,22 @@ void Curve::UpdateBoundsForDoc(Document* doc)
         maxX = std::max({maxX, command.cpoint1.m_x, command.cpoint2.m_x});
         maxY = std::max({maxY, command.cpoint1.m_y, command.cpoint2.m_y});
     }
+
+    auto* tool = dynamic_cast<CurveToolSet*>(doc->m_controller->CurrentToolSet());
+    if (tool && tool->GetEditingCurve().get() == this &&
+        tool->GetMode() == CurveToolSet::Mode::Edit && tool->m_creating) {
+        //  Add preview points
+        auto previewPoints = { tool->m_tempC1, tool->m_tempC2, tool->m_tempP2 };
+        for (auto pt: previewPoints) {
+            if (pt.IsValid()) {
+                minX = std::min({minX, pt.m_x});
+                minY = std::min({minY, pt.m_y});
+                maxX = std::max({maxX, pt.m_x});
+                maxY = std::max({maxY, pt.m_y});
+            }
+        }
+    }
+
     const double scaleDIP = doc && doc->m_controller && doc->m_controller->m_canvas
         ? doc->m_controller->m_canvas->m_scaleDIP : 1.0;
     const double pad = std::max(kMarkerPixels / std::max(scaleDIP, 1e-6),
@@ -561,6 +577,7 @@ int Curve::HitTestInDoc(MyPoint2D pos, Document* doc)
 
     // Test line segments directly. This also covers paths containing a mix of
     // line and curve commands and the implicit edge introduced by Close.
+#if 0
     MyPoint2D current = MyPoint2D::Invalid;
     MyPoint2D subpathStart = MyPoint2D::Invalid;
     for (const auto& command : *commands) {
@@ -581,11 +598,16 @@ int Curve::HitTestInDoc(MyPoint2D pos, Document* doc)
             current = subpathStart = MyPoint2D::Invalid;
         }
     }
+#endif
 
     int segmentIndex = -1;
     double t = 0.0;
     if (m_path.HitTest(pos, pointRadius, &segmentIndex, &t))
         return HIT_SEGMENT;
+
+    if (m_fillColor.type != ColorDesc::Type::None) {
+        //  TODO: hit test of curve interior (odd-even rule)
+    }
     return 0;
 }
 

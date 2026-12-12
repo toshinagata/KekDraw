@@ -333,6 +333,8 @@ void CurveToolSet::DoMouseDown(wxMouseEvent& event, MyPoint2D pos)
     if (m_mode != Mode::Edit || !m_editingCurve)
         return;
 
+    m_doc->m_controller->SetNeedsDisplay(m_editingCurve->m_mouseBoundRect);
+
     //  If we are in creating mode and mouse is pressed in an empty space, then
     //  finalize one segment.
     if (m_creating && m_mouseObjectHit == 0) {
@@ -368,6 +370,9 @@ void CurveToolSet::DoMouseRightDown(wxMouseEvent& event, MyPoint2D pos)
         return;
     if (m_mode == Mode::Idle)
         EnterEditMode(curve);
+    curve->UpdateBoundsForDoc(m_doc);
+    if (m_doc->m_controller)
+        m_doc->m_controller->SetNeedsDisplay(curve->m_mouseBoundRect);
     const int commandIndex = hit - Curve::HIT_POINT_BASE;
     ShowPointMenu(commandIndex, event.GetPosition());
 }
@@ -502,6 +507,9 @@ void CurveToolSet::CloseCurve()
 
 void CurveToolSet::DoMouseDragging(wxMouseEvent& event, MyPoint2D pos)
 {
+    if (m_editingCurve && m_doc && m_doc->m_controller) {
+        m_doc->m_controller->SetNeedsDisplay(m_editingCurve->m_mouseBoundRect);
+    }
     if (m_mode == Mode::Edit && m_creating && m_mouseObjectHit == 0) {
         m_dragged = Distance(pos, m_dragStartPos) > 1e-8;
         if (m_dragged) {
@@ -536,6 +544,9 @@ void CurveToolSet::DoMouseDragging(wxMouseEvent& event, MyPoint2D pos)
 
 void CurveToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
 {
+    if (m_editingCurve && m_doc && m_doc->m_controller) {
+        m_doc->m_controller->SetNeedsDisplay(m_editingCurve->m_mouseBoundRect);
+    }
     if (m_mode == Mode::Edit && m_creating && m_mouseObjectHit == 0) {
         const double scaleDIP = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
             ? m_doc->m_controller->m_canvas->m_scaleDIP : 1.0;

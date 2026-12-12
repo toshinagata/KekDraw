@@ -46,10 +46,11 @@ public:
     MyPoint2D m_tempC2 = MyPoint2D::Invalid;
     MyPoint2D m_tempP2 = MyPoint2D::Invalid;
 
-    static constexpr int HIT_SEGMENT = 1;
-    static constexpr int HIT_POINT_BASE = 1000;
-    static constexpr int HIT_CONTROL1_BASE = 2000;
-    static constexpr int HIT_CONTROL2_BASE = 3000;
+    static constexpr int HIT_INSIDE = 1;
+    static constexpr int HIT_SEGMENT = 10;
+    static constexpr int HIT_POINT_BASE = 100000;
+    static constexpr int HIT_CONTROL1_BASE = 200000;
+    static constexpr int HIT_CONTROL2_BASE = 300000;
 
     //  Marker paths
     MyGraphicsPath m_startMarkerPath;
