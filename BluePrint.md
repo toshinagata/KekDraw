@@ -11,7 +11,7 @@
 
 - **Coordinate System:**
 
-  All coordinates in Document will be in points, but when rendering to `wxGraphicsContext`, the drawing is done in pixels and the font size are scaled to pixel unit; for example, on wxGTK the `wxGraphicsContext` is 96dpi, a 10-point font will be drawn as 7.5-point font (= 10-pixel font). Handling of high-resolution displays (using `FromDIP`/`ToDIP`) is not implemented yet.
+  All coordinates in Document will be in points, but when rendering to `wxGraphicsContext`, the drawing is done in pixels and the font size are scaled to pixel unit; for example, on wxGTK the `wxGraphicsContext` is 96dpi, a 10-point font will be drawn as 7.5-point font (= 10-pixel font). Support of high-resolution displays on wxMSW (using `FromDIP`) is implemented.
 
 - **Wrapper Class for Drawing:**
 
@@ -114,7 +114,7 @@
 - **Rendering Method:** Handled inside the `EVT_PAINT` event using `wxPaintDC` and drawing onto a `wxGraphicsContext`. Double-buffering is not explicitly used at present.
 - **Redraw Strategy:** `Controller::SetNeedsDisplay(wxRect2DDouble rect)` is invoked when the object list changes or during active dragging.
 - **Text Style Control:** The main wxFrame has a tool bar at the top, which contains the font name/size menus and bold/italic/superscript/subscript buttons. These are activated when the label or caption is edited or one or more label or caption objects are selected via the lasso tool. The menus are implemented as `MyOwnerDrawnComboBox`, because the standard popup button does not support drawing marks to indicate currently used items.
-- **Zoom:** Scale changes keep the document point at the visible viewport center as close as the scroll increments allow. The View menu provides Zoom In/Out commands with Command-Plus and Command-Minus shortcuts; zoom steps vary with the current scale. The tool bar in the main frame also has a scale menu.
+- **Zoom:** Scale changes keep the document point at the visible viewport center as close as the scroll increments allow. The View menu provides Zoom In/Out commands with Command-Plus and Command-Minus shortcuts; zoom steps vary with the current scale. The tool bar in the main frame also has a scale menu. The zoom factor is stored in `m_scaleDIP`, which means scaling factor based on device-independent pixels (DIP). The canvas also has `m_scale` member, which is a scaling factor based on "logical pixels" in wxWidgets. When drawing, the `wxGraphicsContext` is scaled by `m_scale`, so that the drawing coordinates need not to be processed by `FromDIP`.
 
 ## 6. Information Panel
 
