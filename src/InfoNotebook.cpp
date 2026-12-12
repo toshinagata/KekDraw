@@ -345,6 +345,10 @@ void InfoNotebook::UpdateValue(const ObjectInfo &info)
     if (m_ctrlMap.count((int)info.type) == 0)
         return;
     auto ctrl = m_ctrlMap[(int)info.type];
+    bool isDocument = ((int)info.type >= ObjectInfo::DocInfoTypeFirst &&
+        (int)info.type <= ObjectInfo::DocInfoTypeEnd);
+    auto &infoMap = (isDocument ? m_documentInfoMap : m_objectInfoMap);
+    infoMap[(int)info.type] = info; //  Copy
     std::optional<wxString> strValue;
     if (info.type == ObjectInfo::Type::StartMarker ||
         info.type == ObjectInfo::Type::EndMarker) {
