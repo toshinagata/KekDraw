@@ -561,7 +561,7 @@ bool Document::SaveToPath(const wxString& path)
                         throw std::runtime_error(_("The Base64 encoding is incorrect."));
                     binaries.push_back(std::move(encoded));
                     imagePaths.push_back(
-                        wxString::Format("%d.", binaries.size()) +
+                        wxString::Format("%d.", static_cast<int>(binaries.size())) +
                         ExtensionForBitmapType(static_cast<wxBitmapType>(imageType)));
                     o["data"] = imagePaths.back().ToStdString();
                 }
