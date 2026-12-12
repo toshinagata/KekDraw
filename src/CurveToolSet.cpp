@@ -397,7 +397,7 @@ void CurveToolSet::UpdatePreview(MyPoint2D pos)
         if (commands && commands->size() >= 2 &&
             Distance(m_tempP2, commands->front().point) <= 5.0 /
                 (m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-                    ? m_doc->m_controller->m_canvas->m_scale : 1.0)) {
+                    ? m_doc->m_controller->m_canvas->m_scaleDIP : 1.0)) {
             const auto& firstSegment = (*commands)[1];
             if (firstSegment.type == MyPathCommand::Type::CurveTo)
                 m_tempC2 = AlongOpposite(m_tempP2, firstSegment.cpoint1,
@@ -413,9 +413,9 @@ void CurveToolSet::FinalizeCreateSegment(MyPoint2D endpoint)
 {
     if (!m_editingCurve || m_mode != Mode::Edit || !m_creating)
         return;
-    const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-        ? m_doc->m_controller->m_canvas->m_scale : 1.0;
-    const double threshold = 1.0 / std::max(scale, 1e-6);
+    const double scaleDIP = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+        ? m_doc->m_controller->m_canvas->m_scaleDIP : 1.0;
+    const double threshold = 1.0 / std::max(scaleDIP, 1e-6);
     auto* commands = m_editingCurve->GetCommandList();
     if (!commands || commands->empty())
         return;
@@ -423,7 +423,7 @@ void CurveToolSet::FinalizeCreateSegment(MyPoint2D endpoint)
     //  Does the point coincide with the start point?
     //  TODO: remove logic of closing from this method
     const bool closing = false && Distance(endpoint, commands->front().point) <=
-        5.0 / std::max(scale, 1e-6);
+        5.0 / std::max(scaleDIP, 1e-6);
     //if (closing)
     //    endpoint = commands->front().point;
     
@@ -468,9 +468,9 @@ void CurveToolSet::CloseCurve()
 {
     if (!m_editingCurve || m_mode != Mode::Edit || !m_creating)
         return;
-    const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-        ? m_doc->m_controller->m_canvas->m_scale : 1.0;
-    const double threshold = 1.0 / std::max(scale, 1e-6);
+    const double scaleDIP = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+        ? m_doc->m_controller->m_canvas->m_scaleDIP : 1.0;
+    const double threshold = 1.0 / std::max(scaleDIP, 1e-6);
     auto* commands = m_editingCurve->GetCommandList();
 
     //  Ignore this action if only one segment is present
@@ -537,9 +537,9 @@ void CurveToolSet::DoMouseDragging(wxMouseEvent& event, MyPoint2D pos)
 void CurveToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
 {
     if (m_mode == Mode::Edit && m_creating && m_mouseObjectHit == 0) {
-        const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-            ? m_doc->m_controller->m_canvas->m_scale : 1.0;
-        if (Distance(pos, m_dragStartPos) > 2.0 / std::max(scale, 1e-6))
+        const double scaleDIP = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+            ? m_doc->m_controller->m_canvas->m_scaleDIP : 1.0;
+        if (Distance(pos, m_dragStartPos) > 2.0 / std::max(scaleDIP, 1e-6))
             m_tempC1 = pos;
         else
             m_tempC1 = MyPoint2D::Invalid;
@@ -564,8 +564,8 @@ void CurveToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
 
     if (m_mode == Mode::Edit && m_dragKind != DragKind::None) {
         const Snapshot before = m_dragSnapshot;
-        const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-            ? std::max(m_doc->m_controller->m_canvas->m_scale, 1e-6) : 1.0;
+        const double scaleDIP = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+            ? std::max(m_doc->m_controller->m_canvas->m_scaleDIP, 1e-6) : 1.0;
         if (m_dragged) {
             if (m_dragKind == DragKind::Control1 && m_editingCurve) {
                 auto* commands = m_editingCurve->GetCommandList();
@@ -574,7 +574,7 @@ void CurveToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
                     auto& segment = (*commands)[m_dragControlSegmentIndex];
                     const int start = FindPreviousVertexCommand(m_dragControlSegmentIndex);
                     if (start >= 0 && Distance(segment.cpoint1, commands->at(start).point) <
-                        1.0 / scale) {
+                        1.0 / scaleDIP) {
                         SetSegmentLinear(m_dragControlSegmentIndex);
                         const int smooth = FindSmoothIndex(start);
                         if (smooth >= 0 && smooth < static_cast<int>(m_editingCurve->m_smoothPoints.size()))
@@ -587,7 +587,7 @@ void CurveToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
                     static_cast<size_t>(m_dragControlSegmentIndex) < commands->size() &&
                     Distance(commands->at(m_dragControlSegmentIndex).cpoint2,
                         commands->at(m_dragControlSegmentIndex).point) <
-                            1.0 / scale)
+                            1.0 / scaleDIP)
                     SetSegmentLinear(m_dragControlSegmentIndex);
             }
             PushUndo(before);
@@ -702,8 +702,8 @@ void CurveToolSet::ApplyDrag(MyPoint2D pos)
     auto* commands = m_editingCurve->GetCommandList();
     if (!commands)
         return;
-    const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-        ? std::max(m_doc->m_controller->m_canvas->m_scale, 1e-6) : 1.0;
+    const double scaleDIP = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+        ? std::max(m_doc->m_controller->m_canvas->m_scaleDIP, 1e-6) : 1.0;
     const MyPoint2D delta = pos - m_dragMouseStart;
     const bool closed = IsClosedPath(*commands);
     const int firstMove = closed ? FirstMoveCommand(*commands) : -1;
@@ -774,7 +774,7 @@ void CurveToolSet::ApplyDrag(MyPoint2D pos)
     m_editingCurve->UpdateBoundsForDoc(m_doc);
     if (m_doc->m_controller)
         m_doc->m_controller->SetNeedsDisplay(m_editingCurve->m_mouseBoundRect);
-    (void)scale;
+    (void)scaleDIP;
 }
 
 void CurveToolSet::SetSegmentLinear(int segmentCommandIndex)
@@ -802,9 +802,9 @@ void CurveToolSet::SplitSegment(MyPoint2D pos)
         return;
     int index = -1;
     double t = 0.0;
-    const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-        ? std::max(m_doc->m_controller->m_canvas->m_scale, 1e-6) : 1.0;
-    if (!m_editingCurve->m_path.HitTest(pos, markerPixels / scale, &index, &t) ||
+    const double scaleDIP = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+        ? std::max(m_doc->m_controller->m_canvas->m_scaleDIP, 1e-6) : 1.0;
+    if (!m_editingCurve->m_path.HitTest(pos, markerPixels / scaleDIP, &index, &t) ||
         index < 0 || static_cast<size_t>(index) >= commands->size())
         return;
     const int startIndex = FindPreviousVertexCommand(index);
@@ -812,8 +812,8 @@ void CurveToolSet::SplitSegment(MyPoint2D pos)
         return;
     const MyPoint2D p0 = commands->at(startIndex).point;
     const MyPoint2D p3 = commands->at(index).point;
-    if (Distance(pos, p0) < 2.0 * markerPixels / scale ||
-        Distance(pos, p3) < 2.0 * markerPixels / scale)
+    if (Distance(pos, p0) < 2.0 * markerPixels / scaleDIP ||
+        Distance(pos, p3) < 2.0 * markerPixels / scaleDIP)
         return;
     auto& segment = commands->at(index);
     const int smoothIndex = FindSmoothIndex(index);
@@ -1012,9 +1012,9 @@ void CurveToolSet::DisconnectClosedPoint(int commandIndex)
 
     //  Original and duplicated positions
     const MyPoint2D original = vertices[selected].point;
-    const double scale = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
-        ? std::max(m_doc->m_controller->m_canvas->m_scale, 1e-6) : 1.0;
-    const MyPoint2D duplicate = original + MyPoint2D{markerPixels / (2.0 * scale), 0.0};
+    const double scaleDIP = m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas
+        ? std::max(m_doc->m_controller->m_canvas->m_scaleDIP, 1e-6) : 1.0;
+    const MyPoint2D duplicate = original + MyPoint2D{markerPixels / (2.0 * scaleDIP), 0.0};
 
     //  New path command list for the open path
     //  Start with the original point position

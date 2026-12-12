@@ -118,7 +118,7 @@ void LineToolSet::DoMouseUp(wxMouseEvent &event, MyPoint2D pos)
         m_doc->m_controller->SetNeedsDisplay(lp->m_mouseBoundRect);
         //  If the two points are too close, then cancel this drawing.
         auto d = (pos - m_dragStartPos).GetVectorLength();
-        if (d < 4.0 / m_doc->m_controller->m_canvas->m_scale) {
+        if (d < 4.0 / m_doc->m_controller->m_canvas->m_scaleDIP) {
             m_doc->GetUndoManager().SetUndoEnabled(false);
             m_doc->RemoveAnObjectAtIndex(m_originalObjectCount);
             m_doc->GetUndoManager().SetUndoEnabled(true);

@@ -168,11 +168,11 @@ void Line::UpdateBoundsForDoc(Document *doc)
             m_boundPara = { r.GetLeftTop(), MyPoint2D(r.m_width, 0.0),
                 MyPoint2D(0.0, r.m_height) };
             m_bounds = std::move(b);
-            auto scale = 1.0;
+            double scaleDIP = 1.0;
             if (doc && doc->m_controller && doc->m_controller->m_canvas) {
-                scale = doc->m_controller->m_canvas->m_scale;
+                scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
             }
-            w = std::max(w + 1.5 / scale, 3.0 / scale);
+            w = std::max(w + 1.5 / scaleDIP, 3.0 / scaleDIP);
         } else {
             m_mouseBoundRect = MyRect2D::RectEnclosingPoints(b);
             if (rect1.m_width > 0) {
@@ -272,9 +272,9 @@ void Line::DrawSelectionMarkForDoc(Document *doc, MyGraphicsContext *gc, MyRect2
 {
     if (!doc || !doc->m_controller || !doc->m_controller->m_canvas)
         return;
-    double scale = doc->m_controller->m_canvas->m_scale;
+    double scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     gc->PushState();
-    gc->SetPen(*wxRED, GetWidthWithDoc(doc) + 3.0 / scale);
+    gc->SetPen(*wxRED, GetWidthWithDoc(doc) + 3.0 / scaleDIP);
     gc->SetBrush(*wxTRANSPARENT_BRUSH);
     gc->StrokeLine(m_pos1.m_x, m_pos1.m_y, m_pos2.m_x, m_pos2.m_y);
     if (m_startMarker.index >= 0)
@@ -288,16 +288,16 @@ void Line::DrawMouseMarkForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D re
 {
     if (!doc || !doc->m_controller || !doc->m_controller->m_canvas)
         return;
-    double scale = doc->m_controller->m_canvas->m_scale;
+    double scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     CObject::DrawMouseMarkForDoc(doc, gc, rect);
     gc->PushState();
     wxColour color = wxColour(0, 255, 255, 128);
-    double wid = GetWidthWithDoc(doc) + 6.0 / scale;
+    double wid = GetWidthWithDoc(doc) + 6.0 / scaleDIP;
     if (auto tool = doc->m_controller->CurrentToolSet();
         tool && tool->GetType() == ToolSetType::Line) {
-        gc->SetPen(*wxBLACK, 1.0 / scale);
+        gc->SetPen(*wxBLACK, 1.0 / scaleDIP);
         gc->SetBrush(*wxWHITE_BRUSH);
-        double r = (wid - 1.0 / scale) / 2;
+        double r = (wid - 1.0 / scaleDIP) / 2;
         gc->DrawEllipse(m_pos1.m_x - r, m_pos1.m_y - r, r * 2, r * 2);
         gc->DrawEllipse(m_pos2.m_x - r, m_pos2.m_y - r, r * 2, r * 2);
     }
@@ -307,10 +307,10 @@ void Line::DrawMouseMarkForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D re
 //  Hit test
 int Line::HitTestInDoc(MyPoint2D pos, Document *doc)
 {
-    double scale = 1.0;
+    double scaleDIP = 1.0;
     if (doc && doc->m_controller && doc->m_controller->m_canvas)
-        scale = doc->m_controller->m_canvas->m_scale;
-    double w = GetWidthWithDoc(doc) + 4.0 / scale;
+        scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
+    double w = GetWidthWithDoc(doc) + 4.0 / scaleDIP;
      //  Hit test at the terminal points
     if ((m_pos1 - pos).GetVectorLength() < w) {
         return 2;

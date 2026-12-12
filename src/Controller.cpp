@@ -121,9 +121,9 @@ void Controller::InitImages()
             gc->SetPen(wxPen(*wxBLACK, 2));
             gc->SetBrush(*wxTRANSPARENT_BRUSH);
             if (ellipse)
-                dc.DrawEllipse(4, 4, 16, 16);
+                gc->DrawEllipse(4, 4, 16, 16);
             else
-                dc.DrawRectangle(3, 5, 18, 14);
+                gc->DrawRectangle(3, 5, 18, 14);
         }
         dc.SelectObject(wxNullBitmap);
         return bitmap;

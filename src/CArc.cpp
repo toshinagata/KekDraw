@@ -187,11 +187,11 @@ void CArc::UpdateBoundsForDoc(Document *doc)
         m_boundPara.o + m_boundPara.v1 + m_boundPara.v2, m_boundPara.o + m_boundPara.v2 };
 
     MyRect2D rect = MyRect2D::RectEnclosingPoints(m_bounds);
-    double scale = 1.0;
+    double scaleDIP = 1.0;
     if (doc && doc->m_controller && doc->m_controller->m_canvas) {
-        scale = doc->m_controller->m_canvas->m_scale;
+        scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     }
-    double w = std::max(width / 2 + 1.5 / scale, 4.0 / scale);
+    double w = std::max(width / 2 + 1.5 / scaleDIP, 4.0 / scaleDIP);
     rect.Inset(-w, -w);
     m_mouseBoundRect = rect;
     if (rect1.m_width > 0) {
@@ -244,9 +244,9 @@ void CArc::DrawSelectionMarkForDoc(Document *doc, MyGraphicsContext *gc, MyRect2
 {
     if (!doc || !doc->m_controller || !doc->m_controller->m_canvas)
         return;
-    double scale = doc->m_controller->m_canvas->m_scale;
+    double scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     gc->PushState();
-    gc->SetPen(*wxRED, GetWidthWithDoc(doc) + 3.0 / scale);
+    gc->SetPen(*wxRED, GetWidthWithDoc(doc) + 3.0 / scaleDIP);
     gc->SetBrush(*wxTRANSPARENT_BRUSH);
     gc->DrawPath(m_arcPath);
     if (m_startMarker.index >= 0)
@@ -260,10 +260,10 @@ void CArc::DrawMouseMarkForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D re
 {
     if (!doc || !doc->m_controller || !doc->m_controller->m_canvas)
         return;
-    double scale = doc->m_controller->m_canvas->m_scale;
+    double scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     gc->PushState();
     wxColour color = wxColour(0, 255, 255, 128);
-    double wid = GetWidthWithDoc(doc) + 6.0 / scale;
+    double wid = GetWidthWithDoc(doc) + 6.0 / scaleDIP;
     gc->SetPen(color, wid);
     gc->SetBrush(*wxTRANSPARENT_BRUSH);
     gc->DrawPath(m_arcPath);
@@ -273,9 +273,9 @@ void CArc::DrawMouseMarkForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D re
         gc->DrawPath(m_endMarkerPath);
     if (auto tool = doc->m_controller->CurrentToolSet();
         tool && tool->GetType() == ToolSetType::CArc) {
-        gc->SetPen(*wxBLACK, 1.0 / scale);
+        gc->SetPen(*wxBLACK, 1.0 / scaleDIP);
         gc->SetBrush(*wxWHITE_BRUSH);
-        double r = (wid - 1.0 / scale) / 2;
+        double r = (wid - 1.0 / scaleDIP) / 2;
         for (int i = 0; i < 3; i++) {
             double ang = (m_angle + m_extend * i / 2) * 2 * PI;
             MyPoint2D p = m_para.PointFromInternal({std::cos(ang), std::sin(ang)});
@@ -288,10 +288,10 @@ void CArc::DrawMouseMarkForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D re
 //  Hit test
 int CArc::HitTestInDoc(MyPoint2D pos, Document *doc)
 {
-    double scale = 1.0;
+    double scaleDIP = 1.0;
     if (doc && doc->m_controller && doc->m_controller->m_canvas)
-        scale = doc->m_controller->m_canvas->m_scale;
-    double w = GetWidthWithDoc(doc) + 4.0 / scale;
+        scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
+    double w = GetWidthWithDoc(doc) + 4.0 / scaleDIP;
      //  Hit test at the terminal and center point
     for (int i = 0; i < 3; i++) {
         double angle = (m_angle + m_extend * i / 2) * 2 * PI;

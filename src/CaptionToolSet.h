@@ -35,7 +35,7 @@ public:
     MyStyledText m_saveStyledText;
     //MyRect2D m_saveRect;
 
-    static wxCursor s_captionCursor;
+    static MyCursorSet s_captionCursor;
 
 private:
     void DoEndEditing();

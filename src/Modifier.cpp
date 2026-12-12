@@ -128,11 +128,11 @@ void Modifier::UpdateBoundsForDoc(Document *doc)
     m_boundPara.v2 = yaxis * md->height * m_scale;
     m_bounds = { m_boundPara.o, m_boundPara.o + m_boundPara.v1,
         m_boundPara.o + m_boundPara.v1 + m_boundPara.v2, m_boundPara.o + m_boundPara.v2 };
-    auto scale = 1.0;
+    auto scaleDIP = 1.0;
     if (doc && doc->m_controller && doc->m_controller->m_canvas) {
-        scale = doc->m_controller->m_canvas->m_scale;
+        scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     }
-    double w = 3.0 / scale;
+    double w = 3.0 / scaleDIP;
     ParaBase mpara;
     mpara.o = m_pos - (m_xaxis + yaxis) * w; 
     mpara.v1 = m_boundPara.v1 + m_xaxis * (2 * w);
@@ -171,10 +171,10 @@ void Modifier::DrawSelectionMarkForDoc(Document *doc, MyGraphicsContext *gc, MyR
 {
     if (!doc || !doc->m_controller || !doc->m_controller->m_canvas)
         return;
-    double scale = doc->m_controller->m_canvas->m_scale;
+    double scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     gc->PushState();
     for (auto mp: m_cachedParts) {
-        gc->SetPen(*wxRED, mp.width + 3.0 / scale);
+        gc->SetPen(*wxRED, mp.width + 3.0 / scaleDIP);
         gc->SetBrush(*wxTRANSPARENT_BRUSH);
         gc->DrawPath(mp.path);
     }

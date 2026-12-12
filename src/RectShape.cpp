@@ -234,9 +234,9 @@ void RectShape::UpdateBoundsForDoc(Document* doc)
     m_bounds = {m_para.o, m_para.o + m_para.v1,
         m_para.o + m_para.v1 + m_para.v2, m_para.o + m_para.v2};
 
-    const double scale = (doc && doc->m_controller && doc->m_controller->m_canvas)
-        ? doc->m_controller->m_canvas->m_scale : 1.0;
-    const double pad = GetWidthWithDoc(doc) * 0.5 + 4.0 / std::max(scale, 1e-6);
+    const double scaleDIP = (doc && doc->m_controller && doc->m_controller->m_canvas)
+        ? doc->m_controller->m_canvas->m_scaleDIP : 1.0;
+    const double pad = GetWidthWithDoc(doc) * 0.5 + 4.0 / std::max(scaleDIP, 1e-6);
     const wxRect2DDouble box = m_path.CalcBox();
     m_mouseBoundRect = MyRect2D(box);
     m_mouseBoundRect.Inset(-pad, -pad);
@@ -304,7 +304,7 @@ void RectShape::DrawSelectionMarkForDoc(Document* doc, MyGraphicsContext* gc,
     gc->PushState();
     gc->SetPen(*wxRED, GetWidthWithDoc(doc) + 3.0 /
         ((doc && doc->m_controller && doc->m_controller->m_canvas)
-            ? doc->m_controller->m_canvas->m_scale : 1.0));
+            ? doc->m_controller->m_canvas->m_scaleDIP : 1.0));
     gc->SetBrush(*wxTRANSPARENT_BRUSH);
     gc->DrawPath(m_path);
     gc->PopState();
@@ -315,15 +315,15 @@ void RectShape::DrawMouseMarkForDoc(Document* doc, MyGraphicsContext* gc,
 {
     if (!gc || !doc || !doc->m_controller || !doc->m_controller->m_canvas)
         return;
-    const double scale = doc->m_controller->m_canvas->m_scale;
+    const double scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     gc->PushState();
-    gc->SetPen(wxColour(0, 255, 255, 128), GetWidthWithDoc(doc) + 6.0 / scale);
+    gc->SetPen(wxColour(0, 255, 255, 128), GetWidthWithDoc(doc) + 6.0 / scaleDIP);
     gc->SetBrush(*wxTRANSPARENT_BRUSH);
     gc->DrawPath(m_path);
     auto tool = doc->m_controller->CurrentToolSet();
     if (tool && tool->GetType() == ToolSetType::RectShape && !m_isEllipse) {
-        const double r = 3.0 / scale;
-        gc->SetPen(*wxBLACK, 1.0 / scale);
+        const double r = 3.0 / scaleDIP;
+        gc->SetPen(*wxBLACK, 1.0 / scaleDIP);
         gc->SetBrush(*wxWHITE_BRUSH);
         const MyPoint2D hx = RoundXHandle();
         const MyPoint2D hy = RoundYHandle();
@@ -335,12 +335,12 @@ void RectShape::DrawMouseMarkForDoc(Document* doc, MyGraphicsContext* gc,
 
 int RectShape::HitTestInDoc(MyPoint2D pos, Document* doc)
 {
-    double scale = (doc && doc->m_controller && doc->m_controller->m_canvas)
-        ? doc->m_controller->m_canvas->m_scale : 1.0;
-    const double tolerance = GetWidthWithDoc(doc) * 0.5 + 4.0 / std::max(scale, 1e-6);
+    double scaleDIP = (doc && doc->m_controller && doc->m_controller->m_canvas)
+        ? doc->m_controller->m_canvas->m_scaleDIP : 1.0;
+    const double tolerance = GetWidthWithDoc(doc) * 0.5 + 4.0 / std::max(scaleDIP, 1e-6);
     if (!m_isEllipse && doc && doc->m_controller && doc->m_controller->CurrentToolSet() &&
         doc->m_controller->CurrentToolSet()->GetType() == ToolSetType::RectShape) {
-        const double handleRadius = 4.0 / std::max(scale, 1e-6);
+        const double handleRadius = 4.0 / std::max(scaleDIP, 1e-6);
         if ((pos - RoundXHandle()).GetVectorLength() <= handleRadius)
             return 2;
         if ((pos - RoundYHandle()).GetVectorLength() <= handleRadius)

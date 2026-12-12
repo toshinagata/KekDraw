@@ -14,7 +14,7 @@ public:
     wxCursor GetCursor() override;
     ToolSetType GetType() override { return ToolSetType::Eraser; }
 
-    static wxCursor s_eraserCursor;
+    static MyCursorSet s_eraserCursor;
 
 private:
     void EraseTouchedObject(CObjSPtr obj);

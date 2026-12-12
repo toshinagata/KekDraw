@@ -6,19 +6,15 @@
 #include "Document.h"
 #include "MyApp.h"
 
-wxCursor EraserToolSet::s_eraserCursor;
+MyCursorSet EraserToolSet::s_eraserCursor;
 
 wxCursor EraserToolSet::GetCursor()
 {
     if (!s_eraserCursor.IsOk()) {
-        wxImage image;
         wxString dir = MyApp::GetResourceDir() + "/images/";
-        image = wxImage(dir + "eraser16.png", wxBITMAP_TYPE_PNG);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 6);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-        s_eraserCursor = wxCursor(image);
+        s_eraserCursor = MyCursorSet(dir + "eraser16.png", 6, 8);
     }
-    return s_eraserCursor;
+    return CursorForCanvas(s_eraserCursor);
 }
 
 void EraserToolSet::DoMouseDown(wxMouseEvent &event, MyPoint2D pos)

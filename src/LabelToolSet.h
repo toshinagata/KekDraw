@@ -30,7 +30,7 @@ public:
     CObjSPtr m_labelObject;
     bool m_isHandlingTextEvent = false;
 
-    static wxCursor s_labelCursor;
+    static MyCursorSet s_labelCursor;
 
 private:
     void DoEndEditing();

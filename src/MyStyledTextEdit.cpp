@@ -1513,11 +1513,7 @@ MyStyledTextEdit::MyStyledTextEdit(wxWindow* parent, wxWindowID id,
     // Initialize the timer (binding it to this window instance)
     m_timer.SetOwner(this);
 
-    // Thread-safe / runtime initialization of the static shared cursor
-    if (!s_ibeamCursor.IsOk()) {
-        s_ibeamCursor = wxCursor(wxCURSOR_IBEAM);
-    }
-    SetCursor(s_ibeamCursor);
+    SetCursor(wxCursor(wxCURSOR_IBEAM));
 
     // Setup default text attributes
     m_defaultAttr = MyTextAttr::GetDefaultTextAttr();

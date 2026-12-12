@@ -65,13 +65,13 @@ public:
     MyPoint2D m_mouseUpPos;
     unsigned long m_mouseUpTime;
 
-    static wxCursor s_lassoCursor;
-    static wxCursor s_lassoCursorPlus;
-    static wxCursor s_horizontalCursor;
-    static wxCursor s_verticalCursor;
-    static wxCursor s_northWestCursor;
-    static wxCursor s_northEastCursor;
-    static wxCursor s_handCursor;
-    static wxCursor s_handCursorPlus;
-    static wxCursor s_rotateCursor;
+    static MyCursorSet s_lassoCursor;
+    static MyCursorSet s_lassoCursorPlus;
+    static MyCursorSet s_horizontalCursor;
+    static MyCursorSet s_verticalCursor;
+    static MyCursorSet s_northWestCursor;
+    static MyCursorSet s_northEastCursor;
+    static MyCursorSet s_handCursor;
+    static MyCursorSet s_handCursorPlus;
+    static MyCursorSet s_rotateCursor;
 };

@@ -120,7 +120,7 @@ void RectShapeToolSet::DoMouseUp(wxMouseEvent& event, MyPoint2D pos)
 
     if (!shape || m_originalObjectCount >= m_doc->m_objects.size())
         return;
-    const double threshold = 4.0 / m_doc->m_controller->m_canvas->m_scale;
+    const double threshold = 4.0 / m_doc->m_controller->m_canvas->m_scaleDIP;
     const bool valid = std::abs(pos.m_x - m_dragStartPos.m_x) >= threshold &&
         std::abs(pos.m_y - m_dragStartPos.m_y) >= threshold;
     m_doc->m_controller->SetNeedsDisplay(shape->m_mouseBoundRect);

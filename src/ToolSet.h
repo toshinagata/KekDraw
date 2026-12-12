@@ -4,6 +4,11 @@
 #include "CObject.h"
 #include "MyStyledTextEdit.h"
 
+#include <wx/image.h>
+#include <wx/cursor.h>
+#include <map>
+#include <algorithm>
+
 class Document;
 
 //  Enum for toolset type
@@ -20,6 +25,35 @@ enum class ToolSetType {
     Curve,
     Caption,
     Eraser
+};
+
+class MyCursorSet
+{
+public:
+    //  Default constructor
+    MyCursorSet() {}
+
+    /**
+     * @param pngPath        Path to a high-resolution PNG (e.g., 128x128 or 256x256).
+     * @param hotSpotX       Hotspot X coordinate relative to the base size.
+     * @param hotSpotY       Hotspot Y coordinate relative to the base size.
+     * @param baseSize       Logical size of the cursor at 100% (1.0) DPI scaling. Default is 16x16.
+     */
+    MyCursorSet(const wxString& pngPath, int hotSpotX, int hotSpotY, wxSize baseSize = wxSize(16, 16));
+
+    /**
+     * Returns a cached or newly scaled wxCursor for the given DPI scaling factor.
+     */
+    wxCursor GetCursor(double dpiScaling);
+
+    void ClearCache();
+    bool IsOk() const { return m_masterImage.IsOk(); }
+
+private:
+    wxImage m_masterImage;
+    wxPoint m_baseHotSpot;
+    wxSize  m_baseSize;
+    std::map<int, wxCursor> m_cache;
 };
 
 class ToolSet
@@ -48,6 +82,8 @@ public:
     virtual bool CanRedoInternal() const { return false; }
     virtual void UndoInternal() {}
     virtual void RedoInternal() {}
+
+    wxCursor CursorForCanvas(MyCursorSet &cursorSet);
 
     Document *m_doc = nullptr;
     CObjPtr m_mouseObject;

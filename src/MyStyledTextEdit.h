@@ -353,7 +353,7 @@ private:
 
     // Static member
     // Initialized as an invalid cursor and later a real IBeam cursor will be loaded at runtime
-    static inline wxCursor s_ibeamCursor;
+    //static inline wxCursor s_ibeamCursor;
 
     // Data-Model Instance
     MyStyledText m_textData;

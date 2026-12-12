@@ -5,19 +5,15 @@
 #include "MyBitmapButton.h"
 #include "MyApp.h"
 
-wxCursor LabelToolSet::s_labelCursor;
+MyCursorSet LabelToolSet::s_labelCursor;
 
 wxCursor LabelToolSet::GetCursor()
 {
     if (!s_labelCursor.IsOk()) {
-        wxImage image;
         wxString dir = MyApp::GetResourceDir() + "/images/";
-        image = wxImage(dir + "label16.png", wxBITMAP_TYPE_PNG);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-        LabelToolSet::s_labelCursor = wxCursor(image);
+        s_labelCursor = MyCursorSet(dir + "label16.png", 8, 8);
     }
-    return s_labelCursor;
+    return CursorForCanvas(s_labelCursor);
 }
 
 void LabelToolSet::DoMouseDown(wxMouseEvent &event, MyPoint2D pos)

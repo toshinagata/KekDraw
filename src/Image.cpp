@@ -189,9 +189,9 @@ void Image::SetPlacement(Document* doc, MyPoint2D center)
     if (doc && doc->m_controller && doc->m_controller->m_canvas) {
         auto* canvas = doc->m_controller->m_canvas;
         const wxSize client = canvas->GetClientSize();
-        const double scale = std::max(0.01, canvas->m_scale);
-        availableWidth = client.GetWidth() / scale;
-        availableHeight = client.GetHeight() / scale;
+        const double scaleDIP = std::max(0.01, canvas->m_scaleDIP);
+        availableWidth = client.GetWidth() / scaleDIP;
+        availableHeight = client.GetHeight() / scaleDIP;
     }
     const double factor = std::min({1.0,
         availableWidth * 0.85 / m_image.GetWidth(),
@@ -325,10 +325,10 @@ void Image::UpdateBoundsForDoc(Document* doc)
     m_bounds = {p0, p1, p2, p3};
     m_boundPara = {p0, p1 - p0, p3 - p0};
     m_mouseBounds = m_bounds;
-    const double scale = doc && doc->m_controller && doc->m_controller->m_canvas
-        ? std::max(0.01, doc->m_controller->m_canvas->m_scale) : 1.0;
+    const double scaleDIP = doc && doc->m_controller && doc->m_controller->m_canvas
+        ? std::max(0.01, doc->m_controller->m_canvas->m_scaleDIP) : 1.0;
     m_mouseBoundRect = MyRect2D::RectEnclosingPoints(m_mouseBounds);
-    m_mouseBoundRect.Inset(-3.0 / scale, -3.0 / scale);
+    m_mouseBoundRect.Inset(-3.0 / scaleDIP, -3.0 / scaleDIP);
 }
 
 void Image::DrawForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D rect,
@@ -338,7 +338,7 @@ void Image::DrawForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D rect,
         return;
     if (!doc || !doc->m_controller || !doc->m_controller->m_canvas)
         return;
-    const double scale = doc->m_controller->m_canvas->m_scale;
+    const double scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
     const bool exporting = GetDrawingMode() == DrawingMode::PDFExport ||
         GetDrawingMode() == DrawingMode::SVGExport ||
         GetDrawingMode() == DrawingMode::BitmapExport;
@@ -414,8 +414,8 @@ void Image::DrawForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D rect,
     };
     if (m_trimPreview && !resampled) {
         const double cp = std::abs(m_para.v1.GetCrossProduct(m_para.v2));
-        const double unitX = m_para.v1.GetVectorLength() * height / cp / scale;
-        const double unitY = m_para.v2.GetVectorLength() * width / cp / scale;
+        const double unitX = m_para.v1.GetVectorLength() * height / cp / scaleDIP;
+        const double unitY = m_para.v2.GetVectorLength() * width / cp / scaleDIP;
         drawImage(0.0, 0.0, width, height);
         wxColour shade(0, 0, 0, 128);
         gc->SetPen(*wxTRANSPARENT_PEN);
@@ -479,14 +479,14 @@ int Image::HitTestInDoc(MyPoint2D pos, Document* doc)
     if (!DocPointToImage(pos, &pixel))
         return 0;
     if (m_trimPreview) {
-        double scale = 1.0;
+        double scaleDIP = 1.0;
         if (doc && doc->m_controller && doc->m_controller->m_canvas)
-            scale = doc->m_controller->m_canvas->m_scale;
+            scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
         const double width = GetImageWidth();
         const double height = GetImageHeight();
         const double cp = std::abs(m_para.v1.GetCrossProduct(m_para.v2));
-        const double unitX = m_para.v1.GetVectorLength() * height / cp / scale;
-        const double unitY = m_para.v2.GetVectorLength() * width / cp / scale;
+        const double unitX = m_para.v1.GetVectorLength() * height / cp / scaleDIP;
+        const double unitY = m_para.v2.GetVectorLength() * width / cp / scaleDIP;
         int ix = std::floor((pixel.m_x - m_trimX + unitX * 3.0) * 5
             / (m_trimWidth + unitX * 6.0));
         int iy = std::floor((pixel.m_y - m_trimY + unitY * 3.0) * 5

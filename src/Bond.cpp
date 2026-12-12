@@ -377,9 +377,9 @@ void Bond::UpdateBoundsForDoc(Document *doc)
     m_bounds = EnclosingPolygon(doc, wid);
     MyRect2D r = MyRect2D::RectEnclosingPoints(m_bounds);
     m_boundPara = { r.GetLeftTop(), MyPoint2D(r.m_width, 0.0), MyPoint2D(0.0, r.m_height) };
-    double scale = doc->m_controller->m_canvas->m_scale;
-    if (wid < 5.0 / scale)
-        wid = 5.0 / scale;
+    double scaleDIP = doc->m_controller->m_canvas->m_scaleDIP;
+    if (wid < 5.0 / scaleDIP)
+        wid = 5.0 / scaleDIP;
     m_mouseBounds = EnclosingPolygon(doc, wid);
     m_mouseBoundRect = MyRect2D::RectEnclosingPoints(m_mouseBounds);
 }

@@ -8,10 +8,10 @@
 #include "Document.h"
 #include "Canvas.h"
 
-wxCursor ImageTrimToolSet::s_trimHorizontalCursor;
-wxCursor ImageTrimToolSet::s_trimVerticalCursor;
-wxCursor ImageTrimToolSet::s_trimNorthWestCursor;
-wxCursor ImageTrimToolSet::s_trimNorthEastCursor;
+MyCursorSet ImageTrimToolSet::s_trimHorizontalCursor;
+MyCursorSet ImageTrimToolSet::s_trimVerticalCursor;
+MyCursorSet ImageTrimToolSet::s_trimNorthWestCursor;
+MyCursorSet ImageTrimToolSet::s_trimNorthEastCursor;
 
 ImageTrimToolSet::ImageTrimToolSet(Document* doc, std::shared_ptr<Image> image)
     : ToolSet(doc), m_image(std::move(image))
@@ -29,22 +29,10 @@ wxCursor ImageTrimToolSet::GetCursor()
     if (!s_trimHorizontalCursor.IsOk()) {
         wxImage image;
         wxString dir = MyApp::GetResourceDir() + "/images/";
-        image = wxImage(dir + "trim_horizontal16.png", wxBITMAP_TYPE_PNG);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-        ImageTrimToolSet::s_trimHorizontalCursor = wxCursor(image);
-        image = wxImage(dir + "trim_vertical16.png", wxBITMAP_TYPE_PNG);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-        ImageTrimToolSet::s_trimVerticalCursor = wxCursor(image);
-        image = wxImage(dir + "trim_northwest16.png", wxBITMAP_TYPE_PNG);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-        ImageTrimToolSet::s_trimNorthWestCursor = wxCursor(image);
-        image = wxImage(dir + "trim_northeast16.png", wxBITMAP_TYPE_PNG);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-        ImageTrimToolSet::s_trimNorthEastCursor = wxCursor(image);
+        s_trimHorizontalCursor = MyCursorSet(dir + "trim_horizontal16.png", 8, 8);
+        s_trimVerticalCursor = MyCursorSet(dir + "trim_vertical16.png", 8, 8);
+        s_trimNorthWestCursor = MyCursorSet(dir + "trim_northwest16.png", 8, 8);
+        s_trimNorthEastCursor = MyCursorSet(dir + "trim_northeast16.png", 8, 8);
     }
     if (m_mouseObjectHit > 0) {
         const auto &para = m_image->m_para;
@@ -73,13 +61,13 @@ wxCursor ImageTrimToolSet::GetCursor()
             double angle = std::atan2(v.m_y, v.m_x);
             int i = (int)(std::floor(angle * 4 / PI + 4.5)) % 4;
             if (i == 0)
-                return s_trimVerticalCursor;
+                return CursorForCanvas(s_trimVerticalCursor);
             else if (i == 1)
-                return s_trimNorthEastCursor;
+                return CursorForCanvas(s_trimNorthEastCursor);
             else if (i == 2)
-                return s_trimHorizontalCursor;
+                return CursorForCanvas(s_trimHorizontalCursor);
             else
-                return s_trimNorthWestCursor;
+                return CursorForCanvas(s_trimNorthWestCursor);
         }
     }
     return wxCursor(wxCURSOR_CROSS);
@@ -178,13 +166,13 @@ void ImageTrimToolSet::UpdateCrop(MyPoint2D docPoint)
 
 void ImageTrimToolSet::DoMouseDragging(wxMouseEvent& event, MyPoint2D pos)
 {
-    double scale = (m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas ?
-        m_doc->m_controller->m_canvas->m_scale : 1.0);
+    double scaleDIP = (m_doc && m_doc->m_controller && m_doc->m_controller->m_canvas ?
+        m_doc->m_controller->m_canvas->m_scaleDIP : 1.0);
     ToolSet::DoMouseDragging(event, pos);
     if (m_dragging) {
         MyPoint2D current;
         if (std::abs(pos.m_x - m_dragStartPos.m_x) + 
-            std::abs(pos.m_y - m_dragStartPos.m_y) > 1.0 / scale) {
+            std::abs(pos.m_y - m_dragStartPos.m_y) > 1.0 / scaleDIP) {
             m_hasDragged = true;
             UpdateCrop(pos);
         }

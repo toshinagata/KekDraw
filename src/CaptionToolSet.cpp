@@ -4,19 +4,15 @@
 #include "Canvas.h"
 #include "MyApp.h"
 
-wxCursor CaptionToolSet::s_captionCursor;
+MyCursorSet CaptionToolSet::s_captionCursor;
 
 wxCursor CaptionToolSet::GetCursor()
 {
     if (!s_captionCursor.IsOk()) {
-        wxImage image;
         wxString dir = MyApp::GetResourceDir() + "/images/";
-        image = wxImage(dir + "caption16.png", wxBITMAP_TYPE_PNG);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-        image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-        CaptionToolSet::s_captionCursor = wxCursor(image);
+        s_captionCursor = MyCursorSet(dir + "caption16.png", 8, 8);
     }
-    return s_captionCursor;
+    return CursorForCanvas(s_captionCursor);
 }
 
 void CaptionToolSet::DoMouseDown(wxMouseEvent &event, MyPoint2D pos)
@@ -64,7 +60,7 @@ void CaptionToolSet::DoMouseDown(wxMouseEvent &event, MyPoint2D pos)
         delete mgc;
         mo->m_pos = MyPoint2D(pos.m_x, pos.m_y + (h - d));
         mo->UpdateBoundsForDoc(m_doc);
-        textBound = mo->m_styledText.EnclosingRect();
+        textBound = MyRect2D{pos.m_x, pos.m_y, w, h};
         m_doc->GetUndoManager().SetUndoEnabled(false);
         m_doc->InsertAnObjectAtIndex(m_captionObject, m_doc->m_objects.size(), false);
         m_doc->GetUndoManager().SetUndoEnabled(true);

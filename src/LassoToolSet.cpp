@@ -3,56 +3,29 @@
 #include "Document.h"
 #include "Controller.h"
 
-wxCursor LassoToolSet::s_lassoCursor;
-wxCursor LassoToolSet::s_lassoCursorPlus;
-wxCursor LassoToolSet::s_horizontalCursor;
-wxCursor LassoToolSet::s_verticalCursor;
-wxCursor LassoToolSet::s_northWestCursor;
-wxCursor LassoToolSet::s_northEastCursor;
-wxCursor LassoToolSet::s_handCursor;
-wxCursor LassoToolSet::s_handCursorPlus;
-wxCursor LassoToolSet::s_rotateCursor;
+MyCursorSet LassoToolSet::s_lassoCursor;
+MyCursorSet LassoToolSet::s_lassoCursorPlus;
+MyCursorSet LassoToolSet::s_horizontalCursor;
+MyCursorSet LassoToolSet::s_verticalCursor;
+MyCursorSet LassoToolSet::s_northWestCursor;
+MyCursorSet LassoToolSet::s_northEastCursor;
+MyCursorSet LassoToolSet::s_handCursor;
+MyCursorSet LassoToolSet::s_handCursorPlus;
+MyCursorSet LassoToolSet::s_rotateCursor;
 
 void LassoToolSet::InitLassoCursors()
 {
     wxImage image;
     wxString dir = MyApp::GetResourceDir() + "/images/";
-    image = wxImage(dir + "lasso16.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 6);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_lassoCursor = wxCursor(image);
-    image = wxImage(dir + "lasso16plus.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 6);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_lassoCursorPlus = wxCursor(image);
-    image = wxImage(dir + "horizontal_expand16.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_horizontalCursor = wxCursor(image);
-    image = wxImage(dir + "vertical_expand16.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_verticalCursor = wxCursor(image);
-    image = wxImage(dir + "northwest_expand16.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_northWestCursor = wxCursor(image);
-    image = wxImage(dir + "northeast_expand16.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_northEastCursor = wxCursor(image);
-    image = wxImage(dir + "hand16.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_handCursor = wxCursor(image);
-    image = wxImage(dir + "hand16plus.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_handCursorPlus = wxCursor(image);
-    image = wxImage(dir + "rotate16.png", wxBITMAP_TYPE_PNG);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 8);
-    image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, 8);
-    LassoToolSet::s_rotateCursor = wxCursor(image);
+    s_lassoCursor = MyCursorSet(dir + "lasso16.png", 6, 8);
+    s_lassoCursorPlus = MyCursorSet(dir + "lasso16plus.png", 6, 8);
+    s_horizontalCursor = MyCursorSet(dir + "horizontal_expand16.png", 8, 8);
+    s_verticalCursor = MyCursorSet(dir + "vertical_expand16.png", 8, 8);
+    s_northWestCursor = MyCursorSet(dir + "northwest_expand16.png", 8, 8);
+    s_northEastCursor = MyCursorSet(dir + "northeast_expand16.png", 8, 8);
+    s_handCursor = MyCursorSet(dir + "hand16.png", 8, 8);
+    s_handCursorPlus = MyCursorSet(dir + "hand16plus.png", 8, 8);
+    s_rotateCursor = MyCursorSet(dir + "rotate16.png", 8, 8);
 }
 
 LassoToolSet::LassoToolSet(Document *doc)
@@ -71,9 +44,9 @@ wxCursor LassoToolSet::GetCursor()
     switch (m_selectionHandle) {
         case HIT_NONE:
             if (m_optionDown)
-                return s_handCursorPlus;
+                return CursorForCanvas(s_handCursorPlus);
             else
-                return s_handCursor;
+                return CursorForCanvas(s_handCursor);
         case HIT_TOP_LEFT:
         case HIT_BOTTOM_RIGHT:
             v = para.v1 - para.v2;
@@ -91,7 +64,7 @@ wxCursor LassoToolSet::GetCursor()
             v = para.v2;
             break;
         case HIT_ROTATION_KNOB:
-            return s_rotateCursor;
+            return CursorForCanvas(s_rotateCursor);
         default:
             break;
     }
@@ -99,24 +72,24 @@ wxCursor LassoToolSet::GetCursor()
         double angle = std::atan2(v.m_y, v.m_x);
         int i = (int)(std::floor(angle * 4 / PI + 4.5)) % 4;
         if (i == 0)
-            return s_verticalCursor;
+            return CursorForCanvas(s_verticalCursor);
         else if (i == 1)
-            return s_northEastCursor;
+            return CursorForCanvas(s_northEastCursor);
         else if (i == 2)
-            return s_horizontalCursor;
+            return CursorForCanvas(s_horizontalCursor);
         else
-            return s_northWestCursor;
+            return CursorForCanvas(s_northWestCursor);
     }
     if (!m_mouseObject.expired()) {
         if (m_shiftDown)
-            return s_handCursorPlus;
+            return CursorForCanvas(s_handCursorPlus);
         else
-            return s_handCursor;
+            return CursorForCanvas(s_handCursor);
     }
     if (m_shiftDown)
-        return s_lassoCursorPlus;
+        return CursorForCanvas(s_lassoCursorPlus);
     else
-        return s_lassoCursor;
+        return CursorForCanvas(s_lassoCursor);
 }
 
 //  MouseDown

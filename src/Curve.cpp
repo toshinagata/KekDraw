@@ -312,10 +312,10 @@ void Curve::UpdateBoundsForDoc(Document* doc)
         maxX = std::max({maxX, command.cpoint1.m_x, command.cpoint2.m_x});
         maxY = std::max({maxY, command.cpoint1.m_y, command.cpoint2.m_y});
     }
-    const double scale = doc && doc->m_controller && doc->m_controller->m_canvas
-        ? doc->m_controller->m_canvas->m_scale : 1.0;
-    const double pad = std::max(kMarkerPixels / std::max(scale, 1e-6),
-        GetWidthWithDoc(doc) * 0.5 + 2.0 / std::max(scale, 1e-6));
+    const double scaleDIP = doc && doc->m_controller && doc->m_controller->m_canvas
+        ? doc->m_controller->m_canvas->m_scaleDIP : 1.0;
+    const double pad = std::max(kMarkerPixels / std::max(scaleDIP, 1e-6),
+        GetWidthWithDoc(doc) * 0.5 + 2.0 / std::max(scaleDIP, 1e-6));
     m_mouseBoundRect = {minX - pad, minY - pad,
         maxX - minX + 2.0 * pad, maxY - minY + 2.0 * pad};
     m_mouseBounds = m_mouseBoundRect.ToPolygon();
@@ -399,10 +399,10 @@ void Curve::DrawSelectionMarkForDoc(Document* doc, MyGraphicsContext* gc,
 {
     if (!gc)
         return;
-    const double scale = doc && doc->m_controller && doc->m_controller->m_canvas
-        ? doc->m_controller->m_canvas->m_scale : 1.0;
+    const double scaleDIP = doc && doc->m_controller && doc->m_controller->m_canvas
+        ? doc->m_controller->m_canvas->m_scaleDIP : 1.0;
     gc->PushState();
-    gc->SetPen(*wxRED, GetWidthWithDoc(doc) + 3.0 / std::max(scale, 1e-6));
+    gc->SetPen(*wxRED, GetWidthWithDoc(doc) + 3.0 / std::max(scaleDIP, 1e-6));
     gc->SetBrush(*wxTRANSPARENT_BRUSH);
     gc->DrawPath(m_path);
     if (m_startMarker.index >= 0)
@@ -420,9 +420,9 @@ void Curve::DrawMouseMarkForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D r
     const bool activeTarget = tool && tool->GetEditingCurve().get() == this &&
         (tool->GetMode() == CurveToolSet::Mode::Create ||
          tool->GetMode() == CurveToolSet::Mode::Edit);
-    const double scale = std::max(doc->m_controller->m_canvas->m_scale, 1e-6);
-    const double markerSize = kMarkerPixels / scale;
-    double hiliteWidth = GetWidthWithDoc(doc) + 6.0 / scale;
+    const double scaleDIP = std::max(doc->m_controller->m_canvas->m_scaleDIP, 1e-6);
+    const double markerSize = kMarkerPixels / scaleDIP;
+    double hiliteWidth = GetWidthWithDoc(doc) + 6.0 / scaleDIP;
     if (activeTarget)
         hiliteWidth = std::max(markerSize * 0.5 + 1, hiliteWidth);
 
@@ -447,14 +447,14 @@ void Curve::DrawMouseMarkForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D r
 
     if (activeTarget) {
         MyPoint2D current = MyPoint2D::Invalid;
-        gc->SetPen(*wxBLACK, 1.0 / scale);
+        gc->SetPen(*wxBLACK, 1.0 / scaleDIP);
         for (const auto& command : *commands) {
             if (command.type == MyPathCommand::Type::MoveTo) {
                 current = command.point;
             } else if (command.type == MyPathCommand::Type::LineTo) {
                 current = command.point;
             } else if (command.type == MyPathCommand::Type::CurveTo && current.IsValid()) {
-                const double cr = kControlMarkerPixels / (2.0 * scale);
+                const double cr = kControlMarkerPixels / (2.0 * scaleDIP);
                 gc->StrokeLine(current.m_x, current.m_y,
                     command.cpoint1.m_x, command.cpoint1.m_y);
                 gc->StrokeLine(command.point.m_x, command.point.m_y,
@@ -471,7 +471,7 @@ void Curve::DrawMouseMarkForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D r
     }
 
     // Draw point markers last, so they cover the point-to-control lines.
-    gc->SetPen(*wxBLACK, 1.0 / scale);
+    gc->SetPen(*wxBLACK, 1.0 / scaleDIP);
     gc->SetBrush(*wxWHITE_BRUSH);
     for (const auto& vertex : vertices) {
         const bool smoothFlag = vertex.smoothIndex < static_cast<int>(m_smoothPoints.size()) &&
@@ -501,15 +501,15 @@ void Curve::DrawMouseMarkForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D r
             preview.AddLineToPoint(tool->m_tempP2);
         wxDash dashes[] = {2, 2};
         gc->SetBrush(*wxTRANSPARENT_BRUSH);
-        gc->SetPen(*wxBLACK, 1.0 / scale, 2, dashes);
+        gc->SetPen(*wxBLACK, 1.0 / scaleDIP, 2, dashes);
         gc->DrawPath(preview);
-        const double r = kControlMarkerPixels / (2.0 * scale);
+        const double r = kControlMarkerPixels / (2.0 * scaleDIP);
         if (tool->m_tempC1.IsValid()) {
             gc->StrokeLine(tool->m_tempP1.m_x, tool->m_tempP1.m_y,
                 tool->m_tempC1.m_x, tool->m_tempC1.m_y);
             gc->StrokeLine(tool->m_tempP2.m_x, tool->m_tempP2.m_y,
                 tool->m_tempC2.m_x, tool->m_tempC2.m_y);
-            gc->SetPen(*wxBLACK, 1.0 / scale);
+            gc->SetPen(*wxBLACK, 1.0 / scaleDIP);
             DrawTriangle(gc, tool->m_tempC1, tool->m_tempC1 - tool->m_tempP1, r);
             gc->DrawEllipse(tool->m_tempC2.m_x - r, tool->m_tempC2.m_y - r,
                 r * 2.0, r * 2.0);
@@ -520,9 +520,9 @@ void Curve::DrawMouseMarkForDoc(Document* doc, MyGraphicsContext* gc, MyRect2D r
 
 int Curve::HitTestInDoc(MyPoint2D pos, Document* doc)
 {
-    const double scale = doc && doc->m_controller && doc->m_controller->m_canvas
-        ? std::max(doc->m_controller->m_canvas->m_scale, 1e-6) : 1.0;
-    const double pointRadius = kMarkerPixels * 0.75 / scale;
+    const double scaleDIP = doc && doc->m_controller && doc->m_controller->m_canvas
+        ? std::max(doc->m_controller->m_canvas->m_scaleDIP, 1e-6) : 1.0;
+    const double pointRadius = kMarkerPixels * 0.75 / scaleDIP;
     const auto* commands = GetCommandList();
     if (!commands)
         return 0;

@@ -106,7 +106,7 @@ bool ColorDesc::FromJsonString(const std::string &str)
 }
 
 GradientPanel::GradientPanel(wxWindow *parent, ColorDesc *colorDescPtr)
-    : wxPanel(parent, wxID_ANY, wxDefaultPosition, wxSize(-1, 60)),
+    : wxPanel(parent, wxID_ANY, wxDefaultPosition, wxSize(-1, parent->FromDIP(60))),
     m_colorDescPtr(colorDescPtr)
 {
     SetSize(wxSize(-1, FromDIP(60)));

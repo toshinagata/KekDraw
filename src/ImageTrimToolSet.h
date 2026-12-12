@@ -33,8 +33,8 @@ private:
     bool m_dragging = false;
     bool m_hasDragged = false;
 
-    static wxCursor s_trimHorizontalCursor;
-    static wxCursor s_trimVerticalCursor;
-    static wxCursor s_trimNorthWestCursor;
-    static wxCursor s_trimNorthEastCursor;
+    static MyCursorSet s_trimHorizontalCursor;
+    static MyCursorSet s_trimVerticalCursor;
+    static MyCursorSet s_trimNorthWestCursor;
+    static MyCursorSet s_trimNorthEastCursor;
 };

@@ -4,6 +4,68 @@
 #include "Canvas.h"
 #include "Atom.h"
 
+MyCursorSet::MyCursorSet(const wxString& pngPath, int hotSpotX, int hotSpotY, wxSize baseSize)
+    : m_baseHotSpot(hotSpotX, hotSpotY), m_baseSize(baseSize)
+{
+    // Load the high-res master image once. Ensure PNG handler is initialized in your app.
+    if (!m_masterImage.LoadFile(pngPath, wxBITMAP_TYPE_PNG) || !m_masterImage.IsOk())
+    {
+        wxLogError("MyCursorSet: Failed to load cursor image from '%s'", pngPath);
+    }
+}
+
+wxCursor MyCursorSet::GetCursor(double dpiScaling)
+{
+    if (!m_masterImage.IsOk())
+    {
+        return wxNullCursor;
+    }
+
+    // Guard against invalid scaling values
+    if (dpiScaling <= 0.0)
+    {
+        dpiScaling = 1.0;
+    }
+
+    // Calculate target pixel dimensions and use targetWidth as the cache key
+    int targetWidth = std::max(1, wxRound(m_baseSize.GetWidth() * dpiScaling));
+    int targetHeight = std::max(1, wxRound(m_baseSize.GetHeight() * dpiScaling));
+
+    // 1. Return cached cursor if it already exists for this pixel width
+    auto it = m_cache.find(targetWidth);
+    if (it != m_cache.end())
+    {
+        return it->second;
+    }
+
+    // 2. Clone and rescale the master image
+    wxImage scaledImg = m_masterImage.Copy();
+    if (scaledImg.GetWidth() != targetWidth || scaledImg.GetHeight() != targetHeight)
+    {
+        // wxIMAGE_QUALITY_HIGH uses Bicubic/Box-averaging for crisp downscaling
+        scaledImg.Rescale(targetWidth, targetHeight, wxIMAGE_QUALITY_HIGH);
+    }
+
+    // 3. Scale hotspot coordinates proportionally and clamp within image bounds
+    int scaledHotX = std::clamp(wxRound(m_baseHotSpot.x * dpiScaling), 0, targetWidth - 1);
+    int scaledHotY = std::clamp(wxRound(m_baseHotSpot.y * dpiScaling), 0, targetHeight - 1);
+
+    scaledImg.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, scaledHotX);
+    scaledImg.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, scaledHotY);
+
+    // 4. Create, cache, and return the wxCursor
+    // Note: wxCursor uses reference counting (COW), so returning by value is cheap.
+    wxCursor cursor(scaledImg);
+    m_cache.emplace(targetWidth, cursor);
+
+    return cursor;
+}
+
+void MyCursorSet::ClearCache()
+{
+    m_cache.clear();
+}
+
 ToolSet::ToolSet(Document *doc)
     : m_doc(doc)
 {
@@ -149,4 +211,12 @@ void ToolSet::CleanUp()
 
 void ToolSet::SetIndexValueFromPopup(int indexValue)
 {
+}
+
+wxCursor ToolSet::CursorForCanvas(MyCursorSet &cursorSet)
+{
+    double dpiScaling = (m_doc && m_doc->m_controller &&
+        m_doc->m_controller->m_canvas ?
+        m_doc->m_controller->m_canvas->GetDPIScaleFactor() : 1.0);
+    return cursorSet.GetCursor(dpiScaling);
 }
