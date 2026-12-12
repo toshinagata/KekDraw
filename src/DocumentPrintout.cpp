@@ -4,7 +4,7 @@
 #include "Canvas.h"
 
 wxSize DocumentPrintout::DrawablePageSize(
-    const wxSize& portraitPaperSize, int orientation, double margin)
+    const wxSize& portraitPaperSize, double margin, int orientation)
 {
     int width = portraitPaperSize.GetWidth();
     int height = portraitPaperSize.GetHeight();
@@ -37,13 +37,14 @@ void DocumentPrintout::ApplyPageSettings(
     settings.orientation = orientation;
     settings.paperSize = PortraitPaperSize(paperSizePoints, orientation);
     settings.pageMargin = std::max(0.0, marginPoints);
-    settings.pageSize = DrawablePageSize(settings.paperSize, orientation, settings.pageMargin);
+    settings.pageSize = DrawablePageSize(settings.paperSize, settings.pageMargin);
     doc->m_isDirty = true;
 
     if (doc->m_controller && doc->m_controller->m_canvas) {
+        //  The scale factor is preserved after page setup
         auto* canvas = doc->m_controller->m_canvas;
-        canvas->m_pageRect = wxRect(0, 0, settings.pageSize.GetWidth(), settings.pageSize.GetHeight());
-        canvas->SetScale(settings.scale);
+        canvas->m_pageRect = wxRect(0, 0,
+            settings.pageSize.GetWidth(), settings.pageSize.GetHeight());
         doc->m_controller->m_frame->Layout();
         doc->m_controller->SetNeedsDisplay({});
     }

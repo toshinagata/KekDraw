@@ -17,7 +17,8 @@ public:
     void GetPageInfo(int *minPage, int *maxPage, int *pageFrom, int *pageTo) override;
     bool OnPrintPage(int page) override;
 
-    static wxSize DrawablePageSize(const wxSize &portraitPaperSize, int orientation, double margin);
+    static wxSize DrawablePageSize(const wxSize &portraitPaperSize, double margin, 
+        int orientation = wxPORTRAIT);
     static wxSize PortraitPaperSize(wxSize size, int orientation);
     static void ApplyPageSettings(Document *doc, int paperId, int orientation, const wxSize &paperSizePoints, double marginPoints);
 
