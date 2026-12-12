@@ -19,6 +19,10 @@ public:
     void SetPen(const wxColour& color, double width = 1.0,
         int ndashes = 0, const wxDash* dashes = nullptr) override;
     void SetBrush(const wxBrush& brush) override;
+    void SetLinearGradientBrush(double x1, double y1, double x2, double y2,
+        const GradientStopList& stops) override;
+    void SetRadialGradientBrush(double x1, double y1, double radius,
+        const GradientStopList& stops) override;
     void SetFont(const wxFont& font, const wxColour& color) override;
     void GetDPI(wxDouble* dpiX, wxDouble* dpiY) override;
     void DrawText(const wxString& text, wxDouble x, wxDouble y) override;
@@ -61,6 +65,7 @@ private:
         wxBrush brush;
         wxFont font;
         wxColour fontColor;
+        std::string gradientFill;
         double penWidth = 1.0;
         Matrix transform;
         std::vector<ClipRect> clips;
@@ -90,5 +95,6 @@ private:
     std::string m_commands;
     std::unordered_map<std::string, std::vector<uint8_t>> m_imageData;
     size_t m_nextClipId = 1;
+    size_t m_nextGradientId = 1;
     MyGraphicsContext *m_mgc = nullptr;  //  Measuring context, used in MyDrawText
 };

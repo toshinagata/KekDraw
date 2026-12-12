@@ -112,6 +112,73 @@ void MySVGGraphicsContext::SetPen(const wxColour& color, double width,
 void MySVGGraphicsContext::SetBrush(const wxBrush& brush)
 {
     m_state.brush = brush;
+    m_state.gradientFill.clear();
+}
+
+void MySVGGraphicsContext::SetLinearGradientBrush(double x1, double y1,
+    double x2, double y2, const GradientStopList& stops)
+{
+    if (stops.size() < 2) {
+        SetBrush(*wxTRANSPARENT_BRUSH);
+        return;
+    }
+
+    const std::string id = "gradient" + std::to_string(m_nextGradientId++);
+    std::ostringstream definition;
+    definition << "<linearGradient id=\"" << id
+        << "\" gradientUnits=\"userSpaceOnUse\""
+        << " x1=\"" << Number(x1) << "\" y1=\"" << Number(y1)
+        << "\" x2=\"" << Number(x2) << "\" y2=\"" << Number(y2) << "\">";
+    auto sortedStops = stops;
+    std::stable_sort(sortedStops.begin(), sortedStops.end(),
+        [](const GradientStop& lhs, const GradientStop& rhs) {
+            return lhs.pos < rhs.pos;
+        });
+    for (const auto& stop : sortedStops) {
+        wxColour color;
+        color.SetRGBA(stop.rgba);
+        definition << "<stop offset=\""
+            << Number(std::clamp(stop.pos, 0.0, 1.0) * 100.0) << "%\""
+            << " stop-color=\"" << ColorString(color) << "\""
+            << " stop-opacity=\"" << OpacityString(color) << "\"/>";
+    }
+    definition << "</linearGradient>";
+    m_definitions += definition.str();
+    m_state.brush = *wxTRANSPARENT_BRUSH;
+    m_state.gradientFill = "url(#" + id + ")";
+}
+
+void MySVGGraphicsContext::SetRadialGradientBrush(double x1, double y1,
+    double radius, const GradientStopList& stops)
+{
+    if (stops.size() < 2) {
+        SetBrush(*wxTRANSPARENT_BRUSH);
+        return;
+    }
+
+    const std::string id = "gradient" + std::to_string(m_nextGradientId++);
+    std::ostringstream definition;
+    definition << "<radialGradient id=\"" << id
+        << "\" gradientUnits=\"userSpaceOnUse\""
+        << " cx=\"" << Number(x1) << "\" cy=\"" << Number(y1)
+        << "\" r=\"" << Number(std::max(0.0, radius)) << "\">";
+    auto sortedStops = stops;
+    std::stable_sort(sortedStops.begin(), sortedStops.end(),
+        [](const GradientStop& lhs, const GradientStop& rhs) {
+            return lhs.pos < rhs.pos;
+        });
+    for (const auto& stop : sortedStops) {
+        wxColour color;
+        color.SetRGBA(stop.rgba);
+        definition << "<stop offset=\""
+            << Number(std::clamp(stop.pos, 0.0, 1.0) * 100.0) << "%\""
+            << " stop-color=\"" << ColorString(color) << "\""
+            << " stop-opacity=\"" << OpacityString(color) << "\"/>";
+    }
+    definition << "</radialGradient>";
+    m_definitions += definition.str();
+    m_state.brush = *wxTRANSPARENT_BRUSH;
+    m_state.gradientFill = "url(#" + id + ")";
 }
 
 void MySVGGraphicsContext::SetFont(const wxFont& font, const wxColour& color)
@@ -503,6 +570,8 @@ std::string MySVGGraphicsContext::StrokeAttributes() const
 
 std::string MySVGGraphicsContext::FillAttributes() const
 {
+    if (!m_state.gradientFill.empty())
+        return "fill=\"" + m_state.gradientFill + "\"";
     if (!m_state.brush.IsOk() || m_state.brush.GetStyle() == wxBRUSHSTYLE_TRANSPARENT)
         return "fill=\"none\"";
     const wxColour color = m_state.brush.GetColour();
