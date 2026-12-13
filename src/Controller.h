@@ -193,6 +193,8 @@ private:
     std::unordered_map<int, std::unique_ptr<ToolSet>> m_toolSetTable;
     ToolSet* m_toolSet = nullptr;
 
+    bool m_isClosing = false;  //  Flag to avoid reentrance of the close handler
+
     bool SaveDocumentToPath(const wxString& path);
     bool LoadDocumentFromPath(const wxString& path);
     void RestoreFocusAfterToolbarSelection();

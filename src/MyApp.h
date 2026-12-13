@@ -11,6 +11,7 @@ class MyApp : public wxApp
 {
 public:
     void OnAbout(wxCommandEvent &event);
+    void HandleExit(wxCommandEvent &event);
     virtual bool OnInit() override;
     virtual int OnExit() override;
     static wxString GetResourceDir();

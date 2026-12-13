@@ -1279,29 +1279,38 @@ void Controller::OnPrint(wxCommandEvent& event)
 //  all GUI elements are destroyed, avoiding crash by accessing freed object.
 void Controller::OnClose(wxCommandEvent& event)
 {
-    //  Ask the parent Document whether it can close or not
-    if (m_doc && m_doc->CanClose()) {
-        // we assume that if m_doc->CanClose() returns true, then m_doc can
-        // just wait for DestroyDocument() to be called, and delete itself there
-        m_frame->Destroy(); 
-    }
+    //  Invoke wxCloseEvent, allowing the handler to veto
+    m_frame->Close(false);
 }
 
 void Controller::OnWindowCloseButton(wxCloseEvent& event)
 {
+    //  Avoid reentrance of this handler
+    if (m_isClosing) {
+        if (event.CanVeto())
+            event.Veto();
+        return;
+    }
     //  Ask the parent Document whether it can close or not
-    if (m_doc && m_doc->CanClose()) {
+    bool canVeto = event.CanVeto();
+    if (m_doc && m_doc->CanClose(canVeto)) {
         // we assume that if m_doc->CanClose() returns true, then m_doc can
         // just wait for DestroyDocument() to be called, and delete itself there
         m_frame->Destroy(); 
-    } else {
+    } else if (canVeto) {
+        m_isClosing = false;
         event.Veto();
+    } else {
+        //  We cannot cancel, so force destroying the window
+        m_frame->Destroy();
     }
 }
 
 void Controller::OnFrameDestroyed(wxWindowDestroyEvent& event)
 {
     //  Check if this event corresponds to destruction of m_frame
+    // (This is critical because child windows of m_frame can also call this handler,
+    // causing premature destruction of the document and the controller)
     if (event.GetEventObject() == m_frame) {
         if (m_doc) {
             //  Ask the document manager to destroy the document, where the Controller will be 

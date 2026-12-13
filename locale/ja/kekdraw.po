@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 18:18+0900\n"
+"POT-Creation-Date: 2026-12-13 11:46+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: Japanese\n"
@@ -495,7 +495,7 @@ msgstr "倍率を入力 (10-5000):"
 msgid "Enter Scale"
 msgstr "倍率を入力"
 
-#: src/Controller.cpp:1169 src/Controller.cpp:2073
+#: src/Controller.cpp:1169 src/Controller.cpp:2082
 msgid "Untitled"
 msgstr "名称未設定"
 
@@ -518,72 +518,72 @@ msgstr "文書の印刷中に問題が発生しました。"
 msgid "Print Error"
 msgstr "印刷エラー"
 
-#: src/Controller.cpp:1542
+#: src/Controller.cpp:1551
 msgid "KekDraw Document"
 msgstr "KekDraw ドキュメント"
 
-#: src/Controller.cpp:2053
+#: src/Controller.cpp:2062
 msgid "SVG files (*.svg)"
 msgstr "SVGファイル (*.svg)"
 
-#: src/Controller.cpp:2054
+#: src/Controller.cpp:2063
 msgid "Export SVG"
 msgstr "SVG書き出し"
 
-#: src/Controller.cpp:2057
+#: src/Controller.cpp:2066
 msgid "PDF files (*.pdf)"
 msgstr "PDFファイル (*.pdf)"
 
-#: src/Controller.cpp:2058
+#: src/Controller.cpp:2067
 msgid "Export PDF"
 msgstr "PDF書き出し"
 
-#: src/Controller.cpp:2062
+#: src/Controller.cpp:2071
 msgid "PNG files (*.png)"
 msgstr "PNGファイル (*.png)"
 
-#: src/Controller.cpp:2063
+#: src/Controller.cpp:2072
 msgid "Export PNG"
 msgstr "PNG書き出し"
 
-#: src/Controller.cpp:2066
+#: src/Controller.cpp:2075
 msgid "JPEG files (*.jpg)"
 msgstr "JPEGファイル (*.jpg)"
 
-#: src/Controller.cpp:2067
+#: src/Controller.cpp:2076
 msgid "Export JPEG"
 msgstr "JPEG書き出し"
 
-#: src/Controller.cpp:2070
+#: src/Controller.cpp:2079
 msgid "|All files (*.*)|*.*"
 msgstr "|すべてのファイル (*.*)|*.*"
 
-#: src/Controller.cpp:2090
+#: src/Controller.cpp:2099
 msgid "There are no selected objects to export."
 msgstr "書き出すオブジェクトが選択されていません。"
 
-#: src/Controller.cpp:2091
+#: src/Controller.cpp:2100
 msgid "Export"
 msgstr "書き出し"
 
-#: src/Controller.cpp:2115
+#: src/Controller.cpp:2124
 msgid "The export folder could not be created."
 msgstr "書き出しフォルダが作成できません。"
 
-#: src/Controller.cpp:2116 src/Controller.cpp:2141 src/Controller.cpp:2149
-#: src/Controller.cpp:2163
+#: src/Controller.cpp:2125 src/Controller.cpp:2150 src/Controller.cpp:2158
+#: src/Controller.cpp:2172
 msgid "Export Failed"
 msgstr "書き出し失敗"
 
-#: src/Controller.cpp:2140
+#: src/Controller.cpp:2149
 msgid "The document or its images could not be exported."
 msgstr "ドキュメントまたは画像が書き出しできませんでした。"
 
-#: src/Controller.cpp:2148
+#: src/Controller.cpp:2157
 msgid "The destination file could not be opened for writing."
 msgstr "書き込み先のファイルがオープンできませんでした。"
 
-#: src/Controller.cpp:2162
+#: src/Controller.cpp:2171
 msgid "The document could not be exported."
 msgstr "ドキュメントが書き出しできませんでした。"
 
@@ -713,11 +713,16 @@ msgstr ""
 "ドキュメントが読み込みできませんでした。\n"
 "%s"
 
-#: src/Document.cpp:789
-msgid "The document is modified. Do you want to save it?"
-msgstr "ドキュメントは変更されています。保存しますか？"
+#: src/Document.cpp:788
+#, c-format
+msgid "The document \"%s\" is modified. Do you want to save it?"
+msgstr "ドキュメント \"%s\" は変更されています。保存しますか？"
 
-#: src/Document.cpp:790
+#: src/Document.cpp:793
+msgid "(This operation cannot be canceled.)"
+msgstr "(この操作はキャンセルできません。)"
+
+#: src/Document.cpp:798
 msgid "Save Change"
 msgstr "変更の保存"
 

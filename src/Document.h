@@ -79,7 +79,8 @@ public:
     //  If this document is modify, ask the user to save it, and if the user canceled
     // then return false. If this document is not modified, or the user agreed to save
     // and successfully saved, then return true.
-    bool CanClose();
+    //  If canVeto is false, then the user cannot cancel, only can save or discard changes.
+    bool CanClose(bool canVeto);
 
     //  Editing methods
     void CreateAnAtom(MyPoint2D pos, std::wstring label = L"");

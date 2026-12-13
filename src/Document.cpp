@@ -781,25 +781,33 @@ void Document::ShowModifiedState()
 
 //  Document closing sequence
 //  See comments on Controller::OnClose().
-bool Document::CanClose()
+bool Document::CanClose(bool canVeto)
 {
     if (GetUndoManager().IsDirty()) {
-        // 「変更を保存しますか？」の標準的なダイアログを表示
+        wxString message = wxString::Format(
+            _("The document \"%s\" is modified. Do you want to save it?"),
+            (const char *)m_name.utf8_str());
+        long style = wxYES_NO | wxCANCEL | wxICON_QUESTION;
+        wxFrame *parent = (m_controller ? m_controller->m_frame : nullptr);
+        if (!canVeto) {
+            message = message + "\n" + _("(This operation cannot be canceled.)");
+            style = wxYES_NO | wxICON_QUESTION;
+        }
         int answer = wxMessageBox(
-            _("The document is modified. Do you want to save it?"),
+            message,
             _("Save Change"),
-            wxYES_NO | wxCANCEL | wxICON_QUESTION,
-            nullptr
+            style,
+            parent
         );
 
         if (answer == wxYES) {
             return m_controller && m_controller->SaveDocument();
         }
-        else if (answer == wxCANCEL) {
-            return false; // 閉じる処理をキャンセル
-        }
+        else if (answer == wxNO) {
+            return true;
+        } else return false;
     }
-    return true; // 変更がない、または「保存しない (wxNO)」が選ばれた場合は閉じてOK
+    return true;
 }
 
 //  Create an atom and append as the last object

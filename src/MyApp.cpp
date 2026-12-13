@@ -223,10 +223,25 @@ bool MyApp::OnInit()
 #endif
 
     Bind(wxEVT_MENU, &MyApp::OnAbout, this, wxID_ABOUT);
+    Bind(wxEVT_MENU, &MyApp::HandleExit, this, wxID_EXIT);
     auto doc = DocumentManager::Get().CreateDocument();
 //    pdfsample();             //  For debug
 //    MyFrame::Create("TEST"); //  For debug
     return true;
+}
+
+void MyApp::HandleExit(wxCommandEvent &event)
+{
+    // Copy the list because closing windows modifies wxTopLevelWindows
+    wxWindowList windows = wxTopLevelWindows;
+    for (wxWindow* win : windows) {
+        // Close(false) allows the window's EVT_CLOSE handler to veto the close
+        // (e.g., if the user clicks "Cancel" on a "Save changes?" dialog).
+        if (!win->Close(false)) {
+            // A window vetoed the close; abort the application exit
+            return;
+        }
+    }
 }
 
 int MyApp::OnExit()
