@@ -1120,9 +1120,9 @@ void Controller::ApplyScale(double scale)
             menu->SetSelection(count - 1);
         }
     }
-
     if (m_canvas)
         m_canvas->SetScale(scale);
+    m_doc->UpdateObjects();
 }
 
 void Controller::ZoomByStep(bool zoomIn)
