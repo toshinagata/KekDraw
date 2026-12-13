@@ -439,7 +439,6 @@ Controller::Controller(wxString title, Document* doc)
     m_frame->Bind(wxEVT_MENU, &Controller::OnFrontBack, this, BRING_TO_FRONT_MENU_ID, SEND_TO_BACK_MENU_ID);
     m_frame->Bind(wxEVT_MENU, &Controller::OnInsertImage, this, INSERT_IMAGE_MENU_ID);
     m_frame->Bind(wxEVT_MENU, &Controller::OnTrimImage, this, TRIM_IMAGE_MENU_ID);
-    m_frame->Bind(wxEVT_MENU, &Controller::OnOpenOnlineDocument, this, OPEN_ONLINE_DOCUMENT_MENU_ID);
 
     m_frame->Bind(wxEVT_UPDATE_UI, &Controller::OnUpdateUI, this);
     m_frame->Bind(wxEVT_CHAR_HOOK, &Controller::OnCharHook, this);
@@ -1532,33 +1531,6 @@ void Controller::OnPaste(wxCommandEvent &event)
     }
     if (tryImageClipboard)
         ImportImageFromClipboard();
-}
-
-void Controller::OnOpenOnlineDocument(wxCommandEvent& event)
-{
-    bool useWebView = true;
-#if defined(__WXMSW__)
-    if (!wxWebView::IsBackendAvailable(wxWebViewBackendEdge))
-        useWebView = false;
-#endif
-
-    wxString localeName = wxLocale::GetLanguageCanonicalName(wxLocale::GetSystemLanguage()).Lower();
-    wxString documentLocale = localeName.StartsWith("ja") ? "ja" : "en";
-    wxString documentPath = MyApp::GetResourceDir() + "/doc/" + documentLocale + "/index.html";
-    wxFileName documentFile(documentPath);
-    if (useWebView) {
-        wxFrame* documentFrame = new wxFrame(m_frame, wxID_ANY,
-            _("KekDraw Document"), wxDefaultPosition, wxSize(900, 700),
-            wxDEFAULT_FRAME_STYLE | wxRESIZE_BORDER);
-        wxWebView* webView = wxWebView::New(documentFrame, wxID_ANY,
-            wxFileName::FileNameToURL(documentFile));
-        wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
-        sizer->Add(webView, 1, wxEXPAND);
-        documentFrame->SetSizer(sizer);
-        documentFrame->Show(true);
-    } else {
-        wxLaunchDefaultBrowser(wxFileName::FileNameToURL(documentFile));
-    }
 }
 
 void Controller::OnInsertImage(wxCommandEvent& event)

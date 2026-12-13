@@ -12,6 +12,7 @@
 #include "MyOwnerDrawnComboBox.h"
 #include "CObject.h"
 #include "MyStyledTextEdit.h"
+#include "MyApp.h"
 
 class Document;
 class Canvas;
@@ -39,7 +40,7 @@ enum {
 };
 
 enum {
-    COPY_AS_SVG_MENU_ID = wxID_HIGHEST + 1,
+    COPY_AS_SVG_MENU_ID = APPID_HIGHEST + 1,
     COPY_AS_PDF_MENU_ID,
     COPY_AS_PNG_JPEG_MENU_ID,
     COPY_AS_MENU_ID,
@@ -57,8 +58,7 @@ enum {
     ZOOM_IN_MENU_ID,
     ZOOM_OUT_MENU_ID,
     INSERT_IMAGE_MENU_ID,
-    TRIM_IMAGE_MENU_ID,
-    OPEN_ONLINE_DOCUMENT_MENU_ID
+    TRIM_IMAGE_MENU_ID
 };
 
 class ImageTrimToolSet;
@@ -132,7 +132,6 @@ public:
     void OnSelectAll(wxCommandEvent &event);
     void OnInsertImage(wxCommandEvent& event);
     void OnTrimImage(wxCommandEvent& event);
-    void OnOpenOnlineDocument(wxCommandEvent& event);
     void OnFinishImageTrim(wxCommandEvent& event);
     void OnCancelImageTrim(wxCommandEvent& event);
     bool ImportImageFromFile(const wxString& path,

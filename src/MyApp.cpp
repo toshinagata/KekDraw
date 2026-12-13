@@ -16,7 +16,11 @@
 #include <wx/textctrl.h>
 #include <wx/stattext.h>
 #include <wx/hyperlink.h>
+#include <thread>
+
 #include "version.h"
+
+#include "yhirose/httplib.h" // Single-header library from yhirose/cpp-httplib
 
 wxIMPLEMENT_APP(MyApp);
 
@@ -154,6 +158,85 @@ private:
 };
 }
 
+// Keep the local server alive for the lifetime of the app once started
+static std::unique_ptr<httplib::Server> s_docServer;
+static int s_docPort = 0;
+
+static wxString StartOrGetLocalDocUrl(const wxString& docRootDir, const wxString& documentLocale)
+{
+    if (!s_docServer) {
+        s_docServer = std::make_unique<httplib::Server>();
+        // Serve the entire doc directory so relative links, CSS, JS, and images all work
+        s_docServer->set_mount_point("/", docRootDir.ToStdString());
+
+        // Bind to 127.0.0.1 on an OS-assigned free ephemeral port
+        s_docPort = s_docServer->bind_to_any_port("127.0.0.1");
+        if (s_docPort > 0) {
+            std::thread([]() {
+                s_docServer->listen_after_bind();
+            }).detach();
+        }
+    }
+
+    if (s_docPort > 0) {
+        return wxString::Format("http://127.0.0.1:%d/%s/index.html", s_docPort, documentLocale);
+    }
+
+    // Last-resort fallback to file:// if localhost binding is blocked
+    wxFileName fallbackFile(docRootDir + "/" + documentLocale + "/index.html");
+    return wxFileName::FileNameToURL(fallbackFile);
+}
+
+void MyApp::OnOpenOnlineDocument(wxCommandEvent& event)
+{
+    // Ignore if a check is already in flight
+    if (m_docRequest.IsOk() && m_docRequest.GetState() == wxWebRequest::State_Active) {
+        return;
+    }
+
+    wxString localeName = wxLocale::GetLanguageCanonicalName(wxLocale::GetSystemLanguage()).Lower();
+    m_pendingDocLocale = localeName.StartsWith("ja") ? "ja" : "en";
+    m_pendingOnlineUrl = wxString::Format(
+        "https://<username>.github.io/KekDraw/doc/%s/index.html", m_pendingDocLocale);
+
+    m_docRequest = wxWebSession::GetDefault().CreateRequest(this, m_pendingOnlineUrl, docRequestID);
+    if (!m_docRequest.IsOk()) {
+        wxLaunchDefaultBrowser(StartOrGetLocalDocUrl(MyApp::GetResourceDir() + "/html/doc", m_pendingDocLocale));
+        return;
+    }
+
+    m_docRequest.SetMethod("HEAD");
+    m_docRequest.Start();
+}
+
+void MyApp::OnDocWebRequestState(wxWebRequestEvent& event)
+{
+    // Ensure this event belongs to our documentation request
+    if (event.GetRequest().GetId() != docRequestID) {
+        event.Skip();
+        return;
+    }
+
+    wxString docRootDir = MyApp::GetResourceDir() + "/html/doc";
+
+    switch (event.GetState()) {
+        case wxWebRequest::State_Completed:
+            if (event.GetResponse().GetStatus() == 200) {
+                wxLaunchDefaultBrowser(m_pendingOnlineUrl);
+            } else {
+                wxLaunchDefaultBrowser(StartOrGetLocalDocUrl(docRootDir, m_pendingDocLocale));
+            }
+            break;
+
+        case wxWebRequest::State_Failed:
+            wxLaunchDefaultBrowser(StartOrGetLocalDocUrl(docRootDir, m_pendingDocLocale));
+            break;
+
+        default:
+            break;
+    }
+}
+
 void MyApp::OnAbout(wxCommandEvent& event)
 {
     wxAboutDialogInfo info;
@@ -224,6 +307,9 @@ bool MyApp::OnInit()
 
     Bind(wxEVT_MENU, &MyApp::OnAbout, this, wxID_ABOUT);
     Bind(wxEVT_MENU, &MyApp::HandleExit, this, wxID_EXIT);
+    Bind(wxEVT_MENU, &MyApp::OnOpenOnlineDocument, this, OPEN_ONLINE_DOCUMENT_MENU_ID);
+    Bind(wxEVT_WEBREQUEST_STATE, &MyApp::OnDocWebRequestState, this);
+
     auto doc = DocumentManager::Get().CreateDocument();
 //    pdfsample();             //  For debug
 //    MyFrame::Create("TEST"); //  For debug
