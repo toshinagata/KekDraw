@@ -246,7 +246,7 @@ set_target_properties(FirstApp PROPERTIES OUTPUT_NAME "KekDraw")
 
 #  Handle Runtime Assets (For local debugging/running)
 #  TODO: consider handling of icon file for Linux target
-set(RESOURCE_DIRS images doc licenses locale)
+set(RESOURCE_DIRS images html licenses locale)
 if(APPLE)
   foreach(DIRNAME ${RESOURCE_DIRS})
     file(GLOB_RECURSE RESOURCE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${DIRNAME}/*")
