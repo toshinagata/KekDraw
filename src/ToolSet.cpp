@@ -215,8 +215,12 @@ void ToolSet::SetIndexValueFromPopup(int indexValue)
 
 wxCursor ToolSet::CursorForCanvas(MyCursorSet &cursorSet)
 {
+#if defined(__WXOSX__)
+    double dpiScaling = 1.0;
+#else
     double dpiScaling = (m_doc && m_doc->m_controller &&
         m_doc->m_controller->m_canvas ?
         m_doc->m_controller->m_canvas->GetDPIScaleFactor() : 1.0);
+#endif
     return cursorSet.GetCursor(dpiScaling);
 }
