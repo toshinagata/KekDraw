@@ -406,6 +406,9 @@ void LassoToolSet::DoMouseDragging(wxMouseEvent &event, MyPoint2D pos)
         m_doc->m_controller->SetNeedsDisplay(m_doc->m_selectionBoundRect);
         m_doc->GetUndoManager().SetUndoEnabled(true);
         m_dragPos = pos;
+        //  TODO: call UpdateObjects and UpdateObjectInfo only occasionally
+        //  by using timer mechanism
+        m_doc->UpdateObjects();
         m_doc->m_controller->UpdateObjectInfo(true);
     } else {
         ToolSet::DoMouseDragging(event, pos);
@@ -529,6 +532,7 @@ void LassoToolSet::DoMouseUp(wxMouseEvent &event, MyPoint2D pos)
     m_originalSelection.clear();
     m_originalNumObjects = 0;
     m_doc->m_controller->m_canvas->SetCursor(GetCursor());
+    m_doc->UpdateObjects();
 }
 
 //  Move selection by arrow keys

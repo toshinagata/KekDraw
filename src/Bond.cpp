@@ -230,7 +230,7 @@ void Bond::CalcTerminalPoints(Document *doc)
         //  Double bond, right align or left align
         //  pi bond is drawn to the right(0) or left(2)
         if (m_attr.m_align == BondAttr::Align::Left) {
-            b2 = (-1) * b2;  //  Orthoganl vector to the left
+            b2 = (-1) * b2;  //  Orthogonal vector to the left
         }
         double margin = sp;
         if (m_attr.m_style == BondStyle::Bold) {
@@ -397,7 +397,7 @@ void Bond::DrawForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D rect, bool 
     //  Atoms and Bonds that are in front of this bond
     std::vector<std::shared_ptr<Atom>> alist;
     std::vector<std::shared_ptr<Bond>> blist;
-    //  Pi-Bonds that share one of the terminal atoms of this bond
+    //  Bonds that share one of the terminal atoms of this bond
     std::vector<std::shared_ptr<Bond>> plist1;
     std::vector<std::shared_ptr<Bond>> plist2;
     wxColour colour;
@@ -452,18 +452,18 @@ void Bond::DrawForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D rect, bool 
             }
         }
     }
-    //  Find pi-bonds that share one terminal atom
+    //  Find bonds that share one terminal atom
     for (auto ob: objects) {
         if (ob->GetType() == ObjectType::Bond) {
             Bond *bp = static_cast<Bond *>(ob.get());
-            if (bp->m_attr.m_multi > 1) {
-                if (compareWeakPtr(bp->m_atom1, m_atom1)
-                    || compareWeakPtr(bp->m_atom2, m_atom1))
-                    plist1.push_back(std::static_pointer_cast<Bond>(ob));
-                else if (compareWeakPtr(bp->m_atom1, m_atom2)
-                    || compareWeakPtr(bp->m_atom2, m_atom2))
-                    plist2.push_back(std::static_pointer_cast<Bond>(ob));
-            }
+            bool share1 = compareWeakPtr(bp->m_atom1, m_atom1)
+                    || compareWeakPtr(bp->m_atom2, m_atom1);
+            bool share2 = compareWeakPtr(bp->m_atom1, m_atom2)
+                    || compareWeakPtr(bp->m_atom2, m_atom2);
+            if (share1)
+                plist1.push_back(std::static_pointer_cast<Bond>(ob));
+            else if (share2)
+                plist2.push_back(std::static_pointer_cast<Bond>(ob));
         }
     }
     //  Construct the bounds list
@@ -544,6 +544,7 @@ void Bond::DrawForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D rect, bool 
     double boldWid = GetBoldWidth(doc);
     int boldIndex = -1;
     int brokenIndex = -1;
+    int mainIndex = -1;  //  The bond line that goes through the atom center
     if (m_attr.m_style == BondStyle::Bold) {
         if (m_attr.m_multi == 1) {
             boldIndex = 0;
@@ -567,7 +568,16 @@ void Bond::DrawForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D rect, bool 
             brokenIndex = 1;
         }
     }
-
+    if (m_attr.m_multi == 1) {
+        mainIndex = 0;
+    } else if (m_attr.m_multi == 2) {
+        if (m_attr.m_align == BondAttr::Align::Left)
+            mainIndex = 1;
+        else if (m_attr.m_align == BondAttr::Align::Right)
+            mainIndex = 0;
+    } else if (m_attr.m_multi == 3) {
+        mainIndex = 1;
+    }
     for (int idx = 0; idx < m_pointPairs.size(); idx++) {
         auto &p = m_pointPairs[idx];
         auto &p1 = p.first;
@@ -578,49 +588,27 @@ void Bond::DrawForDoc(Document *doc, MyGraphicsContext *gc, MyRect2D rect, bool 
             continue;
         double s0 = segment0.first;
         double s1 = segment0.second;
-        /*if (idx == boldIndex) {
-            //  The bold bond is not clipped by other objects
-            double s0 = segment0.first;
-            double s1 = segment0.second;
-            auto vec = a2->m_pos - a1->m_pos;
-            double len = vec.GetVectorLength();
-            if (len < wid / 4)
-                continue;  //  Do not draw anything
-            auto b1 = vec / len;                   //  Unit vector
-            auto b2 = MyPoint2D(-b1.m_y, b1.m_x);  //  Orthogonal vector (to the right)
-            //  The point pair denotes the center line of this bold bond
-            auto &p01 = p.first;
-            auto &p02 = p.second;
-            wxPoint2DDouble points[4];
-            double boldWidth = GetBoldWidth(doc);
-            b2 = b2 * boldWidth;
-            points[0] = p01 + (p02 - p01) * s0 - b2 * 0.5;
-            points[1] = p01 + (p02 - p01) * s1 - b2 * 0.5;
-            points[2] = points[1] + b2;
-            points[3] = points[0] + b2;
-            gc->SetPen(*wxTRANSPARENT_PEN);
-            gc->SetBrush(*wxTheBrushList->FindOrCreateBrush(colour, wxBRUSHSTYLE_SOLID));
-            gc->DrawLines(4, points, wxWINDING_RULE);
-            gc->SetBrush(wxNullBrush);
-            continue;
-        }*/
-        for (auto b: plist1) {
-            for (auto pts1: b->m_pointPairs) {
-                auto st = MyPoint2D::CalcCrossingPoint(p1, p2, pts1.first, pts1.second);
-                if (st.has_value()) {
-                    auto [s, t] = st.value();
-                    if (s > s0 && s < s1 && t >= 0.0 && t <= 1.0)
-                        s0 = s;
+        if (idx != mainIndex) {
+            //  Non-main bond (= pi bond) is truncated if it crosses
+            //  any other bond connected to the terminal atoms
+            for (auto b: plist1) {
+                for (auto pts1: b->m_pointPairs) {
+                    auto st = MyPoint2D::CalcCrossingPoint(p1, p2, pts1.first, pts1.second);
+                    if (st.has_value()) {
+                        auto [s, t] = st.value();
+                        if (s > s0 && s < s1 && t >= 0.0 && t <= 1.0)
+                            s0 = s;
+                    }
                 }
             }
-        }
-        for (auto b: plist2) {
-            for (auto pts2: b->m_pointPairs) {
-                auto st = MyPoint2D::CalcCrossingPoint(p1, p2, pts2.first, pts2.second);
-                if (st.has_value()) {
-                    auto [s, t] = st.value();
-                    if (s > s0 && s < s1 && t >= 0.0 && t <= 1.0)
-                        s1 = s;
+            for (auto b: plist2) {
+                for (auto pts2: b->m_pointPairs) {
+                    auto st = MyPoint2D::CalcCrossingPoint(p1, p2, pts2.first, pts2.second);
+                    if (st.has_value()) {
+                        auto [s, t] = st.value();
+                        if (s > s0 && s < s1 && t >= 0.0 && t <= 1.0)
+                            s1 = s;
+                    }
                 }
             }
         }
