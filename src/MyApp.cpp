@@ -15,7 +15,10 @@
 #include <wx/sizer.h>
 #include <wx/textctrl.h>
 #include <wx/stattext.h>
+#include <wx/snglinst.h>
 #include <wx/hyperlink.h>
+#include <wx/ipc.h>
+#include <wx/tokenzr.h>
 #include <thread>
 
 #include "version.h"
@@ -265,10 +268,81 @@ void MyApp::OnAbout(wxCommandEvent& event)
     dlg.ShowModal();
 }
 
+// Unique identifiers for the lock file and IPC service.
+// On wxMSW, wxIPC uses DDE (service name). On wxGTK, it uses TCP/Unix sockets (port or path).
+const wxString APP_LOCK_NAME = "KekDrawLock-9F8E7D6C";
+#if defined(__WXMSW__)
+const wxString IPC_SERVICE   = "KekDraw-9F8E7D6C"; // DDE service name
+#else
+const wxString IPC_SERVICE   = "4242"; // TCP port (wxGTK)
+#endif
+const wxString IPC_TOPIC     = "OPEN_FILES";
+const wxString ARG_SEPARATOR = "\n";   // Delimiter for serializing arguments
+
+// IPC Connection (Handles data transfer between client and server)
+class AppIPCConnection : public wxConnection {
+public:
+    AppIPCConnection() = default;
+
+    // Called in the FIRST instance when the second instance sends data
+    bool OnExecute(const wxString& topic, const void* data,
+        size_t size, wxIPCFormat format) override {
+        if (topic != IPC_TOPIC) return false;
+
+        // Decode the incoming wxString payload
+        wxString payload = wxConnection::GetTextFromData(data, size, format);
+        wxArrayString files = wxStringTokenize(payload,
+            ARG_SEPARATOR, wxTOKEN_STRTOK);
+
+        // Forward the files to MyApp on the main UI thread
+        wxGetApp().CallAfter([files]() {
+            wxGetApp().HandleIncomingFiles(files);
+        });
+        return true;
+    }
+};
+
+// IPC Server (Runs in the FIRST instance to listen for new launches)
+class AppIPCServer : public wxServer {
+public:
+    wxConnectionBase* OnAcceptConnection(const wxString& topic) override {
+        if (topic == IPC_TOPIC) {
+            return new AppIPCConnection();
+        }
+        return nullptr;
+    }
+};
+
+// IPC Client (Used by the SECOND instance to talk to the first)
+class AppIPCClient : public wxClient {
+public:
+    wxConnectionBase* OnMakeConnection() override {
+        return new AppIPCConnection();
+    }
+};
+
+
 bool MyApp::OnInit()
 {
     //  Set up application name and config
     SetAppName("KekDraw");
+#if defined(__WXGTK__) || defined(__WXMSW__)
+    m_instanceChecker = std::make_unique<wxSingleInstanceChecker>(
+        APP_LOCK_NAME,
+        wxStandardPaths::Get().GetTempDir());
+    if (m_instanceChecker->IsAnotherRunning()) {
+        //  Second instance: send arguments to the first instance
+        //  and exit immediately
+        SendArgumentsToFirstInstance();
+        return false;
+    } else {
+        //  First instance: start the IPC server
+        m_server = std::make_unique<AppIPCServer>();
+        if (!m_server->Create(IPC_SERVICE)) {
+            wxLogWarning("Failed to initialize IPC server.");
+        }
+    }
+#endif
 #if defined(__WXGTK__)
     //  Enforce XDG layout on Linux (~/.config/<appname>)
     wxStandardPaths::Get().SetFileLayout(wxStandardPaths::FileLayout_XDG);
@@ -310,11 +384,70 @@ bool MyApp::OnInit()
     Bind(wxEVT_MENU, &MyApp::OnOpenOnlineDocument, this, OPEN_ONLINE_DOCUMENT_MENU_ID);
     Bind(wxEVT_WEBREQUEST_STATE, &MyApp::OnDocWebRequestState, this);
 
-    auto doc = DocumentManager::Get().CreateDocument();
+    bool openedDocument = false;
+    for (int i = 1; i < argc; ++i) {
+        wxString path = argv[i];
+        if (path.IsEmpty() || path.StartsWith("-")) {
+            continue;
+        }
+        if (DocumentManager::Get().CreateDocument(path)) {
+            openedDocument = true;
+        }
+    }
+    if (!openedDocument) {
+        DocumentManager::Get().CreateDocument();
+    }
 //    pdfsample();             //  For debug
 //    MyFrame::Create("TEST"); //  For debug
     return true;
 }
+
+#if defined(__WXMAC__)
+void MyApp::MacOpenFiles(const wxArrayString &fileNames)
+{
+    HandleIncomingFiles(fileNames);
+}
+#endif
+
+void MyApp::HandleIncomingFiles(const wxArrayString& files)
+{
+    // Open each file (replace with your actual document-loading logic)
+    for (const wxString& path : files) {
+        if (!path.IsEmpty()) {
+            DocumentManager::Get().CreateDocument(path);
+        }
+    }
+}
+
+#if defined(__WXGTK__) || defined(__WXMSW__)
+void MyApp::SendArgumentsToFirstInstance()
+{
+    AppIPCClient client;
+#if defined(__WXMSW__)
+    // wxMSW uses DDE; 127.0.0.1 is not a DDE machine name.
+    const wxString host = "localhost";
+#else
+    // wxGTK uses wxTCPConnection.
+    const wxString host = "127.0.0.1";
+#endif
+    std::unique_ptr<wxConnectionBase> connection(
+        client.MakeConnection(host, IPC_SERVICE, IPC_TOPIC)
+    );
+
+    if (connection) {
+        // Serialize argv[1..argc-1] into a single newline-separated string
+        wxString payload;
+        for (int i = 1; i < argc; ++i) {
+            if (i > 1) payload += ARG_SEPARATOR;
+            payload += argv[i];
+        }
+
+        // Send the arguments (even if empty, so the first instance still raises its window)
+        connection->Execute(payload);
+        connection->Disconnect();
+    }
+}
+#endif
 
 void MyApp::HandleExit(wxCommandEvent &event)
 {
@@ -335,6 +468,10 @@ int MyApp::OnExit()
     if (s_docServer) {
         s_docServer->stop();
     }
+#if defined(__WXGTK__) || defined(__WXMSW__)
+    m_instanceChecker.reset();
+    m_server.reset();
+#endif
     wxConfigBase::Set(nullptr);
     m_fileConfig.reset(); 
     return wxApp::OnExit();

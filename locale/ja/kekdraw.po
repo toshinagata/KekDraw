@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 15:59+0900\n"
+"POT-Creation-Date: 2026-12-17 13:07+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: Japanese\n"
@@ -803,11 +803,11 @@ msgstr "オブジェクト"
 msgid "Properties"
 msgstr "プロパティ"
 
-#: src/MyApp.cpp:36
+#: src/MyApp.cpp:39
 msgid "License file not found at:\n"
 msgstr "ライセンスファイルが見つかりませんでした:\n"
 
-#: src/MyApp.cpp:37
+#: src/MyApp.cpp:40
 #, c-format
 msgid ""
 "\n"
@@ -818,40 +818,40 @@ msgstr ""
 "\n"
 "%s を参照してください"
 
-#: src/MyApp.cpp:61
+#: src/MyApp.cpp:64
 #, c-format
 msgid "About %s"
 msgstr "%s について"
 
-#: src/MyApp.cpp:92
+#: src/MyApp.cpp:95
 msgid "Developers / Components:\n"
 msgstr "開発者 / 利用ライブラリ:\n"
 
-#: src/MyApp.cpp:110
+#: src/MyApp.cpp:113
 msgid "Show License"
 msgstr "ライセンスを表示"
 
-#: src/MyApp.cpp:133
+#: src/MyApp.cpp:136
 msgid "License"
 msgstr "ライセンス"
 
-#: src/MyApp.cpp:244
+#: src/MyApp.cpp:247
 msgid "KekDraw"
 msgstr ""
 
-#: src/MyApp.cpp:246
+#: src/MyApp.cpp:249
 msgid "Drawing Application for Chemical Structures"
 msgstr "化学構造式のためのドローアプリケーション"
 
-#: src/MyApp.cpp:248
+#: src/MyApp.cpp:251
 msgid "Source Code / Website"
 msgstr "ソースコード / ウェブサイト"
 
-#: src/MyApp.cpp:251 src/MyApp.cpp:252
+#: src/MyApp.cpp:254 src/MyApp.cpp:255
 msgid "(wxWindows Library License)"
 msgstr "(wxWindowsライブラリ ライセンス)"
 
-#: src/MyApp.cpp:253
+#: src/MyApp.cpp:256
 msgid "(MIT License)"
 msgstr "(MITライセンス)"
 
