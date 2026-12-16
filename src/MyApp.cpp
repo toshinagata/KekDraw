@@ -197,11 +197,11 @@ void MyApp::OnOpenOnlineDocument(wxCommandEvent& event)
     wxString localeName = wxLocale::GetLanguageCanonicalName(wxLocale::GetSystemLanguage()).Lower();
     m_pendingDocLocale = localeName.StartsWith("ja") ? "ja" : "en";
     m_pendingOnlineUrl = wxString::Format(
-        "https://<username>.github.io/KekDraw/doc/%s/index.html", m_pendingDocLocale);
+        "https://toshinagata.github.io/KekDraw/doc/%s/index.html", m_pendingDocLocale);
 
     m_docRequest = wxWebSession::GetDefault().CreateRequest(this, m_pendingOnlineUrl, docRequestID);
     if (!m_docRequest.IsOk()) {
-        wxLaunchDefaultBrowser(StartOrGetLocalDocUrl(MyApp::GetResourceDir() + "/html/doc", m_pendingDocLocale));
+        wxLaunchDefaultBrowser(StartOrGetLocalDocUrl(MyApp::GetResourceDir() + "/docs/doc", m_pendingDocLocale));
         return;
     }
 
@@ -217,7 +217,7 @@ void MyApp::OnDocWebRequestState(wxWebRequestEvent& event)
         return;
     }
 
-    wxString docRootDir = MyApp::GetResourceDir() + "/html/doc";
+    wxString docRootDir = MyApp::GetResourceDir() + "/docs/doc";
 
     switch (event.GetState()) {
         case wxWebRequest::State_Completed:
@@ -332,6 +332,9 @@ void MyApp::HandleExit(wxCommandEvent &event)
 
 int MyApp::OnExit()
 {
+    if (s_docServer) {
+        s_docServer->stop();
+    }
     wxConfigBase::Set(nullptr);
     m_fileConfig.reset(); 
     return wxApp::OnExit();
@@ -341,10 +344,20 @@ wxString MyApp::GetResourceDir()
 {
 #if defined(__WXMAC__)
     return wxStandardPaths::Get().GetResourcesDir();
-#else
-    wxString appDir = wxStandardPaths::Get().GetExecutablePath();
-    wxString exeDir = wxFileName(appDir).GetPath();
+#elif defined(__WXGTK__)
+    wxString exePath = wxStandardPaths::Get().GetExecutablePath();
+    wxString exeDir = wxFileName(exePath).GetPath();
+    // Check standard Linux / AppImage layout: <prefix>/bin/KekDraw -> <prefix>/share/KekDraw
+    wxFileName shareDir(exeDir + "/../share/KekDraw", "");
+    shareDir.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE);
+    if (wxDirExists(shareDir.GetPath())) {
+        return shareDir.GetPath();
+    }
+    // Fallback for local builds where the resource directories are next to the executable
     return exeDir;
+#else
+    wxString exePath = wxStandardPaths::Get().GetExecutablePath();
+    return wxFileName(exePath).GetPath();
 #endif
 }
 
