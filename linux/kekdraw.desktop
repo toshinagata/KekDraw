@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=KekDraw
+Comment=A drawing application for chemical structures
+Exec=KekDraw
+Icon=KekDraw256
+Categories=Graphics;2DGraphics;
+Terminal=false

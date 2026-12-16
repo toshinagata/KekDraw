@@ -10,7 +10,10 @@
       "name": "linux-base",
       "hidden": true,
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/${presetName}"
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "${sourceDir}/../extlibs"
+      }
     },
     {
       "name": "linux-gxx-debug",
@@ -47,7 +50,8 @@
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++"
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/../extlibs"
       }
     },
     {
@@ -78,7 +82,10 @@
       "name": "msys2-base",
       "hidden": true,
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/${presetName}"
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "${sourceDir}/../extlibs"
+      }
     },
     {
       "name": "msys2-mingw64-debug",
@@ -113,15 +120,18 @@
       "hidden": true,
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
-      "toolchainFile": "${sourceDir}/cross-toolchain.cmake"
+      "toolchainFile": "${sourceDir}/cross-toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "${sourceDir}/../extlibs-cross"
+      }
     },
     {
       "name": "crosswin-debug",
       "inherits": "crosswin-base",
       "condition": {
-        "type": "equals",
-        "lhs": "${hostSystemName}",
-        "rhs": "Linux"
+        "type": "inList",
+        "string": "${hostSystemName}",
+        "list": ["Linux", "Darwin"]
       },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
@@ -131,12 +141,29 @@
       "name": "crosswin-release",
       "inherits": "crosswin-base",
       "condition": {
+        "type": "inList",
+        "string": "${hostSystemName}",
+        "list": ["Linux", "Darwin"]
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "ubuntu22-release",
+      "inherits": "linux-base",
+      "binaryDir": "${sourceDir}/build/ubuntu22-release-docker",
+      "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
         "rhs": "Linux"
       },
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/../extlibs-ubuntu22",
+        "BUILD_APPIMAGE": "ON"
       }
     }
   ],
@@ -172,6 +199,10 @@
     {
       "name": "build-crosswin-release",
       "configurePreset": "crosswin-release"
+    },
+	{
+      "name": "build-ubuntu22-release",
+      "configurePreset": "ubuntu22-release"
     }
   ]
 }
