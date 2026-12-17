@@ -149,7 +149,10 @@ public:
     //  and Controller::OnIdle() will update GUI controls
     void SetSelectionHasChanged(bool hasChanged)
         { m_selectionHasChanged = hasChanged; }
+    void SetDeferUpdateObjectInfo(bool defer)
+        { m_deferUpdateObjectInfo = defer; }
     void OnSelectionChanged();
+
 
     //  Update the InfoNotebook
     void UpdateObjectInfo(bool valueOnly);
@@ -186,6 +189,8 @@ private:
     bool m_selectionHasChanged = false;
     bool m_textLabelSelected = false;
     bool m_captionSelected = false;
+    bool m_deferUpdateObjectInfo = false;
+
     std::unique_ptr<ImageTrimToolSet> m_imageTrimTool;
     ToolSet* m_savedToolSet = nullptr;
     

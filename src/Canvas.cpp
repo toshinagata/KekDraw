@@ -6,6 +6,7 @@
 
 #include <wx/brush.h>
 #include <wx/dnd.h>
+#include <wx/dcbuffer.h>
 
 #include <cmath>
 
@@ -46,6 +47,7 @@ Canvas::Canvas(wxWindow* parent, const wxSize& size, Controller* controller)
     m_scale = m_scaleDIP * FromDIP(96) / 96.0;
     m_pageRect = wxRect(0, 0, size.GetWidth(), size.GetHeight());
     m_canvasRect = wxRect(0, 0, size.GetWidth() * m_scale, size.GetHeight() * m_scale);
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetBackgroundColour(*wxLIGHT_GREY);
     SetVirtualSize(m_canvasRect.width, m_canvasRect.height);
     SetScrollRate(20, 20);
@@ -156,8 +158,10 @@ void Canvas::OnMouseEvents(wxMouseEvent &event)
 
 void Canvas::OnPaint(wxPaintEvent &event)
 {
-    wxPaintDC dc(this);
+    wxAutoBufferedPaintDC dc(this);
     DoPrepareDC(dc);
+    dc.SetBackground(*wxWHITE_BRUSH);
+    dc.Clear();
     std::unique_ptr<MyGraphicsContext> tempGc(MyGraphicsContext::Create(dc));
     MyGraphicsContext *gc = tempGc.get();  //  Will be automatically deleted
     if (gc) {

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 13:07+0900\n"
+"POT-Creation-Date: 2026-12-17 16:24+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: English\n"
@@ -500,7 +500,7 @@ msgstr ""
 msgid "Enter Scale"
 msgstr ""
 
-#: src/Controller.cpp:1168 src/Controller.cpp:2054
+#: src/Controller.cpp:1168 src/Controller.cpp:2053
 msgid "Untitled"
 msgstr ""
 
@@ -521,68 +521,68 @@ msgstr ""
 msgid "Print Error"
 msgstr ""
 
-#: src/Controller.cpp:2034
+#: src/Controller.cpp:2033
 msgid "SVG files (*.svg)"
 msgstr ""
 
-#: src/Controller.cpp:2035
+#: src/Controller.cpp:2034
 msgid "Export SVG"
 msgstr ""
 
-#: src/Controller.cpp:2038
+#: src/Controller.cpp:2037
 msgid "PDF files (*.pdf)"
 msgstr ""
 
-#: src/Controller.cpp:2039
+#: src/Controller.cpp:2038
 msgid "Export PDF"
 msgstr ""
 
-#: src/Controller.cpp:2043
+#: src/Controller.cpp:2042
 msgid "PNG files (*.png)"
 msgstr ""
 
-#: src/Controller.cpp:2044
+#: src/Controller.cpp:2043
 msgid "Export PNG"
 msgstr ""
 
-#: src/Controller.cpp:2047
+#: src/Controller.cpp:2046
 msgid "JPEG files (*.jpg)"
 msgstr ""
 
-#: src/Controller.cpp:2048
+#: src/Controller.cpp:2047
 msgid "Export JPEG"
 msgstr ""
 
-#: src/Controller.cpp:2051
+#: src/Controller.cpp:2050
 msgid "|All files (*.*)|*.*"
 msgstr ""
 
-#: src/Controller.cpp:2071
+#: src/Controller.cpp:2070
 msgid "There are no selected objects to export."
 msgstr ""
 
-#: src/Controller.cpp:2072
+#: src/Controller.cpp:2071
 msgid "Export"
 msgstr ""
 
-#: src/Controller.cpp:2096
+#: src/Controller.cpp:2095
 msgid "The export folder could not be created."
 msgstr ""
 
-#: src/Controller.cpp:2097 src/Controller.cpp:2122 src/Controller.cpp:2130
-#: src/Controller.cpp:2144
+#: src/Controller.cpp:2096 src/Controller.cpp:2121 src/Controller.cpp:2129
+#: src/Controller.cpp:2143
 msgid "Export Failed"
 msgstr ""
 
-#: src/Controller.cpp:2121
+#: src/Controller.cpp:2120
 msgid "The document or its images could not be exported."
 msgstr ""
 
-#: src/Controller.cpp:2129
+#: src/Controller.cpp:2128
 msgid "The destination file could not be opened for writing."
 msgstr ""
 
-#: src/Controller.cpp:2143
+#: src/Controller.cpp:2142
 msgid "The document could not be exported."
 msgstr ""
 

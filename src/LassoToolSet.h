@@ -4,6 +4,8 @@
 #include "MyGeometry.h"
 #include "Canvas.h"
 
+#include <wx/timer.h>
+
 enum class LassoMode {
     None,
     Selecting,
@@ -14,6 +16,7 @@ class LassoToolSet: public ToolSet
 {
 public:
     LassoToolSet(Document *doc);
+    ~LassoToolSet() override;
 
     wxCursor GetCursor() override;
 
@@ -23,6 +26,7 @@ public:
     void MoveSelectionByArrowKeys(double dx, double dy);
     void DoKey(wxKeyEvent &event) override;
     void DoMouseMoving(wxMouseEvent &event, MyPoint2D pos) override;
+    void CleanUp() override;
     ToolSetType GetType() override { return ToolSetType::Lasso; }
 
     static void InitLassoCursors();
@@ -65,6 +69,19 @@ public:
     MyPoint2D m_mouseUpPos;
     unsigned long m_mouseUpTime;
 
+private:
+    void ScheduleUpdate(int mode, int delay);
+    void FlushPendingUpdate();
+    void OnUpdateTimer(wxTimerEvent &event);
+
+    enum TimerMode {
+        None, DragObject, ChangeSelection
+    };
+    wxTimer m_updateTimer;
+    bool m_updatePending = false;
+    int m_updateTimerMode = TimerMode::None;
+
+public:
     static MyCursorSet s_lassoCursor;
     static MyCursorSet s_lassoCursorPlus;
     static MyCursorSet s_horizontalCursor;

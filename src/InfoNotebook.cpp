@@ -3,7 +3,7 @@
 #include "Document.h"
 #include "CObject.h"
 #include "MyColorDialog.h"
-
+#include <wx/wupdlock.h>
 #include <wx/dcmemory.h>
 #include <wx/graphics.h>
 
@@ -120,6 +120,10 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
         m_documentFocus = nullptr;
     else
         m_objectFocus = nullptr;
+
+    //  Freeze updating window until the entire page is reloaded
+    auto locker = std::make_unique<wxWindowUpdateLocker>(page);
+
     page->DestroyChildren();
     m_ctrlMap.clear();
     infoMap.clear();
@@ -286,10 +290,12 @@ void InfoNotebook::ReloadPage(const std::vector<ObjectInfo> &infoList, bool isDo
         }
         sizer->Add(hsizer, 0, wxEXPAND | wxALL, FromDIP(2));
     }
+    locker.reset();
     page->SetSizer(sizer, true);
     page->FitInside();
     page->Layout();
     page->AdjustScrollbars();
+    CallAfter([page]() { page->Refresh(false); });
 }
 
 void InfoNotebook::OnPageChanging(wxBookCtrlEvent& event)
@@ -400,6 +406,9 @@ void InfoNotebook::UpdateValue(const ObjectInfo &info)
 
 void InfoNotebook::UpdateValues(const std::vector<ObjectInfo> &infoList)
 {
+    //  Freeze updating window until all page is reloaded
+    wxWindowUpdateLocker lock(GetCurrentPage());
+
     for (auto info: infoList)
         UpdateValue(info);
 }

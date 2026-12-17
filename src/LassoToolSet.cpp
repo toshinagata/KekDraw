@@ -29,12 +29,54 @@ void LassoToolSet::InitLassoCursors()
 }
 
 LassoToolSet::LassoToolSet(Document *doc)
-    :ToolSet(doc)
+    :ToolSet(doc), m_updateTimer(this)
 {
     if (!s_lassoCursor.IsOk()) {
         InitLassoCursors();
     }
     m_mouseUpPos = MyPoint2D::Invalid;
+    Bind(wxEVT_TIMER, &LassoToolSet::OnUpdateTimer, this, m_updateTimer.GetId());
+}
+
+LassoToolSet::~LassoToolSet()
+{
+    m_updateTimer.Stop();
+}
+
+void LassoToolSet::ScheduleUpdate(int mode, int delay)
+{
+    m_updatePending = true;
+    m_updateTimerMode = mode;
+    if (!m_updateTimer.IsRunning())
+        m_updateTimer.StartOnce(delay);
+}
+
+void LassoToolSet::FlushPendingUpdate()
+{
+    if (!m_updatePending)
+        return;
+
+    m_updateTimer.Stop();
+    m_updatePending = false;
+    if (!m_doc)
+        return;
+
+    if (m_updateTimerMode == TimerMode::ChangeSelection) {
+        if (m_doc->m_controller) {
+            m_doc->m_controller->SetDeferUpdateObjectInfo(false);
+            m_doc->m_controller->UpdateObjectInfo(false);
+        }
+    } else if (m_updateTimerMode == TimerMode::DragObject) {
+        m_doc->UpdateObjects();
+        if (m_doc->m_controller)
+            m_doc->m_controller->UpdateObjectInfo(true);
+    }
+    m_updateTimerMode = TimerMode::None;
+}
+
+void LassoToolSet::OnUpdateTimer(wxTimerEvent&)
+{
+    FlushPendingUpdate();
 }
 
 wxCursor LassoToolSet::GetCursor()
@@ -238,7 +280,9 @@ void LassoToolSet::DoMouseDragging(wxMouseEvent &event, MyPoint2D pos)
                     selected.push_back((CObjPtr)(b));
                 }
             }
+            m_doc->m_controller->SetDeferUpdateObjectInfo(true);
             m_doc->ChangeSelection(selected);
+            ScheduleUpdate(TimerMode::ChangeSelection, 100);
         }
     } else if (m_lassoMode == LassoMode::Dragging) {
         //  Move/scale the selection
@@ -406,10 +450,7 @@ void LassoToolSet::DoMouseDragging(wxMouseEvent &event, MyPoint2D pos)
         m_doc->m_controller->SetNeedsDisplay(m_doc->m_selectionBoundRect);
         m_doc->GetUndoManager().SetUndoEnabled(true);
         m_dragPos = pos;
-        //  TODO: call UpdateObjects and UpdateObjectInfo only occasionally
-        //  by using timer mechanism
-        m_doc->UpdateObjects();
-        m_doc->m_controller->UpdateObjectInfo(true);
+        ScheduleUpdate(TimerMode::DragObject, 100);
     } else {
         ToolSet::DoMouseDragging(event, pos);
     }
@@ -523,6 +564,11 @@ void LassoToolSet::DoMouseUp(wxMouseEvent &event, MyPoint2D pos)
     } else {
         ToolSet::DoMouseUp(event, pos);
     }
+
+    m_updateTimer.Stop();
+    m_updatePending = true;
+    FlushPendingUpdate();
+
     m_lassoMode = LassoMode::None;
     m_dragStartPos = MyPoint2D();
     //  m_shiftDown and m_optionDown are not cleared here, because on double-click
@@ -532,7 +578,13 @@ void LassoToolSet::DoMouseUp(wxMouseEvent &event, MyPoint2D pos)
     m_originalSelection.clear();
     m_originalNumObjects = 0;
     m_doc->m_controller->m_canvas->SetCursor(GetCursor());
-    m_doc->UpdateObjects();
+}
+
+void LassoToolSet::CleanUp()
+{
+    m_updateTimer.Stop();
+    m_updatePending = true;
+    FlushPendingUpdate();
 }
 
 //  Move selection by arrow keys

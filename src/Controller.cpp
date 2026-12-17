@@ -1437,9 +1437,8 @@ void Controller::OnIdle(wxIdleEvent &event)
     if (m_doc) m_doc->GetUndoManager().EndUndoGrouping();
 
     //  Handle GUI update for changing selection
-    if (m_selectionHasChanged) {
+    if (m_selectionHasChanged && !m_deferUpdateObjectInfo) {
         OnSelectionChanged();
-        m_selectionHasChanged = false;
     }
 }
 
@@ -2203,9 +2202,15 @@ void Controller::OnFrontBack(wxCommandEvent &event)
 
 void Controller::OnSelectionChanged()
 {
-    //  If we are editing text, then do nothing
-    if (m_toolSet && m_toolSet->EditingText())
+    //  If selection has not changed, then do nothing
+    if (!m_selectionHasChanged)
         return;
+    
+    //  If we are editing text, then do nothing
+    if (m_toolSet && m_toolSet->EditingText()) {
+        m_selectionHasChanged = false;
+        return;
+    }
 
     //  Update text controls to reflect the current selection
     //  Scan the selection and set m_textLabelSelected/m_captionSelected
@@ -2332,6 +2337,9 @@ void Controller::OnSelectionChanged()
 
     //  Update infoNotebook
     UpdateObjectInfo(false);
+
+    //  Clear flag
+    m_selectionHasChanged = false;
 }
 
 void Controller::UpdateObjectInfo(bool valueOnly)

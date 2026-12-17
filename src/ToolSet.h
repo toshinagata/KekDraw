@@ -6,6 +6,7 @@
 
 #include <wx/image.h>
 #include <wx/cursor.h>
+#include <wx/event.h>
 #include <map>
 #include <algorithm>
 
@@ -56,7 +57,7 @@ private:
     std::map<int, wxCursor> m_cache;
 };
 
-class ToolSet
+class ToolSet : public wxEvtHandler
 {
 public:
     ToolSet(Document *doc);

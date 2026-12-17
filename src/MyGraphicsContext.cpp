@@ -616,6 +616,17 @@ MyGraphicsContext *MyGraphicsContext::Create(const wxWindowDC &dc)
     return mygc;
 }
 
+MyGraphicsContext *MyGraphicsContext::Create(const wxAutoBufferedPaintDC &dc)
+{
+    MyGraphicsContext *mygc = new MyGraphicsContext();
+    mygc->gc = wxGraphicsContext::Create(dc);
+    if (!mygc->gc) {
+        delete mygc;
+        return nullptr;
+    }
+    return mygc;
+}
+
 MyGraphicsContext *MyGraphicsContext::Create(const wxPrinterDC &dc)
 {
     MyGraphicsContext *mygc = new MyGraphicsContext();
