@@ -2,7 +2,7 @@
 
 ## What is it?
 
-**KekDraw** is a drawing application for chemical structures. It mainly focuses on skeleton structures of organic compounds. It also supports drawing arrows for reactions, and curved arrow for reaction mechanism.
+**KekDraw** is a drawing application for chemical structures. It mainly focuses on skeleton structures of organic compounds. It also supports drawing arrows for reactions, and curved arrows for reaction mechanisms.
 
 ## Requirement
 
