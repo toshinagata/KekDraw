@@ -50,6 +50,7 @@ wxString Controller::g_defaultFontDescriptiveName;
 std::vector<wxString> Controller::g_installedFontNames;
 
 std::unordered_map<int, wxBitmap> Controller::s_images;
+wxIconBundle Controller::s_icons;
 
 //  Clipboard identifier
 const wxString KekDraw_Application_ID = "application/x-kekdraw-appdata-json";
@@ -141,6 +142,12 @@ void Controller::InitImages()
         dc.SelectObject(wxNullBitmap);
     }
     s_images[CURVE_ID] = curveIcon; */
+
+    //  Init window icon
+    s_icons.AddIcon(dir + "KekDraw16.png", wxBITMAP_TYPE_PNG);
+    s_icons.AddIcon(dir + "KekDraw32.png", wxBITMAP_TYPE_PNG);
+    s_icons.AddIcon(dir + "KekDraw48.png", wxBITMAP_TYPE_PNG);
+    s_icons.AddIcon(dir + "KekDraw128.png", wxBITMAP_TYPE_PNG);
 }
 
 void Controller::UpdateInstalledFontList()
@@ -174,6 +181,7 @@ Controller::Controller(wxString title, Document* doc)
     m_frame = new wxFrame(nullptr, wxID_ANY, title, wxDefaultPosition, frameSize, 
                           wxDEFAULT_FRAME_STYLE | wxFULL_REPAINT_ON_RESIZE);
     m_frame->SetSize(m_frame->FromDIP(frameSize));
+    m_frame->SetIcons(s_icons);
 
     // Sizers
     auto* sizer0 = new wxBoxSizer(wxVERTICAL);   // top_toolbar + bottom_panel

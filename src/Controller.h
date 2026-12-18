@@ -212,4 +212,5 @@ private:
     //  Static members
     static std::unordered_map<int, wxBitmap> s_images;
     static constexpr long TOGGLEBUTTON_STYLE = 0; // 適切なスタイル値
+    static wxIconBundle s_icons;
 };

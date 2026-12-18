@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KekDraw 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 16:24+0900\n"
+"POT-Creation-Date: 2026-12-18 18:17+0900\n"
 "PO-Revision-Date: 2026-11-30 00:00+0900\n"
 "Last-Translator: KekDraw maintainers\n"
 "Language-Team: Japanese\n"
@@ -179,407 +179,407 @@ msgstr "フォント名"
 msgid "Font size"
 msgstr "フォントサイズ"
 
-#: src/Controller.cpp:498
+#: src/Controller.cpp:506
 msgid "&New\tCTRL+N"
 msgstr "新規(&N)\tCTRL+N"
 
-#: src/Controller.cpp:498
+#: src/Controller.cpp:506
 msgid "Create a new document"
 msgstr "新規ドキュメントを作る"
 
-#: src/Controller.cpp:499
+#: src/Controller.cpp:507
 msgid "&Open...\tCTRL+O"
 msgstr "開く(&O)...\tCTRL+O"
 
-#: src/Controller.cpp:499
+#: src/Controller.cpp:507
 msgid "Open a document"
 msgstr "ドキュメントを開く"
 
-#: src/Controller.cpp:500
+#: src/Controller.cpp:508
 msgid "&Save\tCTRL+S"
 msgstr "保存(&S)\tCTRL+S"
 
-#: src/Controller.cpp:500
+#: src/Controller.cpp:508
 msgid "Save this document"
 msgstr "このドキュメントを保存する"
 
-#: src/Controller.cpp:501
+#: src/Controller.cpp:509
 msgid "Save &As..."
 msgstr "別名で保存(&A)..."
 
-#: src/Controller.cpp:501
+#: src/Controller.cpp:509
 msgid "Save this document under a new name"
 msgstr "このドキュメントを別名で保存する"
 
-#: src/Controller.cpp:504 src/Controller.cpp:525
+#: src/Controller.cpp:512 src/Controller.cpp:533
 msgid "PNG/JPEG..."
 msgstr ""
 
-#: src/Controller.cpp:504
+#: src/Controller.cpp:512
 msgid "Export the document as PNG or JPEG"
 msgstr "ドキュメントをPNGまたはJPEGで書き出す"
 
-#: src/Controller.cpp:505
+#: src/Controller.cpp:513
 msgid "PDF..."
 msgstr ""
 
-#: src/Controller.cpp:505
+#: src/Controller.cpp:513
 msgid "Export the document as PDF"
 msgstr "ドキュメントをPDFで書き出す"
 
-#: src/Controller.cpp:506
+#: src/Controller.cpp:514
 msgid "SVG..."
 msgstr ""
 
-#: src/Controller.cpp:506
+#: src/Controller.cpp:514
 msgid "Export the document as SVG"
 msgstr "ドキュメントをSVGで書き出す"
 
-#: src/Controller.cpp:507
+#: src/Controller.cpp:515
 msgid "E&xport"
 msgstr "書き出す(&x)"
 
-#: src/Controller.cpp:507
+#: src/Controller.cpp:515
 msgid "Export the document"
 msgstr "ドキュメントを書き出す"
 
-#: src/Controller.cpp:509
+#: src/Controller.cpp:517
 msgid "Page Set&up..."
 msgstr "ページ設定(&u)"
 
-#: src/Controller.cpp:509
+#: src/Controller.cpp:517
 msgid "Set paper size, orientation and margins"
 msgstr "紙のサイズ、方向、マージンを設定する"
 
-#: src/Controller.cpp:510
+#: src/Controller.cpp:518
 msgid "&Print...\tCTRL+P"
 msgstr "印刷(&P)...\tCTRL+P"
 
-#: src/Controller.cpp:510
+#: src/Controller.cpp:518
 msgid "Print this document"
 msgstr "このドキュメントを印刷する"
 
-#: src/Controller.cpp:512
+#: src/Controller.cpp:520
 msgid "&Close\tCTRL+W"
 msgstr "閉じる(&C)\tCTRL+W"
 
-#: src/Controller.cpp:512
+#: src/Controller.cpp:520
 msgid "Close this window"
 msgstr "ウィンドウを閉じる"
 
-#: src/Controller.cpp:513
+#: src/Controller.cpp:521
 msgid "E&xit"
 msgstr "終了(&x)"
 
-#: src/Controller.cpp:513
+#: src/Controller.cpp:521
 msgid "Terminate this program"
 msgstr "プログラムを終了する"
 
-#: src/Controller.cpp:516
+#: src/Controller.cpp:524
 msgid "&File"
 msgstr "ファイル(&F)"
 
-#: src/Controller.cpp:519
+#: src/Controller.cpp:527
 msgid "&Undo\tCTRL+Z"
 msgstr "取り消す(&U)\tCTRL+Z"
 
-#: src/Controller.cpp:519
+#: src/Controller.cpp:527
 msgid "Undo last action"
 msgstr "最後の操作を取り消す"
 
-#: src/Controller.cpp:520
+#: src/Controller.cpp:528
 msgid "&Redo\tCTRL+Y"
 msgstr "やり直す(&R)\tCTRL+Y"
 
-#: src/Controller.cpp:520
+#: src/Controller.cpp:528
 msgid "Redo last undone action"
 msgstr "最後に取り消した操作をやり直す"
 
-#: src/Controller.cpp:522
+#: src/Controller.cpp:530
 msgid "Cut\tCTRL+X"
 msgstr "切り取り\tCTRL+X"
 
-#: src/Controller.cpp:522
+#: src/Controller.cpp:530
 msgid "Cut selection and move to clipboard"
 msgstr "選択部分を切り取ってクリップボードに移動する"
 
-#: src/Controller.cpp:523
+#: src/Controller.cpp:531
 msgid "Copy\tCTRL+C"
 msgstr "コピー\tCTRL+C"
 
-#: src/Controller.cpp:523
+#: src/Controller.cpp:531
 msgid "Copy selection to clipboard"
 msgstr "選択部分をクリップボードにコピーする"
 
-#: src/Controller.cpp:525
+#: src/Controller.cpp:533
 msgid "Copy selection as PNG or JPEG"
 msgstr "選択部分をPNGまたはJPEGとしてコピーする"
 
-#: src/Controller.cpp:526
+#: src/Controller.cpp:534
 msgid "PDF"
 msgstr ""
 
-#: src/Controller.cpp:526
+#: src/Controller.cpp:534
 msgid "Copy selection as PDF"
 msgstr "選択部分をPDFとしてコピーする"
 
-#: src/Controller.cpp:527
+#: src/Controller.cpp:535
 msgid "SVG"
 msgstr ""
 
-#: src/Controller.cpp:527
+#: src/Controller.cpp:535
 msgid "Copy selection as SVG"
 msgstr "選択部分をSVGとしてコピーする"
 
-#: src/Controller.cpp:529
+#: src/Controller.cpp:537
 msgid "Copy &As"
 msgstr "別形式でコピー(&A)"
 
-#: src/Controller.cpp:529
+#: src/Controller.cpp:537
 msgid "Copy selection in another format"
 msgstr "選択部分を別形式としてコピーする"
 
-#: src/Controller.cpp:532
+#: src/Controller.cpp:540
 msgid "Paste\tCTRL+V"
 msgstr "貼り付け\tCTRL+V"
 
-#: src/Controller.cpp:532
+#: src/Controller.cpp:540
 msgid "Paste clipboard content"
 msgstr "クリップボードの内容を貼り付ける"
 
-#: src/Controller.cpp:533
+#: src/Controller.cpp:541
 msgid "Clear"
 msgstr "クリア"
 
-#: src/Controller.cpp:533
+#: src/Controller.cpp:541
 msgid "Clear selection"
 msgstr "選択部分を削除する"
 
-#: src/Controller.cpp:535
+#: src/Controller.cpp:543
 msgid "Select All\tCtrl+A"
 msgstr "すべてを選択\tCTRL+A"
 
-#: src/Controller.cpp:535
+#: src/Controller.cpp:543
 msgid "Select all"
 msgstr "すべてを選択する"
 
-#: src/Controller.cpp:537
+#: src/Controller.cpp:545
 msgid "&Edit"
 msgstr "編集(&E)"
 
-#: src/Controller.cpp:540
+#: src/Controller.cpp:548
 msgid "Insert image..."
 msgstr "画像を挿入..."
 
-#: src/Controller.cpp:540
+#: src/Controller.cpp:548
 msgid "Insert an image file"
 msgstr "画像ファイルを挿入する"
 
-#: src/Controller.cpp:541
+#: src/Controller.cpp:549
 msgid "Trim image..."
 msgstr "画像をトリミング..."
 
-#: src/Controller.cpp:541
+#: src/Controller.cpp:549
 msgid "Adjust the visible crop of the selected image"
 msgstr "選択した画像の表示範囲を調節する"
 
-#: src/Controller.cpp:543
+#: src/Controller.cpp:551
 msgid "Bring to Front\tShift+Ctrl+F"
 msgstr "最前面に出す\tShift+Ctrl+F"
 
-#: src/Controller.cpp:543
+#: src/Controller.cpp:551
 msgid "Bring selected objects to front"
 msgstr "選択したオブジェクトを最前面に出す"
 
-#: src/Controller.cpp:544
+#: src/Controller.cpp:552
 msgid "Send to Back\tShift+Ctrl+B"
 msgstr "最背面に送る\tShift+Ctrl+B"
 
-#: src/Controller.cpp:544
+#: src/Controller.cpp:552
 msgid "Send selected objects to back"
 msgstr "選択したオブジェクトを最背面に送る"
 
-#: src/Controller.cpp:546
+#: src/Controller.cpp:554
 msgid "&Object"
 msgstr "オブジェクト(&O)"
 
-#: src/Controller.cpp:549
+#: src/Controller.cpp:557
 msgid "Align Left"
 msgstr "左寄せ"
 
-#: src/Controller.cpp:549
+#: src/Controller.cpp:557
 msgid "Align label/text to left"
 msgstr "ラベル・テキストを左に寄せる"
 
-#: src/Controller.cpp:550
+#: src/Controller.cpp:558
 msgid "Align Right"
 msgstr "右寄せ"
 
-#: src/Controller.cpp:550
+#: src/Controller.cpp:558
 msgid "Align label/text to right"
 msgstr "ラベル・テキストを右に寄せる"
 
-#: src/Controller.cpp:551
+#: src/Controller.cpp:559
 msgid "Align Center"
 msgstr "中央揃え"
 
-#: src/Controller.cpp:551
+#: src/Controller.cpp:559
 msgid "Align label/text to center"
 msgstr "ラベル・テキストを中央に揃える"
 
-#: src/Controller.cpp:552
+#: src/Controller.cpp:560
 msgid "Stack Above"
 msgstr "上に積む"
 
-#: src/Controller.cpp:552
+#: src/Controller.cpp:560
 msgid "Stack label to above"
 msgstr "ラベルを上向きに積む"
 
-#: src/Controller.cpp:553
+#: src/Controller.cpp:561
 msgid "Stack Below"
 msgstr "下に積む"
 
-#: src/Controller.cpp:553
+#: src/Controller.cpp:561
 msgid "Stack label to below"
 msgstr "ラベルを下向きに積む"
 
-#: src/Controller.cpp:555
+#: src/Controller.cpp:563
 msgid "&Text"
 msgstr "テキスト(&T)"
 
-#: src/Controller.cpp:558
+#: src/Controller.cpp:566
 msgid "Zoom In"
 msgstr "拡大"
 
-#: src/Controller.cpp:560
+#: src/Controller.cpp:568
 msgid "Zoom Out"
 msgstr "縮小"
 
-#: src/Controller.cpp:562
+#: src/Controller.cpp:570
 msgid "&View"
 msgstr "表示(&V)"
 
-#: src/Controller.cpp:565
+#: src/Controller.cpp:573
 msgid "Open &Online Document"
 msgstr "オンラインドキュメントを開く(&O)"
 
-#: src/Controller.cpp:565
+#: src/Controller.cpp:573
 msgid "Open the KekDraw online document"
 msgstr "KekDraw のオンラインドキュメントを開く"
 
-#: src/Controller.cpp:567
+#: src/Controller.cpp:575
 msgid "&About This Program"
 msgstr "このプログラムについて(&A)"
 
-#: src/Controller.cpp:567
+#: src/Controller.cpp:575
 msgid "About this program"
 msgstr "このプログラムについて"
 
-#: src/Controller.cpp:568
+#: src/Controller.cpp:576
 msgid "&Help"
 msgstr "ヘルプ(&H)"
 
-#: src/Controller.cpp:928
+#: src/Controller.cpp:936
 msgid "Enter font size (1.0-128.0):"
 msgstr "フォントサイズを入力 (1.0-128.0):"
 
-#: src/Controller.cpp:929
+#: src/Controller.cpp:937
 msgid "Enter Font Size"
 msgstr "フォントサイズを入力"
 
-#: src/Controller.cpp:1049
+#: src/Controller.cpp:1057
 msgid "Enter scale (10-5000):"
 msgstr "倍率を入力 (10-5000):"
 
-#: src/Controller.cpp:1050
+#: src/Controller.cpp:1058
 msgid "Enter Scale"
 msgstr "倍率を入力"
 
-#: src/Controller.cpp:1168 src/Controller.cpp:2053
+#: src/Controller.cpp:1176 src/Controller.cpp:2061
 msgid "Untitled"
 msgstr "名称未設定"
 
-#: src/Controller.cpp:1172
+#: src/Controller.cpp:1180
 msgid "Save Document As"
 msgstr "ドキュメントを保存"
 
-#: src/Controller.cpp:1175 src/DocumentManager.cpp:100
+#: src/Controller.cpp:1183 src/DocumentManager.cpp:100
 msgid ""
 "KekDraw files (*.kdrz)|*.kdrz|JSON files (*.json)|*.json|All files (*.*)|*.*"
 msgstr ""
 "KekDraw ファイル (*.kdrz)|*.kdrz|JSON ファイル (*.json)|*.json|すべてのファイ"
 "ル (*.*)|*.*"
 
-#: src/Controller.cpp:1245
+#: src/Controller.cpp:1253
 msgid "There was a problem preparing the document for printing."
 msgstr "文書の印刷中に問題が発生しました。"
 
-#: src/Controller.cpp:1246
+#: src/Controller.cpp:1254
 msgid "Print Error"
 msgstr "印刷エラー"
 
-#: src/Controller.cpp:2033
+#: src/Controller.cpp:2041
 msgid "SVG files (*.svg)"
 msgstr "SVGファイル (*.svg)"
 
-#: src/Controller.cpp:2034
+#: src/Controller.cpp:2042
 msgid "Export SVG"
 msgstr "SVG書き出し"
 
-#: src/Controller.cpp:2037
+#: src/Controller.cpp:2045
 msgid "PDF files (*.pdf)"
 msgstr "PDFファイル (*.pdf)"
 
-#: src/Controller.cpp:2038
+#: src/Controller.cpp:2046
 msgid "Export PDF"
 msgstr "PDF書き出し"
 
-#: src/Controller.cpp:2042
+#: src/Controller.cpp:2050
 msgid "PNG files (*.png)"
 msgstr "PNGファイル (*.png)"
 
-#: src/Controller.cpp:2043
+#: src/Controller.cpp:2051
 msgid "Export PNG"
 msgstr "PNG書き出し"
 
-#: src/Controller.cpp:2046
+#: src/Controller.cpp:2054
 msgid "JPEG files (*.jpg)"
 msgstr "JPEGファイル (*.jpg)"
 
-#: src/Controller.cpp:2047
+#: src/Controller.cpp:2055
 msgid "Export JPEG"
 msgstr "JPEG書き出し"
 
-#: src/Controller.cpp:2050
+#: src/Controller.cpp:2058
 msgid "|All files (*.*)|*.*"
 msgstr "|すべてのファイル (*.*)|*.*"
 
-#: src/Controller.cpp:2070
+#: src/Controller.cpp:2078
 msgid "There are no selected objects to export."
 msgstr "書き出すオブジェクトが選択されていません。"
 
-#: src/Controller.cpp:2071
+#: src/Controller.cpp:2079
 msgid "Export"
 msgstr "書き出し"
 
-#: src/Controller.cpp:2095
+#: src/Controller.cpp:2103
 msgid "The export folder could not be created."
 msgstr "書き出しフォルダが作成できません。"
 
-#: src/Controller.cpp:2096 src/Controller.cpp:2121 src/Controller.cpp:2129
-#: src/Controller.cpp:2143
+#: src/Controller.cpp:2104 src/Controller.cpp:2129 src/Controller.cpp:2137
+#: src/Controller.cpp:2151
 msgid "Export Failed"
 msgstr "書き出し失敗"
 
-#: src/Controller.cpp:2120
+#: src/Controller.cpp:2128
 msgid "The document or its images could not be exported."
 msgstr "ドキュメントまたは画像が書き出しできませんでした。"
 
-#: src/Controller.cpp:2128
+#: src/Controller.cpp:2136
 msgid "The destination file could not be opened for writing."
 msgstr "書き込み先のファイルがオープンできませんでした。"
 
-#: src/Controller.cpp:2142
+#: src/Controller.cpp:2150
 msgid "The document could not be exported."
 msgstr "ドキュメントが書き出しできませんでした。"
 
