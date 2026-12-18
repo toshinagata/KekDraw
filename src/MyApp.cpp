@@ -390,7 +390,9 @@ bool MyApp::OnInit()
         if (path.IsEmpty() || path.StartsWith("-")) {
             continue;
         }
-        if (DocumentManager::Get().CreateDocument(path)) {
+        wxFileName fname(path);
+        wxString absPath = (fname.MakeAbsolute() ? fname.GetFullPath() : path);
+        if (DocumentManager::Get().CreateDocument(absPath)) {
             openedDocument = true;
         }
     }
@@ -438,8 +440,11 @@ void MyApp::SendArgumentsToFirstInstance()
         // Serialize argv[1..argc-1] into a single newline-separated string
         wxString payload;
         for (int i = 1; i < argc; ++i) {
+        // Convert to absolute path
+            wxFileName fname(argv[i]);
+            wxString absPath = (fname.MakeAbsolute() ? fname.GetFullPath() : argv[i]);
             if (i > 1) payload += ARG_SEPARATOR;
-            payload += argv[i];
+            payload += absPath;
         }
 
         // Send the arguments (even if empty, so the first instance still raises its window)
