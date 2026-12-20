@@ -14,7 +14,7 @@
 
 ## Official Website
 
-To be announced.
+https://toshinagata.github.io/KekDraw/
 
 ## Author
 
