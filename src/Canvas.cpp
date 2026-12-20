@@ -158,6 +158,52 @@ void Canvas::OnMouseEvents(wxMouseEvent &event)
 
 void Canvas::OnPaint(wxPaintEvent &event)
 {
+#if defined(__WXGTK__)
+    wxPaintDC dc(this);
+    const wxSize clientSize = GetClientSize();
+    if (clientSize.GetWidth() <= 0 || clientSize.GetHeight() <= 0) {
+        return;
+    }
+
+    //  Allocate a client-sized image buffer (HiDPI-aware)
+    const double scale = GetContentScaleFactor();
+    const wxSize pixelSize(
+        wxRound(clientSize.GetWidth() * scale),
+        wxRound(clientSize.GetHeight() * scale)
+    );
+
+    //  Reallocate only when the visible window size or DPI scale changes
+    if (!m_bufferImage.IsOk() || m_bufferImage.GetSize() != pixelSize) {
+        // Pass 'false' to skip zero-initializing memory since we fill the background below
+        m_bufferImage.Create(pixelSize.GetWidth(), pixelSize.GetHeight(), false);
+    }
+
+    //  Render everything off-screen into the wxImage via Cairo
+    {
+        std::unique_ptr<MyGraphicsContext> tempGc(MyGraphicsContext::Create(m_bufferImage));
+        if (tempGc) {
+            if (scale != 1.0) {
+                tempGc->Scale(scale, scale);
+            }
+
+            // Fill background cleanly inside the off-screen buffer
+            tempGc->SetBrush(*wxWHITE_BRUSH);
+            tempGc->SetPen(*wxTRANSPARENT_PEN);
+            tempGc->DrawRectangle(0, 0, clientSize.GetWidth(), clientSize.GetHeight());
+
+            // Apply scroll offset via Cairo transform instead of DoPrepareDC
+            int scrollX = 0, scrollY = 0;
+            CalcUnscrolledPosition(0, 0, &scrollX, &scrollY);
+            tempGc->Translate(-scrollX, -scrollY);
+
+            DoDrawing(tempGc.get(), false);
+        }
+    } // Destroy tempGc here so Cairo flushes all pixels into bufferImage
+
+    //  Blit the completed frame to the X11 window in one atomic step
+    wxBitmap bmp(m_bufferImage, -1, scale);
+    dc.DrawBitmap(bmp, 0, 0, false);
+#else
     wxAutoBufferedPaintDC dc(this);
     DoPrepareDC(dc);
     dc.SetBackground(*wxWHITE_BRUSH);
@@ -167,6 +213,7 @@ void Canvas::OnPaint(wxPaintEvent &event)
     if (gc) {
         DoDrawing(gc, false);
     }
+#endif
 }
 
 void Canvas::OnKey(wxKeyEvent &event)

@@ -86,11 +86,13 @@ InfoNotebook::InfoNotebook(Controller *controller)
     m_documentPage = new wxScrolled<wxPanel>(this, wxID_ANY);
     AddPage(m_documentPage, _("Document"));
     m_documentPage->SetScrollRate(FromDIP(5), FromDIP(5));
+    m_documentPage->SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW));
 
     //  Object info page
     m_objectPage = new wxScrolled<wxPanel>(this, wxID_ANY);
     AddPage(m_objectPage, _("Object"));
     m_objectPage->SetScrollRate(FromDIP(5), FromDIP(5));
+    m_objectPage->SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW));
 
     Bind(wxEVT_NOTEBOOK_PAGE_CHANGING, &InfoNotebook::OnPageChanging, this);
     Bind(wxEVT_NOTEBOOK_PAGE_CHANGED, &InfoNotebook::OnPageChanged, this);

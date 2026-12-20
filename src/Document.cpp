@@ -319,9 +319,9 @@ Document::Document(wxString name)
 }
 
 //  Make this document top
-void Document::MakeTop()
+void Document::MakeTop(bool showAndRaise)
 {
-    DocumentManager::Get().MakeDocumentTop(this);
+    DocumentManager::Get().MakeDocumentTop(this, showAndRaise);
 }
 
 //  Static method: serialize given objects

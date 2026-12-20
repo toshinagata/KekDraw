@@ -73,14 +73,17 @@ std::shared_ptr<Document> DocumentManager::SharedPtrOfDocument(Document *doc)
 }
 
 //  Make a document top
-void DocumentManager::MakeDocumentTop(Document *doc)
+void DocumentManager::MakeDocumentTop(Document *doc, bool showAndRaise)
 {
     for (int i = 0; i < m_documents.size(); i++) {
         if (m_documents[i].get() == doc) {
             if (i > 0) {
                 std::swap(m_documents[0], m_documents[i]);
             }
-            if (doc->m_controller && doc->m_controller->m_frame) {
+            if (showAndRaise && doc->m_controller && doc->m_controller->m_frame) {
+                if (doc->m_controller->m_frame->IsIconized()) {
+                    doc->m_controller->m_frame->Iconize(false);
+                }
                 doc->m_controller->m_frame->Show(true);
                 doc->m_controller->m_frame->Raise();
             }

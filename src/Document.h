@@ -64,7 +64,7 @@ class Document {
 public:
     Document(wxString name = "");
 
-    void MakeTop();
+    void MakeTop(bool showAndRaise = false);
     UndoManager &GetUndoManager() { return m_undoManager; }
     DocumentSettings &GetSettings() { return m_settings; }
 

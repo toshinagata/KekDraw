@@ -67,4 +67,8 @@ private:
     //  Raw pointer; Canvas is owned exclusively by Controller, so the parent controller
     //  will be alive during lifetime of Canvas
     Controller* m_controller;
+
+#if defined(__WXGTK__)
+    wxImage m_bufferImage;
+#endif
 };

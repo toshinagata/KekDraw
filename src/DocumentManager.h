@@ -12,7 +12,7 @@ public:
     std::shared_ptr<Document> GetNthDocument(size_t n);
     std::shared_ptr<Document> TopDocument();
     std::shared_ptr<Document> SharedPtrOfDocument(Document *doc);
-    void MakeDocumentTop(Document *doc);
+    void MakeDocumentTop(Document *doc, bool showAndRaise = false);
 
     void OnNewDocument(wxCommandEvent &event);
     void OnOpenDocument(wxCommandEvent& event);

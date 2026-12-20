@@ -4,6 +4,7 @@
 #include <wx/bitmap.h>
 #include <wx/dcprint.h>
 #include <wx/dcbuffer.h>
+#include <wx/dcmemory.h>
 #include "MyGeometry.h"
 #include "MyColorDialog.h"
 #include <vector>
@@ -110,6 +111,8 @@ public:
 
     static MyGraphicsContext *Create(const wxWindowDC &dc);
     static MyGraphicsContext *Create(const wxAutoBufferedPaintDC &dc);
+    static MyGraphicsContext *Create(const wxMemoryDC &dc);
+    static MyGraphicsContext *Create(wxImage &image);
     static MyGraphicsContext *Create(const wxPrinterDC &dc);
     static MyGraphicsContext *CreateMeasuringContext();
 
