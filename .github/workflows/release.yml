@@ -1,0 +1,340 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WX_VERSION: 3.2.11
+  WXPDFDOC_VERSION: 1.5.0
+
+jobs:
+  build-macos:
+    name: Build macOS universal
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          brew install cmake ninja gettext autoconf automake libtool pkgconf
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare dependency cache directory
+        run: mkdir -p .cache
+
+      - name: Restore macOS external-library cache
+        id: cache-macos-deps
+        uses: actions/cache@v4
+        with:
+          path: .cache/extlibs-macos-universal.tar.gz
+          key: extlibs-macos-universal-wx${{ env.WX_VERSION }}-wxpdf${{ env.WXPDFDOC_VERSION }}-v2
+
+      - name: Unpack macOS external-library cache
+        if: steps.cache-macos-deps.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/../extlibs"
+          tar -xzf .cache/extlibs-macos-universal.tar.gz -C "${GITHUB_WORKSPACE}/../extlibs"
+
+      - name: Build wxWidgets and wxPdfDocument
+        if: steps.cache-macos-deps.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXT_LIBS="${GITHUB_WORKSPACE}/../extlibs"
+          WX_SOURCE="${EXT_LIBS}/wxWidgets-${WX_VERSION}"
+          WXPDF_SOURCE="${EXT_LIBS}/wxpdfdoc-${WXPDFDOC_VERSION}"
+          mkdir -p "$EXT_LIBS"
+          git clone --depth 1 --branch "v${WX_VERSION}" --recurse-submodules --shallow-submodules \
+            https://github.com/wxWidgets/wxWidgets.git "$WX_SOURCE"
+          cmake -S "$WX_SOURCE" -B "$WX_SOURCE/build-wx-macos" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$EXT_LIBS" \
+            "-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+            -DCMAKE_CXX_STANDARD=11 \
+            -DwxBUILD_SHARED=OFF \
+            -DwxUSE_WEBREQUEST=ON
+          cmake --build "$WX_SOURCE/build-wx-macos" --parallel "$(sysctl -n hw.ncpu)"
+          cmake --install "$WX_SOURCE/build-wx-macos"
+
+          curl --fail --location "https://github.com/utelle/wxpdfdoc/archive/refs/tags/v${WXPDFDOC_VERSION}.tar.gz" \
+            | tar -xz -C "$EXT_LIBS"
+          cd "$WXPDF_SOURCE"
+          autoreconf -fiv
+          mkdir build-macos-temp
+          cd build-macos-temp
+          export CFLAGS="-mmacosx-version-min=11.0 -arch x86_64 -arch arm64"
+          export CXXFLAGS="$CFLAGS"
+          ../configure --disable-shared --disable-samples --disable-utilities \
+            --with-wxdir="$EXT_LIBS" \
+            --with-wx-config="$EXT_LIBS/bin/wx-config" \
+            --with-wx-prefix="$EXT_LIBS" \
+            --prefix="$EXT_LIBS"
+          make --jobs="$(sysctl -n hw.ncpu)"
+          make install
+          tar -czf "$GITHUB_WORKSPACE/.cache/extlibs-macos-universal.tar.gz" \
+            -C "$EXT_LIBS" bin include lib
+
+      - name: Build and package
+        run: |
+          cmake --preset macos-release
+          cmake --build --preset build-macos-release --parallel "$(sysctl -n hw.ncpu)"
+
+      - name: Upload macOS package
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: build/macos-release/KekDraw-*.zip
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows x86_64 MinGW POSIX
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install MinGW POSIX toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf automake libtool cmake ninja-build pkg-config gettext \
+            gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix \
+            mingw-w64-x86-64-dev mingw-w64-tools
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc \
+            /usr/bin/x86_64-w64-mingw32-gcc-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ \
+            /usr/bin/x86_64-w64-mingw32-g++-posix
+          if [ -f /usr/x86_64-w64-mingw32/lib/libpthread.dll.a ]; then
+            sudo mv /usr/x86_64-w64-mingw32/lib/libpthread.dll.a \
+              /usr/x86_64-w64-mingw32/lib/libpthread.dll.a_
+          fi
+
+      - name: Prepare dependency cache directory
+        run: mkdir -p .cache
+
+      - name: Restore Windows external-library cache
+        id: cache-windows-deps
+        uses: actions/cache@v4
+        with:
+          path: .cache/extlibs-windows-mingw-posix.tar.gz
+          key: extlibs-windows-x86_64-mingw-posix-wx${{ env.WX_VERSION }}-wxpdf${{ env.WXPDFDOC_VERSION }}-v2
+
+      - name: Unpack Windows external-library cache
+        if: steps.cache-windows-deps.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/../extlibs-cross"
+          tar -xzf .cache/extlibs-windows-mingw-posix.tar.gz -C "${GITHUB_WORKSPACE}/../extlibs-cross"
+
+      - name: Build wxWidgets and wxPdfDocument
+        if: steps.cache-windows-deps.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXT_LIBS="${GITHUB_WORKSPACE}/../extlibs-cross"
+          WX_SOURCE="${GITHUB_WORKSPACE}/../extlibs/wxWidgets-${WX_VERSION}"
+          WXPDF_SOURCE="${GITHUB_WORKSPACE}/../extlibs/wxpdfdoc-${WXPDFDOC_VERSION}"
+          mkdir -p "$(dirname "$WX_SOURCE")" "$EXT_LIBS"
+          git clone --depth 1 --branch "v${WX_VERSION}" --recurse-submodules --shallow-submodules \
+            https://github.com/wxWidgets/wxWidgets.git "$WX_SOURCE"
+          cmake -S "$WX_SOURCE" -B "$WX_SOURCE/build-wx-mingw-cross" -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/cross-toolchain.cmake" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$EXT_LIBS" \
+            "-DCMAKE_PREFIX_PATH=$EXT_LIBS" \
+            -DwxBUILD_SHARED=OFF \
+            -DwxUSE_WEBREQUEST=ON
+          cmake --build "$WX_SOURCE/build-wx-mingw-cross" --parallel "$(nproc)"
+          cmake --install "$WX_SOURCE/build-wx-mingw-cross"
+
+          curl --fail --location "https://github.com/utelle/wxpdfdoc/archive/refs/tags/v${WXPDFDOC_VERSION}.tar.gz" \
+            | tar -xz -C "$(dirname "$WX_SOURCE")"
+          cat > "$EXT_LIBS/bin/wx-config-wrap" <<'WRAPPER'
+          #!/usr/bin/env bash
+          wx_config="${0%-wrap}"
+          args=()
+          for arg in "$@"; do
+            case "$arg" in
+              --host=*) ;;
+              *) args+=("$arg") ;;
+            esac
+          done
+          exec "$wx_config" "${args[@]}"
+          WRAPPER
+          chmod +x "$EXT_LIBS/bin/wx-config-wrap"
+          cd "$WXPDF_SOURCE"
+          autoreconf -fiv
+          mkdir build-crosswin-temp
+          cd build-crosswin-temp
+          CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++ \
+            ../configure --host=x86_64-w64-mingw32 --disable-shared \
+            --disable-samples --disable-utilities \
+            --with-wxdir="$EXT_LIBS" \
+            --with-wx-config="$EXT_LIBS/bin/wx-config-wrap" \
+            --with-wx-prefix="$EXT_LIBS" \
+            --prefix="$EXT_LIBS"
+          make --jobs="$(nproc)"
+          make install
+          tar -czf "$GITHUB_WORKSPACE/.cache/extlibs-windows-mingw-posix.tar.gz" \
+            -C "$EXT_LIBS" bin include lib
+
+      - name: Build and package
+        run: |
+          cmake --preset crosswin-release
+          cmake --build --preset build-crosswin-release --parallel "$(nproc)"
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86_64
+          path: build/crosswin-release/KekDraw-*.zip
+          if-no-files-found: error
+
+  build-appimage:
+    name: Build GTK AppImage (Ubuntu 22.04)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Ubuntu 22.04 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.ubuntu22
+          tags: kekdraw-ubuntu22:latest
+          load: true
+          cache-from: type=gha,scope=kekdraw-ubuntu22
+          cache-to: type=gha,mode=max,scope=kekdraw-ubuntu22
+
+      - name: Prepare dependency cache directory
+        run: mkdir -p .cache
+
+      - name: Restore Ubuntu 22.04 external-library cache
+        id: cache-linux-deps
+        uses: actions/cache@v4
+        with:
+          path: .cache/extlibs-ubuntu22.tar.gz
+          key: extlibs-linux-x86_64-ubuntu22-wx${{ env.WX_VERSION }}-wxpdf${{ env.WXPDFDOC_VERSION }}-v2
+
+      - name: Unpack Ubuntu 22.04 external-library cache
+        if: steps.cache-linux-deps.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/../extlibs-ubuntu22"
+          tar -xzf .cache/extlibs-ubuntu22.tar.gz -C "${GITHUB_WORKSPACE}/../extlibs-ubuntu22"
+
+      - name: Build external libraries in container
+        if: steps.cache-linux-deps.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="/workspace/$(basename "$GITHUB_WORKSPACE")"
+          docker run --rm --interactive --user "$(id -u):$(id -g)" \
+            --volume "${GITHUB_WORKSPACE}/..:/workspace" \
+            --workdir "$PROJECT_DIR" \
+            kekdraw-ubuntu22 bash -s <<'CONTAINER_SCRIPT'
+          set -euxo pipefail
+          WORKSPACE_DIR="$PWD"
+          EXT_LIBS=/workspace/extlibs
+          PREFIX=/workspace/extlibs-ubuntu22
+          WX_VERSION=3.2.11
+          WXPDFDOC_VERSION=1.5.0
+          WX_SOURCE="${EXT_LIBS}/wxWidgets-${WX_VERSION}"
+          WXPDF_SOURCE="${EXT_LIBS}/wxpdfdoc-${WXPDFDOC_VERSION}"
+          mkdir -p "$EXT_LIBS" "$PREFIX"
+          git clone --depth 1 --branch "v${WX_VERSION}" --recurse-submodules --shallow-submodules \
+            https://github.com/wxWidgets/wxWidgets.git "$WX_SOURCE"
+          cmake -S "$WX_SOURCE" -B "$WX_SOURCE/build-wx-ubuntu22" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+            -DwxBUILD_SHARED=OFF \
+            -DwxUSE_WEBREQUEST=ON \
+            -DwxUSE_LIBCURL=ON
+          cmake --build "$WX_SOURCE/build-wx-ubuntu22" --parallel "$(nproc)"
+          cmake --install "$WX_SOURCE/build-wx-ubuntu22"
+
+          wget -qO- "https://github.com/utelle/wxpdfdoc/archive/refs/tags/v${WXPDFDOC_VERSION}.tar.gz" \
+            | tar -xz -C "$EXT_LIBS"
+          cd "$WXPDF_SOURCE"
+          autoreconf -fiv
+          mkdir build-ubuntu22-temp
+          cd build-ubuntu22-temp
+          ../configure --disable-shared --disable-samples --disable-utilities \
+            --with-wxdir="$PREFIX" \
+            --with-wx-config="$PREFIX/bin/wx-config" \
+            --with-wx-prefix="$PREFIX" \
+            --prefix="$PREFIX"
+          make --jobs="$(nproc)"
+          make install
+          tar -czf "$WORKSPACE_DIR/.cache/extlibs-ubuntu22.tar.gz" -C "$PREFIX" bin include lib
+          CONTAINER_SCRIPT
+
+      - name: Build AppImage in container
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="/workspace/$(basename "$GITHUB_WORKSPACE")"
+          docker run --rm --interactive --user "$(id -u):$(id -g)" \
+            --volume "${GITHUB_WORKSPACE}/..:/workspace" \
+            --workdir "$PROJECT_DIR" \
+            kekdraw-ubuntu22 bash -s <<'CONTAINER_SCRIPT'
+          set -euxo pipefail
+          test -f CMakeLists.txt
+          cmake --preset ubuntu22-release
+          cmake --build --preset build-ubuntu22-release --parallel "$(nproc)"
+          test -s build/ubuntu22-release-docker/KekDraw-x86_64.AppImage
+          ls -lh build/ubuntu22-release-docker/KekDraw-x86_64.AppImage
+          CONTAINER_SCRIPT
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64-appimage
+          path: build/ubuntu22-release-docker/KekDraw-*.AppImage
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs:
+      - build-macos
+      - build-windows
+      - build-appimage
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download macOS package
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-universal
+          path: artifacts/macos-universal
+
+      - name: Download Windows package
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-x86_64
+          path: artifacts/windows-x86_64
+
+      - name: Download AppImage package
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-x86_64-appimage
+          path: artifacts/linux-x86_64-appimage
+
+      - name: Publish release and attach packages
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: artifacts/**/*
