@@ -254,6 +254,7 @@ void MyApp::OnAbout(wxCommandEvent& event)
     info.AddDeveloper("wxWidgets 3.2.11 " + _("(wxWindows Library License)"));
     info.AddDeveloper("wxPdfDocument " + _("(wxWindows Library License)"));
     info.AddDeveloper("nlohmann::json " + _("(MIT License)"));
+    info.AddDeveloper("yhirose/cpp-httplib " + _("(MIT License)"));
 
     wxString fullLicense = LoadLicenseText("LICENSE.txt") + "\n\n" +
             LoadLicenseText("license-wxwidgets.txt") + "\n\n" +
